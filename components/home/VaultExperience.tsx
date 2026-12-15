@@ -229,8 +229,7 @@ export function Vault({ onMovie }: { onMovie: (movie: Movie) => void }) {
               className="button button-outline"
               onClick={() => onMovie(selected)}
             >
-              Explore {selected.format === "Series" ? "the series" : "the film"}{" "}
-              +
+              {selected.format === "Series" ? "Series details" : "Film details"}
             </button>
             <span className="selection-disclaimer">
               Check each title for availability.

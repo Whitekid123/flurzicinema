@@ -12,6 +12,7 @@ import "@/styles/streaming-browse.css";
 import "@/styles/streaming-discovery.css";
 import "@/styles/interaction-corrections.css";
 import "@/styles/brand-components.css";
+import "@/styles/cinema.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

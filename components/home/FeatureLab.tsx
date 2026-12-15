@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {mockMode} from '@/lib/api/client';
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Artwork as Image } from "@/components/ui/Artwork";
+import { heroArtwork } from "@/lib/heroArtwork";
 import { useMovieCatalog } from "@/lib/CinemaCatalog";
 import type { Movie } from "@/types/cinema";
 
@@ -43,6 +44,10 @@ const features = [
 ];
 export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
   const movies = useMovieCatalog();
+  const illustrations = movies.map(movie => {
+    const extra = heroArtwork(movie).find(src => src !== movie.backdrop && src !== movie.poster);
+    return extra || movie.backdrop || movie.poster;
+  });
   const [active, setActive] = useState("rooms");
   const [joined, setJoined] = useState(false);
   const [mood, setMood] = useState("Wonder");
@@ -126,21 +131,12 @@ export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
                 }
               }}
             >
-              <span className="tab-symbol" aria-hidden="true">
-                {item.id === "rooms"
-                  ? "◉"
-                  : item.id === "match"
-                    ? "✳"
-                    : item.id === "lens"
-                      ? "⌘"
-                      : "◈"}
-              </span>
               {item.short}
             </button>
           ))}
         </div>
         <div className="feature-journey-track">
-          {features.map((feature) => (
+          {features.map((feature, index) => (
             <div
               key={feature.id}
               id={`feature-panel-${feature.id}`}
@@ -166,7 +162,7 @@ export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
                 </span>
               </div>
               <div className="feature-demo">
-                {!mockMode&&<div className="room-demo"><div className="room-screen"><Image src={movies[0].backdrop} alt="Flurzi Cinema artwork" fill sizes="(max-width:800px) 90vw,45vw"/></div><div className="room-people"><Link className="button" href={feature.id==="rooms"?"/browse/rooms":feature.id==="match"?"/browse/storymatch":feature.id==="lens"?"/browse/movies":feature.id==="data"?"/features#datasense":"/help"}>{feature.id==="rooms"?"Explore Cinema Rooms":feature.id==="match"?"Find your next story":feature.id==="lens"?"Explore StoryLens":feature.id==="data"?"Plan with DataSense":"Learn more"}</Link></div></div>}{mockMode&&<p className="feature-footnote">Development preview · Illustrative interactions, not live services.</p>}{mockMode&&feature.id === "rooms" && (
+                {!mockMode&&<div className="room-demo"><div className="room-screen"><Image src={illustrations[index % illustrations.length]} alt="" fill sizes="(max-width:800px) 90vw,45vw"/></div><div className="room-people"><Link className="button" href={feature.id==="rooms"?"/browse/rooms":feature.id==="match"?"/browse/storymatch":feature.id==="lens"?"/browse/movies":feature.id==="data"?"/features#datasense":"/help"}>{feature.id==="rooms"?"Explore Cinema Rooms":feature.id==="match"?"Find your next story":feature.id==="lens"?"Explore StoryLens":feature.id==="data"?"Plan with DataSense":"Learn more"}</Link></div></div>}{mockMode&&<p className="feature-footnote">Development preview · Illustrative interactions, not live services.</p>}{mockMode&&feature.id === "rooms" && (
                   <div className="room-demo">
                     <div className="demo-window-top">
                       <span>Friday, together.</span>

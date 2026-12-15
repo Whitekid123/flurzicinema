@@ -85,3 +85,20 @@ test("catalog shelves link to details, watchlist and filtered titles", async ({p
   await home.getByRole("navigation").getByRole("link",{name:"Thriller"}).click();
   await expect(page.locator(".public-catalog-grid h3")).toHaveText(["Velvet Hours"],{timeout:15000});
 });
+
+test("spotlight selection updates artwork and opens matching details", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await ready(page);
+  const spotlight = page.getByRole("region", {name:"In the spotlight"});
+  const choice = spotlight.getByRole("button", {name:"Spotlight The Last Train North"});
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-pressed","true");
+  await expect(spotlight.getByRole("heading")).toHaveText("The Last Train North");
+  await expect(spotlight.locator(".spotlight-scene img")).toHaveAttribute("src", /train-carriage/);
+  await expect(spotlight.locator(".spotlight-scene")).toHaveCSS("animation-name","none");
+  await spotlight.getByRole("button",{name:"Film details"}).click();
+  await expect(page.getByRole("dialog",{name:"The Last Train North"})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(spotlight.getByRole("button",{name:"Film details"})).toBeFocused();
+});

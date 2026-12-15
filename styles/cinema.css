@@ -1,0 +1,222 @@
+/* Shared type and action sizing across discovery, playback and account surfaces. */
+@font-face {
+  font-family: "Flurzi Display";
+  src: url("/projection/space-grotesk.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Flurzi Title";
+  src: url("/projection/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --heading-face: "Flurzi Display", var(--font-sans);
+  --title-face: "Flurzi Title", Georgia, serif;
+  --control-size: 44px;
+  --action-font: 700 14px/1.35 var(--font-sans);
+  --page-edge: clamp(20px,5vw,110px);
+}
+:root body :is(.public-site, .editorial-home, .entry-app, .cinema-app, .account-centre,
+  .rooms-app, .storymatch-app, .data-sense, .modal) :where(h1,h2,h3):not([id="cinema-title"]) {
+  font-family:var(--heading-face);
+  text-wrap:balance;
+}
+:root .public-site h1 {
+  font-size:clamp(40px,5.7vw,94px);
+  letter-spacing:-.048em;
+  line-height:1.04;
+  font-weight:600;
+}
+:root .public-site h2 {font-size:clamp(28px,3.3vw,58px);line-height:1.1;letter-spacing:-.035em}
+:root body :is(.public-site,.editorial-home) .muted-serif {
+  font:400 1.1em/1.05 var(--title-face);
+  color:var(--brand-champagne);
+  letter-spacing:-.012em;
+}
+:root .public-intro {padding-block:clamp(26px,4vw,58px)}
+:root .public-lead {font-size:clamp(16px,1.3vw,20px);line-height:1.6;max-width:60ch;margin-top:20px}
+:root :is(.public-card-art,.public-collection,.public-price-card,.public-feature-demo,.public-filters) {
+  border-radius:12px;
+}
+:root body :is(.eyebrow,.editorial-kicker,.entry-overline,.sm-eyebrow,.rooms-eyebrow) {
+  font:700 11px/1.55 var(--font-sans);
+  color:var(--brand-champagne);
+  letter-spacing:.155em;
+  text-transform:uppercase;
+}
+:root body :is(.header,.cinema-nav,.viewer-header) {
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--brand-line-soft);
+}
+:root body :is(.desktop-nav a,.signin,.cinema-desktop-nav a,.entry-back) {
+  font:650 14px/1.4 var(--font-sans);
+  text-transform:none;
+  letter-spacing:0;
+}
+:root body :is(.desktop-nav a,.signin,.cinema-desktop-nav a):hover {color:var(--brand-ivory)}
+:root body :is(.button,.editorial-button,.entry-button,.cinema-button,.cinema-primary,.cinema-secondary,
+ .rooms-button,.sm-button,.ds-actions>button,.ds-primary,.lens-reveal,[data-film-actions]>:is(a,button)) {
+  min-height:var(--control-size);
+  height:auto;
+  min-width:0;
+  max-width:100%;
+  padding:11px 19px;
+  gap:9px;
+  justify-content:center;
+  align-items:center;
+  border-radius:var(--brand-radius);
+  font:var(--action-font);
+  text-transform:none;
+  letter-spacing:0;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:none;
+}
+:root body .header .button.button-small {
+  min-height:40px;
+  padding:9px 16px;
+  font:650 14px/1.35 var(--font-sans);
+  border-radius:var(--brand-radius);
+  text-transform:none;
+  color:var(--brand-on-action);
+}
+:root body .button::after {display:none}
+:root body :is(.public-field,.entry-field,.account-form) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+  border-radius:var(--brand-radius);
+  min-height:46px;
+  font:500 16px/1.45 var(--font-sans);
+}
+:root body :is(.entry-field,.public-field,.account-form) :is(input,select,textarea):focus {
+  border-color:var(--brand-champagne);
+  box-shadow:0 0 0 3px #efb95918;
+}
+
+/* Keep the active photo separate from the scroll transform. */
+:root .editorial-home .editorial-spotlight {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  min-height:clamp(560px,74svh,850px);
+  padding:clamp(48px,6vw,100px) var(--page-edge);
+  background:#100e11;
+}
+:root .editorial-home .spotlight-image {
+  position:absolute;
+  inset:0;
+  margin:0;
+  z-index:-1;
+  border-radius:0;
+  height:auto;
+  aspect-ratio:auto;
+}
+.spotlight-scene {position:absolute;inset:0 0 0 22%}
+.spotlight-scene img {object-fit:cover;object-position:center 42%}
+:root .editorial-home .spotlight-image::after {
+  inset:0;
+  background:linear-gradient(0deg,#0c0b10bf,transparent 42%),linear-gradient(90deg,#100e11 22%,#100e11b8 43%,transparent 84%);
+}
+:root .editorial-home .spotlight-copy {padding:0;max-width:min(46vw,620px)}
+:root .editorial-home .spotlight-story h2 {
+  margin:17px 0;
+  font:400 clamp(62px,7.7vw,130px)/.99 var(--title-face);
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+.spotlight-story p {font:500 clamp(15px,1.15vw,18px)/1.6 var(--font-sans);max-width:46ch}
+.spotlight-story .spotlight-meta {font-weight:700;font-size:14px;margin-bottom:16px;color:var(--brand-champagne)}
+:root .spotlight-copy .editorial-button {margin:24px 0 0}
+.spotlight-picker {display:flex;gap:10px;margin-top:38px;width:min(100%,520px)}
+.spotlight-picker button {
+  flex:1;position:relative;overflow:hidden;aspect-ratio:1.48;
+  min-height:44px;border-radius:7px;border:2px solid transparent;opacity:.72;
+}
+.spotlight-picker button img {object-fit:cover}
+:root .spotlight-picker button:is([aria-pressed=true],:hover,:focus-visible) {
+  border-color:var(--brand-champagne);opacity:1;
+}
+:root .editorial-home .faq-section {padding-block:clamp(54px,7vw,110px)}
+:root .editorial-home .faq-item {border-color:var(--brand-border)}
+:root .editorial-home .faq-item h3 button {font:600 clamp(15px,1.28vw,19px)/1.45 var(--font-sans);padding-block:20px}
+:root .editorial-home .faq-item h3 button[aria-expanded=true] {color:var(--brand-champagne)}
+:root .editorial-home .faq-item p {color:var(--brand-text-secondary);line-height:1.7}
+:root .editorial-home .editorial-finale {
+  background:radial-gradient(ellipse at 80% 95%,#67361966,transparent 62%),linear-gradient(135deg,#171b26,#100e11);
+  border-top:1px solid var(--brand-line-soft);
+}
+:root .editorial-home .editorial-finale h2 {
+  font:400 clamp(58px,10vw,165px)/1 var(--title-face);
+  letter-spacing:-.02em;
+  margin:clamp(40px,6vw,84px) 0 32px;
+}
+@media(max-width:760px) {
+  :root .editorial-home .editorial-spotlight {padding-block:230px 38px}
+  :root .editorial-home .spotlight-copy {max-width:100%}
+  .spotlight-scene {inset:0 0 auto;height:58%}
+  :root .editorial-home .spotlight-image::after {background:linear-gradient(transparent 12%,#100e11ab 34%,#100e11 57%)}
+  :root .editorial-home .spotlight-story h2 {font-size:clamp(47px,13vw,74px)}
+  .spotlight-picker {gap:6px;margin-top:26px}
+  :root body .header .button.button-small {font-size:13px;padding:9px 12px}
+  :root body [data-film-actions]>:is(a,button) {padding-inline:12px;font-size:13px}
+}
+
+@keyframes cinema-rise {
+  from {opacity:.35;translate:0 14px}
+  to {opacity:1;translate:0 0}
+}
+@keyframes cinema-cut {
+  from {clip-path:inset(0 0 0 92%);scale:1.045}
+  to {clip-path:inset(0);scale:1}
+}
+@keyframes cinema-appear {from {opacity:.45} to {opacity:1}}
+@media(prefers-reduced-motion:no-preference) {
+  :root body :is(.button,.editorial-button,.entry-button,.cinema-button,.cinema-primary,.cinema-secondary,
+    .rooms-button,.sm-button,.ds-actions>button,.ds-primary,.lens-reveal,[data-film-actions]>:is(a,button),
+    .spotlight-picker button,.feature-tabs button,.public-chip,.faq-item button,.public-text-button) {
+    transition:background-color .22s,color .22s,border-color .22s,translate .25s var(--ease),scale .2s,opacity .25s;
+  }
+  :root body :is(.button,.editorial-button,.entry-button,.cinema-button,.rooms-button,.sm-button,
+    .spotlight-picker button,[data-film-actions]>:is(a,button)):active:not(:disabled) {scale:.975}
+  .spotlight-scene {animation:cinema-cut .65s var(--ease)}
+  .spotlight-story,.faq-item [role=region]:not([hidden]),.modal,.account-heading,
+  .rooms-heading,.sm-heading,.auth-content,.entry-feedback,.cinema-toast,.public-result-bar,
+  .cinema-profile-menu,.cinema-search-panel,.account-confirmation,.rooms-confirmation,.sm-confirmation {
+    animation:cinema-rise .45s var(--ease);
+  }
+  .public-title-card,.public-price-card,.account-section,.rooms-empty,.sm-result-card,
+  .feature-demo,.lens-body,.ds-panel,.cinema-preview {animation:cinema-appear .38s ease-out}
+  @media(hover:hover) {
+    :root body :is(.button,.editorial-button,.entry-button,.cinema-button,.rooms-button,.sm-button,
+      .spotlight-picker button,[data-film-actions]>:is(a,button)):hover:not(:disabled) {
+      transform:none;translate:0 -2px;
+    }
+  }
+  @supports (animation-timeline:view()) {
+    .editorial-home :is(.faq-item,.spotlight-picker,.finale-bottom,.spotlight-copy,.footer-description) {
+      animation:cinema-rise linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 75%;
+    }
+  }
+}
+
+:root .editorial-home .feature-tabs button {
+  font:650 clamp(12px,1.05vw,15px)/1.35 var(--font-sans);
+  min-height:44px;
+  padding:10px clamp(10px,1.45vw,20px);
+}
+:root .editorial-home .room-screen {border-radius:12px}
+:root .editorial-home .room-screen img {object-fit:cover}
+@media(prefers-reduced-motion:no-preference) {
+  .feature-panel.is-current .room-screen img {animation:cinema-cut .65s var(--ease)}
+}
+:root .editorial-home .feature-demo .room-people .button {
+  font:var(--action-font);
+  min-height:var(--control-size);
+  padding:11px 16px;
+}

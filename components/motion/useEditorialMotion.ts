@@ -66,7 +66,7 @@ export function useEditorialMotion(root: RefObject<HTMLElement | null>) {
       .from(".mosaic-browser-bar,.mosaic-browser-bottom",{opacity:0,duration:.3},.55)
       .from(".mosaic-caption",{opacity:0,duration:.25},.65)
       .from(".discovery-end",{opacity:0,y:30,duration:.3},.65);
-     gsap.to(".spotlight-image img",{scale:1.08,yPercent:5,ease:"none",scrollTrigger:{trigger:".editorial-spotlight",start:"top bottom",end:"bottom top",scrub:.25}});
+     gsap.fromTo(".spotlight-image",{scale:1.14,yPercent:-3},{scale:1.08,yPercent:3,ease:"none",scrollTrigger:{trigger:".editorial-spotlight",start:"top bottom",end:"bottom top",scrub:.25}});
     });
    },root);
    ScrollTrigger.refresh();

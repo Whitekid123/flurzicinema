@@ -149,7 +149,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
             <p className={styles.meta}>{[movie.releaseYear || "", movie.runtime, ...movie.genres].filter(Boolean).join("   •   ")}</p>
             <p className={styles.synopsis}>{movie.synopsis}</p>
           </div>
-          <div className={styles.actions} onFocus={() => choose(selected)}>
+          <div className={styles.actions} data-film-actions onFocus={() => choose(selected)}>
             <Link className={styles.primary} href={href} aria-label={`${titleAction}: ${movie.title}`} onNavigate={event => {
               if (entryTimer.current !== undefined) {
                 event.preventDefault();

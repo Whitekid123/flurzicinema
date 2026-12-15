@@ -60,5 +60,13 @@ test("the enlarged image door opens on downward scroll and closes on reverse",as
  await scroll(page,top-900);const closed=await door.evaluate(e=>getComputedStyle(e).transform);await scroll(page,top-450);const open=await door.evaluate(e=>getComputedStyle(e).transform);expect(open).not.toBe(closed);expect(open).toContain("matrix3d");await scroll(page,top-900);await expect.poll(()=>door.evaluate(e=>getComputedStyle(e).transform)).toBe(closed);
 });
 test("phone and reduced-motion content stays readable with no pins",async({page})=>{
- await page.setViewportSize({width:390,height:844});await ready(page);await expect(page.locator(".pin-spacer")).toHaveCount(0);await expect(page.getByRole("heading",{name:"The Quiet Beyond",exact:true})).toBeVisible();await page.getByRole("tab",{name:"StoryMatch",exact:true}).click();await expect(page.getByRole("button",{name:"Explore your match: The Quiet Beyond"})).toBeVisible();await page.emulateMedia({reducedMotion:"reduce"});await expect(page.locator(".finale-door")).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.setViewportSize({width:390,height:844});await ready(page);await expect(page.locator(".pin-spacer")).toHaveCount(0);await expect(page.getByRole("heading",{name:"The Quiet Beyond",exact:true})).toBeVisible();await page.getByRole("tab",{name:"StoryMatch",exact:true}).click();
+ if (await page.locator(".development-notice").count()) {
+   await expect(page.getByRole("button",{name:"Explore your match: The Quiet Beyond"})).toBeVisible();
+ } else {
+   const match=page.getByRole("tabpanel",{name:"StoryMatch"}).getByRole("link",{name:"Find your next story"});
+   await expect(match).toBeVisible();
+   await expect(match).toHaveAttribute("href","/browse/storymatch");
+ }
+ await page.emulateMedia({reducedMotion:"reduce"});await expect(page.locator(".finale-door")).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
