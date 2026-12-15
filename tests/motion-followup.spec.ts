@@ -8,7 +8,7 @@ test("projection controls and matching artwork remain visible with reduced motio
  await expect(room.getByRole("heading",{name:"The Projection Room",exact:true})).toBeVisible();
  await page.emulateMedia({reducedMotion:"reduce"});
  await expect(room).toHaveAttribute("data-renderer","still");
- await expect(room.getByRole("button",{name:"Replay reveal"})).toHaveCount(0);
+ await expect(room.getByRole("button",{name:"Pause film reel"})).toHaveCount(0);
  await room.getByRole("button",{name:"The Last Train North",exact:true}).click();
  await expect(room.getByRole("link",{name:"Enter the frame: The Last Train North"})).toHaveAttribute("href","/movies/last-train");
 });

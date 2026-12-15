@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import outline from "./projection-outline.json";
+import { createProjectionFilm } from "./ProjectionFilm";
 
 const height = 4.15;
 const width = height * (1037 / 1131);
 
-export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCanvasElement, isCurrent: () => boolean) {
+export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCanvasElement, artwork: string[], isCurrent: () => boolean, onFilmReady: () => void) {
   const face = await new THREE.TextureLoader().loadAsync("/projection/flurzi-face.webp");
   if (!isCurrent()) {
     face.dispose();
@@ -22,7 +23,7 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
     face.dispose();
     throw new Error("A WebGL context is unavailable.");
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.3));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
@@ -58,13 +59,25 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
   let targetY = 0;
   let animation = 0;
   let requestedFrame = 0;
-  let startedAt = performance.now();
+  const startedAt = performance.now();
   let enteringAt: number | undefined;
   let isVisible = true;
+  let paused = false;
+  let filmPosition = 0;
+  let lastFrame: number | undefined;
+  const film = createProjectionFilm(width, height, artwork, () => {
+    onFilmReady();
+    schedule();
+  });
+  reel.add(film.group);
 
   function render(now: number) {
     requestedFrame = 0;
     if (!isVisible || document.hidden) return;
+    if (lastFrame !== undefined && now - lastFrame < 25) { schedule(); return; }
+    if (!paused && lastFrame !== undefined) filmPosition += Math.min(now - lastFrame, 70) * 0.00048;
+    lastFrame = now;
+    film.setPosition(filmPosition);
     const elapsed = now - startedAt;
     const reveal = THREE.MathUtils.smootherstep(elapsed, 0, 1400);
     const entry = enteringAt === undefined ? 0 : THREE.MathUtils.smootherstep(now - enteringAt, 0, 700);
@@ -74,7 +87,8 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
     camera.position.set(0, 0, 6.85 + 1.85 * reveal - 5.85 * entry);
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
-    if (reveal < 1 || (enteringAt !== undefined && entry < 1) || Math.abs(targetX - animation) > 0.001) schedule();
+    if ((!paused && film.ready) || reveal < 1 || (enteringAt !== undefined && entry < 1)
+      || Math.abs(targetX - animation) > 0.001) schedule();
   }
 
   function schedule() {
@@ -92,6 +106,7 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
   resize.observe(host);
   const viewport = new IntersectionObserver(([entry]) => {
     isVisible = entry.isIntersecting;
+    lastFrame = undefined;
     schedule();
   });
   viewport.observe(host);
@@ -106,19 +121,21 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
   const reset = () => { targetX = 0; targetY = 0; schedule(); };
   host.addEventListener("pointermove", move, { passive: true });
   host.addEventListener("pointerleave", reset);
-  document.addEventListener("visibilitychange", schedule);
+  const updateVisibility = () => { lastFrame = undefined; schedule(); };
+  document.addEventListener("visibilitychange", updateVisibility);
   schedule();
 
   return {
     enter() { enteringAt = performance.now(); schedule(); },
-    replay() { enteringAt = undefined; startedAt = performance.now(); schedule(); },
+    setPaused(value: boolean) { paused = value; lastFrame = undefined; schedule(); },
     dispose() {
       cancelAnimationFrame(requestedFrame);
       resize.disconnect();
       viewport.disconnect();
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", reset);
-      document.removeEventListener("visibilitychange", schedule);
+      document.removeEventListener("visibilitychange", updateVisibility);
+      film.dispose();
       metalGeometry.dispose();
       metal.dispose();
       faceGeometry.dispose();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Artwork } from "@/components/ui/Artwork";
@@ -17,6 +17,10 @@ export function ProjectionRoom() {
   const [selected, setSelected] = useState(Math.max(0, featured));
   const [ready, setReady] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [filmReady, setFilmReady] = useState(false);
+  const pausedPreference = useRef(false);
+  const artwork = useMemo(() => movies.map(movie => movie.backdrop || movie.poster), [movies]);
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ProjectionScene | null>(null);
@@ -40,14 +44,18 @@ export function ProjectionRoom() {
       const current = ++revision;
       release();
       setReady(false);
+      setFilmReady(false);
       if (preferences.matches || !target || !surface) return;
       try {
         const { createProjectionScene } = await import("./ProjectionScene");
         if (current !== revision) return;
-        const instance = await createProjectionScene(target, surface, () => current === revision);
+        const instance = await createProjectionScene(target, surface, artwork, () => current === revision, () => {
+          if (current === revision) setFilmReady(true);
+        });
         if (!instance) return;
         if (current !== revision) { instance.dispose(); return; }
         scene.current = instance;
+        instance.setPaused(pausedPreference.current);
         setReady(true);
       } catch {
         // The same artwork and navigation remain usable without a graphics context.
@@ -59,6 +67,7 @@ export function ProjectionRoom() {
       ++revision;
       release();
       setReady(false);
+      setFilmReady(false);
     };
     const restoreContext = () => { void sync(); };
     void sync();
@@ -73,7 +82,7 @@ export function ProjectionRoom() {
       surface.removeEventListener("webglcontextrestored", restoreContext);
       preferences.removeEventListener("change", sync);
     };
-  }, []);
+  }, [artwork]);
 
   return (
     <section id="home" className={styles.room} aria-labelledby="cinema-title" data-projection-room data-renderer={ready ? "webgl" : "still"} data-entering={entering}>
@@ -86,7 +95,7 @@ export function ProjectionRoom() {
         <div className={styles.stageLine} aria-hidden="true" />
         <div className={styles.content}>
           <p className={styles.kicker}>Flurzi Cinema</p>
-          <h1 id="cinema-title">The Projection <em>Room</em></h1>
+          <h1 id="cinema-title"><span>The</span> Projection <em>Room</em></h1>
           <div className={styles.current} key={movie.id} aria-live="polite" aria-atomic="true">
             <p className={styles.currentMeta}>{movie.format} {movie.genre ? <span> / {movie.genre}</span> : null}</p>
             <h2>{movie.title}</h2>
@@ -121,13 +130,18 @@ export function ProjectionRoom() {
           <Artwork src="/projection/flurzi-face.webp" alt="" width={697} height={760} className={styles.fallback} loading="eager" unoptimized />
           <canvas ref={canvas} className={styles.canvas} />
         </div>
-        {ready ? <button type="button" className={styles.replay} onClick={() => scene.current?.replay()} disabled={entering}>
-          Replay reveal
+        {ready && filmReady ? <button type="button" className={styles.reelControl} disabled={entering} onClick={() => {
+          const next = !paused;
+          pausedPreference.current = next;
+          scene.current?.setPaused(next);
+          setPaused(next);
+        }}>
+          {paused ? "Play film reel" : "Pause film reel"}
         </button> : null}
       </div>
       <div className={styles.programme}>
         <div className={styles.programmeHeader}>
-          <h2>Choose a film frame</h2>
+          <h2>On the reel</h2>
           <form role="search" action="/explore" className={styles.search}>
             <label className="sr-only" htmlFor="projection-search">Find a film or series</label>
             <input id="projection-search" name="q" type="search" placeholder="Search titles" />
