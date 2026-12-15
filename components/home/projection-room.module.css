@@ -167,10 +167,9 @@
 }
 
 .primary {
-  gap: 25px;
-  justify-content: space-between;
+  justify-content: center;
   min-height: 48px;
-  padding: 0 15px;
+  padding: 0 20px;
   color: #170f09;
   background: var(--projection-paper);
   border: 1px solid var(--projection-paper);
@@ -183,7 +182,6 @@
   color: #170f09;
 }
 
-.primary span { font-family: system-ui, sans-serif; font-size: 18px; }
 .catalog { color: var(--projection-paper); border-bottom: 1px solid transparent; }
 .catalog:hover { border-bottom-color: var(--projection-gold); }
 .primary:focus-visible, .catalog:focus-visible, .replay:focus-visible, .frame:focus-visible {
@@ -243,7 +241,6 @@
   position: absolute;
   right: var(--projection-gutter);
   bottom: 13px;
-  gap: .5rem;
   color: var(--projection-muted);
   background: transparent;
   border: 0;
@@ -251,7 +248,6 @@
 }
 
 .replay:hover { color: var(--projection-paper); }
-.replay span { font-family: system-ui, sans-serif; font-size: 17px; }
 
 .programme {
   padding: 19px var(--projection-gutter) 27px;
@@ -282,13 +278,15 @@
 }
 .search input::placeholder { color: var(--projection-muted); }
 .search button {
-  width: 44px;
+  min-width: 44px;
   min-height: 44px;
+  padding-inline: 6px;
   border: 0;
   color: var(--projection-paper);
   background: transparent;
   cursor: pointer;
-  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 750;
 }
 .search :is(input,button):focus-visible { outline: 2px solid var(--projection-gold); outline-offset: 2px; }
 

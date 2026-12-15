@@ -110,7 +110,7 @@ export function ProjectionRoom() {
                 }, 2000);
               }, 740);
             }}>
-              Enter the frame <span aria-hidden="true">→</span>
+              Enter the frame
             </Link>
             <Link className={styles.catalog} href="/explore">Explore catalog</Link>
           </div>
@@ -122,7 +122,7 @@ export function ProjectionRoom() {
           <canvas ref={canvas} className={styles.canvas} />
         </div>
         {ready ? <button type="button" className={styles.replay} onClick={() => scene.current?.replay()} disabled={entering}>
-          <span aria-hidden="true">↻</span> Replay reveal
+          Replay reveal
         </button> : null}
       </div>
       <div className={styles.programme}>
@@ -131,7 +131,7 @@ export function ProjectionRoom() {
           <form role="search" action="/explore" className={styles.search}>
             <label className="sr-only" htmlFor="projection-search">Find a film or series</label>
             <input id="projection-search" name="q" type="search" placeholder="Search titles" />
-            <button type="submit" aria-label="Search titles">→</button>
+            <button type="submit">Search</button>
           </form>
         </div>
         <ul className={styles.frames} aria-label="Film frames">
