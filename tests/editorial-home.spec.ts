@@ -22,7 +22,7 @@ test("native hero wheel progression, concise measured mosaic assembly and exact 
  await scroll(page,start+distance/2);const middle=await sample();expect(middle.every((x,i)=>x.transform!==before[i].transform)).toBe(true);
  await scroll(page,start+distance+2);const after=await sample();expect(Math.abs(after[0].y-after[1].y)).toBeLessThan(2);expect(after[3].y-after[1].y).toBeGreaterThan(150);
  await scroll(page,start+distance/2);const reverse=await sample();reverse.forEach((x,i)=>{expect(Math.abs(x.x-middle[i].x)).toBeLessThan(3);expect(Math.abs(x.y-middle[i].y)).toBeLessThan(3);});
- await scroll(page,0);await expect(page.getByRole("heading",{name:"The Projection Room",exact:true})).toBeVisible();
+ await scroll(page,0);await expect(page.getByRole("heading",{name:"Find your next watch.",exact:true})).toBeVisible();
 });
 test("projection search opens the working catalog query", async ({page}) => {
  await ready(page);
@@ -41,7 +41,7 @@ test("film frame selection leads to the selected title without WebGL", async ({p
  await frame.click();
  await expect(frame).toHaveAttribute("aria-pressed","true");
  await expect(room.getByRole("heading",{name:"Velvet Hours",exact:true})).toBeVisible();
- await room.getByRole("link",{name:"Enter the frame: Velvet Hours"}).click();
+ await room.getByRole("link",{name:"View series details: Velvet Hours"}).click();
  await expect(page).toHaveURL(/\/series\/velvet-hours$/);
 });
 test("mosaic opens the corresponding title and links to its full details",async({page})=>{

@@ -5,7 +5,7 @@ import { createProjectionFilm } from "./ProjectionFilm";
 const height = 4.15;
 const width = height * (1037 / 1131);
 
-export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCanvasElement, artwork: string[], isCurrent: () => boolean, onFilmReady: () => void) {
+export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCanvasElement, artwork: string[], isCurrent: () => boolean) {
   const face = await new THREE.TextureLoader().loadAsync("/projection/flurzi-face.webp");
   if (!isCurrent()) {
     face.dispose();
@@ -65,10 +65,7 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
   let paused = false;
   let filmPosition = 0;
   let lastFrame: number | undefined;
-  const film = createProjectionFilm(width, height, artwork, () => {
-    onFilmReady();
-    schedule();
-  });
+  const film = createProjectionFilm(width, height, artwork, schedule);
   reel.add(film.group);
 
   function render(now: number) {

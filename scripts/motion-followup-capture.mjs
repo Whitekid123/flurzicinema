@@ -10,7 +10,7 @@ const sample=async()=>records.push(await page.evaluate(()=>({y:scrollY,pins:docu
 try{
  await page.goto(process.env.PREVIEW_URL||'http://127.0.0.1:3000',{waitUntil:'domcontentloaded',timeout:120000});console.log('Page received');await page.waitForSelector('.editorial-home[data-motion-ready=true]',{timeout:90000});console.log('Motion ready');await page.waitForTimeout(1500);await capture('hero');
  const room=page.locator('[data-projection-room]');
- const replay=room.getByRole('button',{name:'Pause film reel'});
+ const replay=room.getByRole('button',{name:'Pause motion'});
  if(await replay.isVisible()){await page.waitForTimeout(600);await capture('projection-reel');}
  await room.getByRole('button',{name:'The Last Train North',exact:true}).click();await sample();
  await capture('projection-selected-title');

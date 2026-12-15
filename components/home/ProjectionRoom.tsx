@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Artwork } from "@/components/ui/Artwork";
 import { titleHref } from "@/data/catalog";
 import { useMovieCatalog } from "@/lib/CinemaCatalog";
+import { heroArtwork } from "@/lib/heroArtwork";
 import styles from "./projection-room.module.css";
 import type { createProjectionScene } from "./ProjectionScene";
 
@@ -18,9 +19,15 @@ export function ProjectionRoom() {
   const [ready, setReady] = useState(false);
   const [entering, setEntering] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [filmReady, setFilmReady] = useState(false);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const [stageVisible, setStageVisible] = useState(true);
+  const stage = useRef<HTMLDivElement>(null);
   const pausedPreference = useRef(false);
-  const artwork = useMemo(() => movies.map(movie => movie.backdrop || movie.poster), [movies]);
+  const artwork = useMemo(() => [...new Set(movies.map(movie => movie.backdrop || movie.poster).filter(Boolean))], [movies]);
+  const orbitArtwork = useMemo(() => [...new Set(movies.map(movie => {
+    const extra = heroArtwork(movie).find(source => source !== movie.backdrop && source !== movie.poster);
+    return extra || movie.backdrop || movie.poster;
+  }).filter(Boolean))], [movies]);
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ProjectionScene | null>(null);
@@ -28,6 +35,25 @@ export function ProjectionRoom() {
   const router = useRouter();
   const movie = movies[selected] ?? movies[0];
   const href = titleHref({ slug: movie.slug || movie.id, format: movie.format });
+  const titleAction = movie.format === "Series" ? "View series details" : "View film details";
+
+  useEffect(() => {
+    const target = stage.current;
+    if (!target) return;
+    let inView = true;
+    const update = () => setStageVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    }, { threshold: 0.08 });
+    observer.observe(target);
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
 
   useEffect(() => {
     const target = host.current;
@@ -44,14 +70,12 @@ export function ProjectionRoom() {
       const current = ++revision;
       release();
       setReady(false);
-      setFilmReady(false);
+      setMotionAllowed(!preferences.matches);
       if (preferences.matches || !target || !surface) return;
       try {
         const { createProjectionScene } = await import("./ProjectionScene");
         if (current !== revision) return;
-        const instance = await createProjectionScene(target, surface, artwork, () => current === revision, () => {
-          if (current === revision) setFilmReady(true);
-        });
+        const instance = await createProjectionScene(target, surface, artwork, () => current === revision);
         if (!instance) return;
         if (current !== revision) { instance.dispose(); return; }
         scene.current = instance;
@@ -67,7 +91,6 @@ export function ProjectionRoom() {
       ++revision;
       release();
       setReady(false);
-      setFilmReady(false);
     };
     const restoreContext = () => { void sync(); };
     void sync();
@@ -86,7 +109,15 @@ export function ProjectionRoom() {
 
   return (
     <section id="home" className={styles.room} aria-labelledby="cinema-title" data-projection-room data-renderer={ready ? "webgl" : "still"} data-entering={entering}>
-      <div className={styles.stage}>
+      <div className={styles.stage} ref={stage} data-motion-playing={motionAllowed && stageVisible && !paused && !entering}>
+        <div className={styles.orbit} aria-hidden="true" data-hero-orbit>
+          {orbitArtwork.map((source, index) => <div key={source} className={styles.orbitFrame} data-orbit-frame style={{
+            "--distance": `${index * 100 / orbitArtwork.length}%`,
+            "--delay": `-${(index + 0.45) * 22 / orbitArtwork.length}s`,
+          } as CSSProperties}>
+            <Artwork src={source} alt="" fill sizes="(max-width: 650px) 120px, 285px" />
+          </div>)}
+        </div>
         <div className={styles.haze} aria-hidden="true" />
         {movie.backdrop || movie.poster ? <div className={styles.projectedArt} key={movie.id} aria-hidden="true">
           <Artwork src={movie.backdrop || movie.poster} alt="" fill sizes="(max-width: 650px) 100vw, 62vw" loading="eager" />
@@ -95,14 +126,14 @@ export function ProjectionRoom() {
         <div className={styles.stageLine} aria-hidden="true" />
         <div className={styles.content}>
           <p className={styles.kicker}>Flurzi Cinema</p>
-          <h1 id="cinema-title"><span>The</span> Projection <em>Room</em></h1>
+          <h1 id="cinema-title">Find your next watch.</h1>
           <div className={styles.current} key={movie.id} aria-live="polite" aria-atomic="true">
             <p className={styles.currentMeta}>{movie.format} {movie.genre ? <span> / {movie.genre}</span> : null}</p>
             <h2>{movie.title}</h2>
             <p className={styles.synopsis}>{movie.synopsis}</p>
           </div>
           <div className={styles.actions}>
-            <Link className={styles.primary} href={href} aria-label={`Enter the frame: ${movie.title}`} onNavigate={event => {
+            <Link className={styles.primary} href={href} aria-label={`${titleAction}: ${movie.title}`} onNavigate={event => {
               if (entryTimer.current !== undefined) {
                 event.preventDefault();
                 return;
@@ -119,29 +150,28 @@ export function ProjectionRoom() {
                 }, 2000);
               }, 740);
             }}>
-              Enter the frame
+              {titleAction}
             </Link>
-            <Link className={styles.catalog} href="/explore">Explore catalog</Link>
+            <Link className={styles.catalog} href="/explore">Browse all titles</Link>
           </div>
         </div>
         <div className={styles.object} ref={host} aria-hidden="true">
-          <div className={styles.halo} />
           <div className={styles.floor} />
           <Artwork src="/projection/flurzi-face.webp" alt="" width={697} height={760} className={styles.fallback} loading="eager" unoptimized />
           <canvas ref={canvas} className={styles.canvas} />
         </div>
-        {ready && filmReady ? <button type="button" className={styles.reelControl} disabled={entering} onClick={() => {
+        {motionAllowed && orbitArtwork.length > 0 ? <button type="button" className={styles.reelControl} disabled={entering} onClick={() => {
           const next = !paused;
           pausedPreference.current = next;
           scene.current?.setPaused(next);
           setPaused(next);
         }}>
-          {paused ? "Play film reel" : "Pause film reel"}
+          {paused ? "Resume motion" : "Pause motion"}
         </button> : null}
       </div>
       <div className={styles.programme}>
         <div className={styles.programmeHeader}>
-          <h2>On the reel</h2>
+          <h2>Featured titles</h2>
           <form role="search" action="/explore" className={styles.search}>
             <label className="sr-only" htmlFor="projection-search">Find a film or series</label>
             <input id="projection-search" name="q" type="search" placeholder="Search titles" />
