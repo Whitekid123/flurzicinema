@@ -22,7 +22,7 @@ test("native hero wheel progression, concise measured mosaic assembly and exact 
  await scroll(page,start+distance/2);const middle=await sample();expect(middle.every((x,i)=>x.transform!==before[i].transform)).toBe(true);
  await scroll(page,start+distance+2);const after=await sample();expect(Math.abs(after[0].y-after[1].y)).toBeLessThan(2);expect(after[3].y-after[1].y).toBeGreaterThan(150);
  await scroll(page,start+distance/2);const reverse=await sample();reverse.forEach((x,i)=>{expect(Math.abs(x.x-middle[i].x)).toBeLessThan(3);expect(Math.abs(x.y-middle[i].y)).toBeLessThan(3);});
- await scroll(page,0);await expect(page.getByRole("heading",{name:"Find your next watch.",exact:true})).toBeVisible();
+ await scroll(page,0);await expect(page.getByRole("heading",{name:"The Quiet Beyond",exact:true})).toBeVisible();
 });
 test("projection search opens the working catalog query", async ({page}) => {
  await ready(page);
@@ -30,7 +30,7 @@ test("projection search opens the working catalog query", async ({page}) => {
  await field.fill("Velvet");
  await field.press("Enter");
  await expect(page).toHaveURL(/\/explore\?q=Velvet/);
- await expect(page.locator(".public-catalog-grid h3")).toHaveText("Velvet Hours");
+ await expect(page.locator(".public-catalog-grid h3")).toHaveText(["Velvet Hours"],{timeout:15000});
 });
 test("film frame selection leads to the selected title without WebGL", async ({page}) => {
  await page.emulateMedia({reducedMotion:"reduce"});
@@ -67,4 +67,21 @@ test("projection surface, working genre labels and clean navigation cleanup",asy
 test("touch viewport can swipe naturally beyond the hero",async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"no-preference"});const page=await context.newPage();
  try{await ready(page);const session=await context.newCDPSession(page);for(let swipe=0;swipe<2;swipe++){await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:180,y:650}]});for(let y=625;y>=150;y-=25){await session.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:180,y}]});await page.waitForTimeout(25);}await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForTimeout(100);}await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(600);await expect(page.locator(".pin-spacer")).toHaveCount(0);}finally{await context.close();}
+});
+
+test("catalog shelves link to details, watchlist and filtered titles", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await ready(page);
+  const home = page.locator("[data-projection-room]");
+  const latest = home.getByRole("region",{name:"Recently added"});
+  await expect(latest.getByRole("link",{name:/Velvet Hours/})).toHaveAttribute("href","/series/velvet-hours");
+  await home.getByRole("button",{name:"+ Watchlist",exact:true}).click();
+  const saved = home.getByRole("region",{name:"My watchlist"});
+  await expect(saved.getByRole("link",{name:/The Quiet Beyond/})).toBeVisible();
+  await page.reload();
+  await expect(saved.getByRole("link",{name:/The Quiet Beyond/})).toBeVisible();
+  await home.getByRole("button",{name:/✓ Saved/}).click();
+  await expect(saved).toHaveCount(0);
+  await home.getByRole("navigation").getByRole("link",{name:"Thriller"}).click();
+  await expect(page.locator(".public-catalog-grid h3")).toHaveText(["Velvet Hours"],{timeout:15000});
 });

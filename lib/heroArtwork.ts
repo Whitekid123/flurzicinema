@@ -6,6 +6,6 @@ const scenes:Record<string,string[]> = {
  "velvet-hours":["/images/hero/velvet-translator.webp"],
 };
 export function heroArtwork(movie:Movie):string[]{
- const extra=movie.availability.startsWith("Fictional") ? scenes[movie.id]||[] : [];
+ const extra=("contentSource" in movie && movie.contentSource === "fictional-demo") || movie.availability.startsWith("Fictional") ? scenes[movie.id]||[] : [];
  return [...new Set([movie.backdrop,movie.poster,...extra].filter(Boolean))];
 }

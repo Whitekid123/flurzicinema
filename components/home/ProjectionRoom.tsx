@@ -5,15 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Artwork } from "@/components/ui/Artwork";
 import { titleHref } from "@/data/catalog";
-import { useMovieCatalog } from "@/lib/CinemaCatalog";
+import type { PublicTitle } from "@/types/public";
+import { useSavedStories } from "@/lib/useSavedStories";
+import { MovieRows } from "./MovieRows";
 import { heroArtwork } from "@/lib/heroArtwork";
 import styles from "./projection-room.module.css";
 import type { createProjectionScene } from "./ProjectionScene";
 
 type ProjectionScene = NonNullable<Awaited<ReturnType<typeof createProjectionScene>>>;
 
-export function ProjectionRoom() {
-  const movies = useMovieCatalog();
+export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
+  const movies = useMemo(() => [...titles].sort((a,b) => Number(b.featured)-Number(a.featured)).slice(0,5), [titles]);
+  const [reel,setReel] = useState(false);
+  const {saved,toggleSaved,storageError} = useSavedStories();
   const featured = movies.findIndex(movie => movie.featured);
   const [selected, setSelected] = useState(Math.max(0, featured));
   const [ready, setReady] = useState(false);
@@ -71,7 +75,7 @@ export function ProjectionRoom() {
       release();
       setReady(false);
       setMotionAllowed(!preferences.matches);
-      if (preferences.matches || !target || !surface) return;
+      if (!reel || preferences.matches || !target || !surface) return;
       try {
         const { createProjectionScene } = await import("./ProjectionScene");
         if (current !== revision) return;
@@ -105,11 +109,28 @@ export function ProjectionRoom() {
       surface.removeEventListener("webglcontextrestored", restoreContext);
       preferences.removeEventListener("change", sync);
     };
-  }, [artwork]);
+  }, [artwork, reel]);
+
+  const playing = motionAllowed && stageVisible && !paused && !entering;
+  useEffect(() => {
+    if (!playing || reel || movies.length < 2) return;
+    const timer = window.setTimeout(() => setSelected((selected+1)%movies.length), 9500);
+    return () => window.clearTimeout(timer);
+  }, [playing, selected, reel, movies.length]);
+
+  const isSaved = saved.includes(movie.id);
+  const art = movie.contentSource === "fictional-demo" && movie.id !== "quiet-beyond"
+    ? heroArtwork(movie).at(-1) : movie.backdrop;
+  function choose(index: number) {
+    setSelected(index);
+    setPaused(true);
+    pausedPreference.current = true;
+    scene.current?.setPaused(true);
+  }
 
   return (
     <section id="home" className={styles.room} aria-labelledby="cinema-title" data-projection-room data-renderer={ready ? "webgl" : "still"} data-entering={entering}>
-      <div className={styles.stage} ref={stage} data-motion-playing={motionAllowed && stageVisible && !paused && !entering}>
+      <div className={styles.stage} ref={stage} data-motion-playing={playing} data-reel={reel}>
         <div className={styles.orbit} aria-hidden="true" data-hero-orbit>
           {orbitArtwork.map((source, index) => <div key={source} className={styles.orbitFrame} data-orbit-frame style={{
             "--distance": `${index * 100 / orbitArtwork.length}%`,
@@ -118,21 +139,17 @@ export function ProjectionRoom() {
             <Artwork src={source} alt="" fill sizes="(max-width: 650px) 120px, 285px" />
           </div>)}
         </div>
-        <div className={styles.haze} aria-hidden="true" />
-        {movie.backdrop || movie.poster ? <div className={styles.projectedArt} key={movie.id} aria-hidden="true">
-          <Artwork src={movie.backdrop || movie.poster} alt="" fill sizes="(max-width: 650px) 100vw, 62vw" loading="eager" />
-        </div> : null}
-        <div className={styles.beam} aria-hidden="true" />
-        <div className={styles.stageLine} aria-hidden="true" />
+        <div className={styles.projectedArt} key={movie.id} aria-hidden="true">
+          <Artwork src={art || movie.backdrop || movie.poster} alt="" fill sizes="100vw" loading="eager" />
+        </div>
         <div className={styles.content}>
-          <p className={styles.kicker}>Flurzi Cinema</p>
-          <h1 id="cinema-title">Find your next watch.</h1>
-          <div className={styles.current} key={movie.id} aria-live="polite" aria-atomic="true">
-            <p className={styles.currentMeta}>{movie.format} {movie.genre ? <span> / {movie.genre}</span> : null}</p>
-            <h2>{movie.title}</h2>
+          <div className={styles.current} key={movie.id}>
+            <p className={styles.kicker}>Featured {movie.format.toLowerCase()}</p>
+            <h1 id="cinema-title" data-title={movie.contentSource === "fictional-demo" ? movie.id : undefined}>{movie.title}</h1>
+            <p className={styles.meta}>{[movie.releaseYear || "", movie.runtime, ...movie.genres].filter(Boolean).join("   •   ")}</p>
             <p className={styles.synopsis}>{movie.synopsis}</p>
           </div>
-          <div className={styles.actions}>
+          <div className={styles.actions} onFocus={() => choose(selected)}>
             <Link className={styles.primary} href={href} aria-label={`${titleAction}: ${movie.title}`} onNavigate={event => {
               if (entryTimer.current !== undefined) {
                 event.preventDefault();
@@ -152,41 +169,26 @@ export function ProjectionRoom() {
             }}>
               {titleAction}
             </Link>
-            <Link className={styles.catalog} href="/explore">Browse all titles</Link>
+            <button type="button" aria-pressed={isSaved} onClick={() => toggleSaved(movie.id)}>{isSaved ? "✓ Saved" : "+ Watchlist"}</button>
           </div>
+          {storageError && <small>Saved for this visit only.</small>}
         </div>
         <div className={styles.object} ref={host} aria-hidden="true">
           <div className={styles.floor} />
           <Artwork src="/projection/flurzi-face.webp" alt="" width={697} height={760} className={styles.fallback} loading="eager" unoptimized />
           <canvas ref={canvas} className={styles.canvas} />
         </div>
-        {motionAllowed && orbitArtwork.length > 0 ? <button type="button" className={styles.reelControl} disabled={entering} onClick={() => {
-          const next = !paused;
-          pausedPreference.current = next;
-          scene.current?.setPaused(next);
-          setPaused(next);
-        }}>
-          {paused ? "Resume motion" : "Pause motion"}
-        </button> : null}
-      </div>
-      <div className={styles.programme}>
-        <div className={styles.programmeHeader}>
-          <h2>Featured titles</h2>
-          <form role="search" action="/explore" className={styles.search}>
-            <label className="sr-only" htmlFor="projection-search">Find a film or series</label>
-            <input id="projection-search" name="q" type="search" placeholder="Search titles" />
-            <button type="submit">Search</button>
-          </form>
+        <div className={styles.controls}>
+          {movies.map((item,index) => <button key={item.id} type="button" className={styles.dot} aria-label={item.title} aria-pressed={index === selected} onClick={() => choose(index)} />)}
+          {motionAllowed && <button className={styles.pause} type="button" aria-label={paused ? "Resume motion" : "Pause motion"} onClick={() => {
+            pausedPreference.current = !paused;
+            scene.current?.setPaused(!paused);
+            setPaused(!paused);
+          }}><span aria-hidden="true" data-paused={paused} /></button>}
+          <button type="button" aria-pressed={reel} className={styles.reelControl} onClick={() => setReel(!reel)}>{reel ? "Show artwork" : "Film reel"}</button>
         </div>
-        <ul className={styles.frames} aria-label="Film frames">
-          {movies.map((item, index) => <li key={item.id}>
-            <button type="button" className={styles.frame} aria-pressed={movie.id === item.id} disabled={entering} onClick={() => setSelected(index)}>
-              <span className={styles.thumbnail}><Artwork src={item.backdrop || item.poster} alt="" fill sizes="(max-width: 680px) 135px, (max-width: 1100px) 18vw, 220px" /></span>
-              <span className={styles.frameName}>{item.title}</span>
-            </button>
-          </li>)}
-        </ul>
       </div>
+      <MovieRows titles={titles} saved={saved} />
       {entering ? <div className={styles.entrance} aria-hidden="true">
         <Artwork src={movie.backdrop || movie.poster} alt="" fill sizes="100vw" loading="eager" />
         <span>{movie.title}</span>

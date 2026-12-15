@@ -28,9 +28,9 @@ const infoCopy: Record<string,string> = {Support:"Visit the help center for acco
 
 export function CinemaHome({ titles }: { titles: PublicTitle[] }) {
   if (!titles.length) return <PublicShell><div className="wrap section-space"><h1>The collection is currently unavailable.</h1><Link className="button" href="/help">Visit Help</Link></div></PublicShell>;
-  return <CinemaCatalogProvider titles={titles.slice(0, 5)}><CinemaHomeContent /></CinemaCatalogProvider>;
+  return <CinemaCatalogProvider titles={titles.slice(0, 5)}><CinemaHomeContent titles={titles} /></CinemaCatalogProvider>;
 }
-function CinemaHomeContent() {
+function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
   const movies = useMovieCatalog();
   const series = movies.find(movie => movie.format === "Series") || movies[0];
   const root = useRef<HTMLDivElement>(null);
@@ -43,7 +43,7 @@ function CinemaHomeContent() {
     <div ref={root} className="cinema-home editorial-home">
       <Header />
       <main id="main">
-        <ProjectionRoom /><DevelopmentNotice/>
+        <ProjectionRoom titles={titles} /><DevelopmentNotice/>
         <FallingFilms onMovie={setSelected} />
         <FeaturedExhibition onMovie={setSelected} />
         <Vault onMovie={setSelected} />
