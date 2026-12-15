@@ -22,8 +22,6 @@ export function useEditorialMotion(root: RefObject<HTMLElement | null>) {
      root.current?.querySelectorAll<HTMLElement>("[data-editorial-lines]").forEach(element => {
       splits.push(SplitText.create(element, { type: "lines", mask: "lines", autoSplit: true, onSplit: self => gsap.from(self.lines, { yPercent: 105, stagger: .09, duration: .8, ease: "power3.inOut", scrollTrigger: { trigger: element, start: "top 94%", toggleActions: "play none none reverse" } }) }));
      });
-     gsap.from(".hero-logotype", { yPercent: 25, opacity: 0, duration: 1, ease: "power4.out" });
-     gsap.from(".hero-frame-inner", { clipPath: "inset(100% 0 0 0)", duration: .95, stagger: {amount: .4, from: "center"}, ease: "power3.inOut", delay: .15 });
      const cleanup: Array<()=>void> = [];
      root.current?.querySelectorAll<HTMLElement>("[data-editorial-hover]").forEach(element => {
       const split = SplitText.create(element, {type:"chars", smartWrap:true});
@@ -68,7 +66,6 @@ export function useEditorialMotion(root: RefObject<HTMLElement | null>) {
       .from(".mosaic-browser-bar,.mosaic-browser-bottom",{opacity:0,duration:.3},.55)
       .from(".mosaic-caption",{opacity:0,duration:.25},.65)
       .from(".discovery-end",{opacity:0,y:30,duration:.3},.65);
-     gsap.utils.toArray<HTMLElement>(".hero-frame").forEach((frame,i)=>gsap.to(frame,{y:(i%2?-1:1)*(45+i*7),rotation:(i%2?-1:1)*3,ease:"none",scrollTrigger:{trigger:".hero-image-field",start:"top 30%",end:"bottom top",scrub:.25}}));
      gsap.to(".spotlight-image img",{scale:1.08,yPercent:5,ease:"none",scrollTrigger:{trigger:".editorial-spotlight",start:"top bottom",end:"bottom top",scrub:.25}});
     });
    },root);

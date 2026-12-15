@@ -17,7 +17,7 @@ import { useEditorialMotion } from "@/components/motion/useEditorialMotion";
 import { FeatureLab } from "./FeatureLab";
 import { Vault } from "./VaultExperience";
 import { FallingFilms } from "./FallingFilms";
-import { CinemaHero } from "./CinemaHero";
+import { ProjectionRoom } from "./ProjectionRoom";
 import { FeaturedExhibition } from "./FeaturedExhibition";
 
 import { useSavedStories } from "@/lib/useSavedStories";
@@ -43,7 +43,7 @@ function CinemaHomeContent() {
     <div ref={root} className="cinema-home editorial-home">
       <Header />
       <main id="main">
-        <CinemaHero onMovie={setSelected} /><DevelopmentNotice/>
+        <ProjectionRoom /><DevelopmentNotice/>
         <FallingFilms onMovie={setSelected} />
         <FeaturedExhibition onMovie={setSelected} />
         <Vault onMovie={setSelected} />
