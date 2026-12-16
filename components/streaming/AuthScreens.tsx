@@ -37,7 +37,11 @@ export function CredentialsScreen({signup=false}:{signup?:boolean}){
   try{
    const result=await serviceDeadline(signup?authService.register({email:email.trim(),password}):authService.login({email:email.trim(),password}));
    setPassword("");await refresh();router.replace(await nextEntry(result,subscriptionService,signup));
-  }catch(e){setError(authenticationError(e));setPassword("");}
+  }catch(e){
+   setPassword("");
+   if(toServiceError(e).code==="EMAIL_VERIFICATION_REQUIRED") router.replace("/verify-email");
+   else setError(authenticationError(e));
+  }
   finally{setBusy(false);}
  }
  return <AuthFrame scene={signup?"train":"quiet"} title={signup?"Your cinema.\nYour kind of night.":"A good night.\nA great movie."}>

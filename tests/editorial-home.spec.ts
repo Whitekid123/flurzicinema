@@ -102,3 +102,16 @@ test("spotlight selection updates artwork and opens matching details", async ({p
   await page.keyboard.press("Escape");
   await expect(spotlight.getByRole("button",{name:"Film details"})).toBeFocused();
 });
+
+test("scene gallery advances manually and opens the matching film without motion",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await ready(page);
+  const wall=page.getByRole("region",{name:"Scene gallery"});
+  await expect(wall.getByRole("button",{name:"Pause gallery"})).toHaveCount(0);
+  await wall.getByRole("button",{name:"Next scenes"}).click();
+  const tile=wall.locator("[data-scene-wall] button").first();
+  await expect(tile).toHaveAccessibleName("Explore The Last Train North");
+  await tile.click();
+  await expect(page.getByRole("dialog",{name:"The Last Train North"})).toBeVisible();
+});

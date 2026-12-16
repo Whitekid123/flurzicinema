@@ -1,5 +1,7 @@
 # Flurzi Cinema — frontend production handoff
 
+> Update — [Production connections](PRODUCTION_CONNECTIONS.md) supersedes the historical adapter and session restoration status below. The services require provider configuration and live verification.
+
 The interfaces through Phase 2F.4, including StoryLens and DataSense, are implemented. Phase 2F.5 audits authentication and remaining product scope; scheduled premieres and Creator Lounges remain pending scope confirmation. Production services remain unavailable until approved adapters are installed. This correction milestone preserves the existing design, authentication guards, profile isolation and independent playback authorization. No backend endpoint or payment workflow has been invented.
 
 ## Architecture and routes

@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const authOnly=process.argv.includes('--auth-only');
-const preview=process.argv.includes('--preview'),channel=preview?'preview':'release',dir='docs/readiness',origin='http://127.0.0.1:3014';
+const preview=process.argv.includes('--preview'),channel=preview?'preview':'release',dir=process.env.FLURZI_QA_DIR || 'docs/readiness',origin='http://127.0.0.1:3014';
 const evidence={channel,auth:[],screens:[],interactions:[],engines:[],errors:[],limitations:['Physical keyboard and operating-system virtual keyboard behavior require phone verification. Viewport shrink is an emulation only.']};
 const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--port','3014','--hostname','127.0.0.1'],{windowsHide:true,stdio:'ignore',env:{...process.env,NEXT_PUBLIC_USE_MOCKS:preview?'1':'0',NEXT_PUBLIC_FLURZI_CHANNEL:channel}});
 let browser;
@@ -42,7 +42,7 @@ try{
  await fs.mkdir(dir,{recursive:true});let ready=false;for(let i=0;i<160;i++){try{if((await fetch(origin+'/login',{signal:AbortSignal.timeout(3000)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}assert(ready,'Server ready');
  for(const [name,engine] of [['chromium',chromium],['firefox',firefox],['webkit',webkit]]){
   if(name!=='chromium'){try{const test=await engine.launch({timeout:10000});await test.close();evidence.engines.push({name,available:true});}catch(e){evidence.engines.push({name,available:false,reason:String(e).split('\n')[0]});}continue;}
-  browser=await engine.launch({executablePath:'C:/Users/USER/AppData/Local/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64/chrome-headless-shell.exe',timeout:300000,args:['--log-file='+process.cwd()+'/'+dir+'/chromium.log']});evidence.engines.push({name,available:true});
+  browser=await engine.launch({executablePath:process.env.CHROME_PATH || undefined,timeout:300000,args:['--log-file='+process.cwd()+'/'+dir+'/chromium.log']});evidence.engines.push({name,available:true});
  }
  if(!authOnly){for(const width of [1920,1440,1024,768,430,390,375,360,320]){
   const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,isMobile:true});const p=await context.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>evidence.errors.push(e.message));

@@ -27,6 +27,9 @@ function SessionOwner({children}:{children:React.ReactNode}){
    if(requestId!==requestRef.current)return;
    const next=sessionState(result,mockMode);
    if(next.status!=="authenticated"||currentAccount.current!==next.account?.id)setProfileState(null);
+   if(next.status==="authenticated" && !mockMode && result?.selectedProfile!==undefined){
+    setProfileState(result.selectedProfile);
+   }
    currentAccount.current=next.account?.id;setAuth(next);
   }catch(error){
    if(requestId!==requestRef.current)return;
@@ -38,6 +41,21 @@ function SessionOwner({children}:{children:React.ReactNode}){
  },[fetchSession]);
  const invalidate=useCallback(()=>{requestRef.current++;},[]);
  useEffect(()=>{const id=++requestRef.current;void fetchSession(id);return invalidate;},[fetchSession,invalidate]);
+ useEffect(()=>{
+  if(!auth.session || auth.isMock)return;
+  const expires=Date.parse(auth.session.expiresAt);
+  let timer:ReturnType<typeof setTimeout>;
+  const check=()=>{
+   const remaining=expires-Date.now();
+   if(remaining>0){timer=setTimeout(check,Math.min(remaining,2147483647));return;}
+   ++requestRef.current;
+   currentAccount.current=undefined;
+   setProfileState(null);
+   setAuth({status:"session-expired",isMock:false});
+  };
+  check();
+  return ()=>clearTimeout(timer);
+ },[auth.session,auth.isMock]);
  const signOut=useCallback(async()=>{
   ++requestRef.current;
   await streamingServices.auth.logout();currentAccount.current=undefined;setProfileState(null);setAuth({status:"unauthenticated",isMock:mockMode});

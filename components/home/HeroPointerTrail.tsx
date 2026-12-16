@@ -6,7 +6,7 @@ export function HeroPointerTrail({scenes,disabled}:{scenes:Scene[];disabled:bool
  const root=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const host=root.current;
-  const field=host?.closest<HTMLElement>(".hero-image-field");
+  const field=host?.closest<HTMLElement>("[data-scene-wall],.hero-image-field");
   if(!host||!field||!scenes.length||disabled)return;
   const mm=gsap.matchMedia();
   mm.add("(min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)",()=>{

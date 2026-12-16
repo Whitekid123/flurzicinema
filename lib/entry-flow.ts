@@ -8,7 +8,7 @@ export function sessionState(result:AuthResult|null,isMock:boolean):AuthState{
  if(!result)return {status:"unauthenticated",isMock};
  if(Date.parse(result.session.expiresAt)<=Date.now())return {status:"session-expired",isMock};
  if(result.session.isMock&&!isMock)return {status:"access-denied",isMock:false};
- return {status:result.user.emailVerified&&result.account.emailVerified?"authenticated":"email-verification-required",...result,isMock:result.session.isMock};
+ return {status:result.user.emailVerified&&result.account.emailVerified?"authenticated":"email-verification-required",user:result.user,account:result.account,session:result.session,isMock:result.session.isMock};
 }
 export function canPreviewProfiles(isMock:boolean,subscription:Subscription|null,entitlement:Entitlement){
  return entitlement.canStream || Boolean(isMock&&subscription?.status==="none"&&subscription.planId);

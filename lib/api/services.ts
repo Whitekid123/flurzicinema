@@ -26,7 +26,7 @@ import type { Page, PageRequest } from "./pagination";
 
 export interface RegisterRequest { email: string; password: string; displayName?: string }
 export interface LoginRequest { email: string; password: string; rememberMe?: boolean }
-export interface AuthResult { user: AuthenticatedUser; account: Account; session: Session }
+export interface AuthResult { user: AuthenticatedUser; account: Account; session: Session; selectedProfile?: ViewerProfile | null }
 export interface PasswordRecoveryRequest { email: string }
 export interface PasswordResetRequest { token: string; newPassword: string }
 

@@ -17,6 +17,7 @@ import { useEditorialMotion } from "@/components/motion/useEditorialMotion";
 import { FeatureLab } from "./FeatureLab";
 import { Vault } from "./VaultExperience";
 import { FallingFilms } from "./FallingFilms";
+import { MovieWall } from "./MovieWall";
 import { ProjectionRoom } from "./ProjectionRoom";
 import { FeaturedExhibition } from "./FeaturedExhibition";
 
@@ -47,6 +48,7 @@ function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
         <FallingFilms onMovie={setSelected} />
         <FeaturedExhibition onMovie={setSelected} />
         <Vault onMovie={setSelected} />
+        <MovieWall titles={titles} onMovie={setSelected} />
         <FeatureLab onMovie={setSelected} />
 
         <EditorialSpotlight movie={series} onMovie={setSelected} />

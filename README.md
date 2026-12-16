@@ -1,10 +1,8 @@
 # Flurzi Cinema
 
-A Next.js/React public cinema website with an original Flim-style editorial homepage, connected discovery/movie/series catalogs, title details, collections, premieres, features, membership preview, About, Contact, Help and draft legal pages.
+Next.js cinema frontend with a rotating feature, genre shelves, a selectable scene gallery, title details and guarded viewer screens. The gallery below the Vault brings back the earlier pointer-triggered movie cards and includes touch, keyboard and reduced-motion controls.
 
-The homepage uses the neutral cinematic palette, full Flurzi Cinema masthead, varied pointer-revealed images, falling film cards, working search, measured GSAP Flip assembly, floating genre labels, selectable Cinema Vault and four scroll-driven feature demos. The final image opens and closes like a door. The hero is unpinned; desktop falling, mosaic and feature scenes are capped at 620/720/950px. Mobile and reduced-motion layouts use normal flow. See [the motion follow-up report](docs/MOTION_FOLLOWUP_REPORT.md) and [recorded walkthrough](docs/motion-followup/motion-walkthrough.webm).
-
-The user confirmed that an API key was not obtained and will be added later. Five fictional titles remain paired with their own original concept artwork. The source-neutral server catalog adapter is ready for approved real metadata/artwork. Streaming, authentication and payments are separate future integrations.
+See [production connections and launch checks](docs/PRODUCTION_CONNECTIONS.md) for the client adapters, build settings and services still needed. Five fictional titles with original artwork remain available until an approved catalog is connected.
 
 See:
 - [Current homepage design and reference evidence](docs/FINAL_HOMEPAGE_DESIGN.md)
