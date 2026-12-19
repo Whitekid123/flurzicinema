@@ -14,6 +14,7 @@ import "@/styles/interaction-corrections.css";
 import "@/styles/brand-components.css";
 import "@/styles/cinema.css";
 import "@/styles/streaming-web-handover.css";
+import "@/styles/public-web-handover.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

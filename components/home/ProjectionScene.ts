@@ -60,7 +60,6 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
   let animation = 0;
   let requestedFrame = 0;
   const startedAt = performance.now();
-  let enteringAt: number | undefined;
   let isVisible = true;
   let paused = false;
   let filmPosition = 0;
@@ -77,14 +76,13 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
     film.setPosition(filmPosition);
     const elapsed = now - startedAt;
     const reveal = THREE.MathUtils.smootherstep(elapsed, 0, 1400);
-    const entry = enteringAt === undefined ? 0 : THREE.MathUtils.smootherstep(now - enteringAt, 0, 700);
     animation += (targetX - animation) * 0.095;
-    reel.rotation.set(0.10 - reveal * 0.13 + targetY * 0.09, -0.79 + reveal * 0.59 + animation * 0.25 + entry * 0.17, -0.19 + reveal * 0.24 - entry * 0.08);
-    reel.position.set(reveal * 0.04 - 0.32 * entry, 0.04 - entry * 0.44, 0);
-    camera.position.set(0, 0, 6.85 + 1.85 * reveal - 5.85 * entry);
+    reel.rotation.set(0.10 - reveal * 0.13 + targetY * 0.09, -0.79 + reveal * 0.59 + animation * 0.25, -0.19 + reveal * 0.24);
+    reel.position.set(reveal * 0.04, 0.04, 0);
+    camera.position.set(0, 0, 6.85 + 1.85 * reveal);
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
-    if ((!paused && film.ready) || reveal < 1 || (enteringAt !== undefined && entry < 1)
+    if ((!paused && film.ready) || reveal < 1
       || Math.abs(targetX - animation) > 0.001) schedule();
   }
 
@@ -123,7 +121,6 @@ export async function createProjectionScene(host: HTMLDivElement, canvas: HTMLCa
   schedule();
 
   return {
-    enter() { enteringAt = performance.now(); schedule(); },
     setPaused(value: boolean) { paused = value; lastFrame = undefined; schedule(); },
     dispose() {
       cancelAnimationFrame(requestedFrame);

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Artwork } from "@/components/ui/Artwork";
 import { titleHref } from "@/data/catalog";
 import type { PublicTitle } from "@/types/public";
@@ -21,7 +20,6 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
   const featured = movies.findIndex(movie => movie.featured);
   const [selected, setSelected] = useState(Math.max(0, featured));
   const [ready, setReady] = useState(false);
-  const [entering, setEntering] = useState(false);
   const [paused, setPaused] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [stageVisible, setStageVisible] = useState(true);
@@ -35,8 +33,6 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ProjectionScene | null>(null);
-  const entryTimer = useRef<number | undefined>(undefined);
-  const router = useRouter();
   const movie = movies[selected] ?? movies[0];
   const href = titleHref({ slug: movie.slug || movie.id, format: movie.format });
   const titleAction = movie.format === "Series" ? "View series details" : "View film details";
@@ -103,7 +99,6 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
     preferences.addEventListener("change", sync);
     return () => {
       ++revision;
-      window.clearTimeout(entryTimer.current);
       release();
       surface.removeEventListener("webglcontextlost", loseContext);
       surface.removeEventListener("webglcontextrestored", restoreContext);
@@ -111,7 +106,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
     };
   }, [artwork, reel]);
 
-  const playing = motionAllowed && stageVisible && !paused && !entering;
+  const playing = motionAllowed && stageVisible && !paused;
   useEffect(() => {
     if (!playing || reel || movies.length < 2) return;
     const timer = window.setTimeout(() => setSelected((selected+1)%movies.length), 9500);
@@ -129,7 +124,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
   }
 
   return (
-    <section id="home" className={styles.room} aria-labelledby="cinema-title" data-projection-room data-renderer={ready ? "webgl" : "still"} data-entering={entering}>
+    <section id="home" className={styles.room} aria-labelledby="cinema-title" data-projection-room data-renderer={ready ? "webgl" : "still"}>
       <div className={styles.stage} ref={stage} data-motion-playing={playing} data-reel={reel}>
         <div className={styles.orbit} aria-hidden="true" data-hero-orbit>
           {orbitArtwork.map((source, index) => <div key={source} className={styles.orbitFrame} data-orbit-frame style={{
@@ -140,33 +135,17 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
           </div>)}
         </div>
         <div className={styles.projectedArt} key={movie.id} aria-hidden="true">
-          <Artwork src={art || movie.backdrop || movie.poster} alt="" fill sizes="100vw" loading="eager" />
+          <Artwork src={art || movie.backdrop || movie.poster} alt="" fill sizes="100vw" />
         </div>
         <div className={styles.content}>
           <div className={styles.current} key={movie.id}>
             <p className={styles.kicker}>Featured {movie.format.toLowerCase()}</p>
-            <h1 id="cinema-title" data-title={movie.contentSource === "fictional-demo" ? movie.id : undefined}>{movie.title}</h1>
+            <h2 id="cinema-title" data-title={movie.contentSource === "fictional-demo" ? movie.id : undefined}>{movie.title}</h2>
             <p className={styles.meta}>{[movie.releaseYear || "", movie.runtime, ...movie.genres].filter(Boolean).join("   •   ")}</p>
             <p className={styles.synopsis}>{movie.synopsis}</p>
           </div>
           <div className={styles.actions} data-film-actions onFocus={() => choose(selected)}>
-            <Link className={styles.primary} href={href} aria-label={`${titleAction}: ${movie.title}`} onNavigate={event => {
-              if (entryTimer.current !== undefined) {
-                event.preventDefault();
-                return;
-              }
-              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !scene.current) return;
-              event.preventDefault();
-              setEntering(true);
-              scene.current.enter();
-              entryTimer.current = window.setTimeout(() => {
-                router.push(href);
-                entryTimer.current = window.setTimeout(() => {
-                  entryTimer.current = undefined;
-                  setEntering(false);
-                }, 2000);
-              }, 740);
-            }}>
+            <Link className={styles.primary} href={href} aria-label={`${titleAction}: ${movie.title}`}>
               {titleAction}
             </Link>
             <button type="button" aria-pressed={isSaved} onClick={() => toggleSaved(movie.id)}>{isSaved ? "✓ Saved" : "+ Watchlist"}</button>
@@ -175,7 +154,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
         </div>
         <div className={styles.object} ref={host} aria-hidden="true">
           <div className={styles.floor} />
-          <Artwork src="/projection/flurzi-face.webp" alt="" width={697} height={760} className={styles.fallback} loading="eager" unoptimized />
+          <Artwork src="/projection/flurzi-face.webp" alt="" width={697} height={760} className={styles.fallback} unoptimized />
           <canvas ref={canvas} className={styles.canvas} />
         </div>
         <div className={styles.controls}>
@@ -189,10 +168,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
         </div>
       </div>
       <MovieRows titles={titles} saved={saved} />
-      {entering ? <div className={styles.entrance} aria-hidden="true">
-        <Artwork src={movie.backdrop || movie.poster} alt="" fill sizes="100vw" loading="eager" />
-        <span>{movie.title}</span>
-      </div> : null}
+
     </section>
   );
 }

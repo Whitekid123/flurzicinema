@@ -11,18 +11,19 @@ async function readableStaticGenres(page:Page){
 test("native hero wheel progression, concise measured mosaic assembly and exact reverse",async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await ready(page);
  await expect(page.locator("[data-projection-room] .pin-spacer")).toHaveCount(0);
+ const roomTop=(await page.locator("[data-projection-room]").boundingBox())!.y;
  const start=await page.locator(".discovery-stage").evaluate(e=>e.getBoundingClientRect().top+scrollY-64);
  const sample=()=>page.locator(".mosaic-card").evaluateAll(elements=>elements.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,transform:getComputedStyle(e).transform})));
  await page.mouse.move(15,350);for(let i=0;i<10;i++){await page.mouse.wheel(0,30);await page.waitForTimeout(20);}await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(300,0);await scroll(page,0);for(let i=0;i<6;i++){await page.mouse.wheel(0,120);await page.waitForTimeout(40);}
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(720,0);
- expect((await page.locator("[data-projection-room]").boundingBox())!.y).toBeLessThan(-650);
+ expect((await page.locator("[data-projection-room]").boundingBox())!.y).toBeLessThan(roomTop-650);
  await scroll(page,start);const before=await sample();
  const distance=await page.locator(".discovery-stage").evaluate(e=>e.parentElement!.offsetHeight-(e as HTMLElement).offsetHeight);
  expect(distance).toBeGreaterThan(0);expect(distance).toBeLessThanOrEqual(720);
  await scroll(page,start+distance/2);const middle=await sample();expect(middle.every((x,i)=>x.transform!==before[i].transform)).toBe(true);
  await scroll(page,start+distance+2);const after=await sample();expect(Math.abs(after[0].y-after[1].y)).toBeLessThan(2);expect(after[3].y-after[1].y).toBeGreaterThan(150);
  await scroll(page,start+distance/2);const reverse=await sample();reverse.forEach((x,i)=>{expect(Math.abs(x.x-middle[i].x)).toBeLessThan(3);expect(Math.abs(x.y-middle[i].y)).toBeLessThan(3);});
- await scroll(page,0);await expect(page.getByRole("heading",{name:"The Quiet Beyond",exact:true})).toBeVisible();
+ await scroll(page,0);await expect(page.getByRole("heading",{name:"Every story has a front row.",exact:true})).toBeInViewport();
 });
 test("projection search opens the working catalog query", async ({page}) => {
  await ready(page);

@@ -18,7 +18,7 @@ export function Brand() {
     <span className="brand"><BrandWordmark/></span>
   );
 }
-export function Header({ onSignIn }: { onSignIn?: () => void }) {
+export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => void; showSkipLink?: boolean }) {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -32,9 +32,7 @@ export function Header({ onSignIn }: { onSignIn?: () => void }) {
   }, []);
   return (
     <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+      {showSkipLink && <a className="skip-link" href="#main">Skip to content</a>}
       <header className={`header ${scrolled ? "is-scrolled" : ""}`}>
         <Link href="/" aria-label="Flurzi Cinema home">
           <Brand />

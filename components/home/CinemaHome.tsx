@@ -19,6 +19,7 @@ import { Vault } from "./VaultExperience";
 import { FallingFilms } from "./FallingFilms";
 import { MovieWall } from "./MovieWall";
 import { ProjectionRoom } from "./ProjectionRoom";
+import { PublicWelcome } from "./PublicWelcome";
 import { FeaturedExhibition } from "./FeaturedExhibition";
 
 import { useSavedStories } from "@/lib/useSavedStories";
@@ -34,6 +35,7 @@ export function CinemaHome({ titles }: { titles: PublicTitle[] }) {
 function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
   const movies = useMovieCatalog();
   const series = movies.find(movie => movie.format === "Series") || movies[0];
+  const featured = titles.find(title => title.featured && title.format === "Film") ?? titles.find(title => title.featured) ?? titles[0];
   const root = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Movie | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -41,10 +43,15 @@ function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   useEditorialMotion(root);
   return (
-    <div ref={root} className="cinema-home editorial-home">
-      <Header />
+    <div ref={root} className="cinema-home editorial-home public-home-handover">
+      <a className="skip-link" href="#main">Skip to content</a>
       <main id="main">
-        <ProjectionRoom titles={titles} /><DevelopmentNotice/>
+        <PublicWelcome title={featured} />
+        <div id="catalogue">
+          <Header showSkipLink={false} />
+          <DevelopmentNotice />
+          <ProjectionRoom titles={titles} />
+        </div>
         <FallingFilms onMovie={setSelected} />
         <FeaturedExhibition onMovie={setSelected} />
         <Vault onMovie={setSelected} />

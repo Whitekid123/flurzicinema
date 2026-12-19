@@ -49,48 +49,10 @@
   background: radial-gradient(ellipse at center, #d9b07433, #ac896328 38%, transparent 69%);
   filter: blur(11px);
 }
-.entrance {
-  z-index: 20;
-  position: fixed;
-  inset: 0;
-  isolation: isolate;
-  display: grid;
-  align-items: end;
-  overflow: hidden;
-  background: #0c0907;
-  pointer-events: none;
-  color: var(--projection-paper);
-  animation: open-frame 740ms cubic-bezier(.62,.02,.28,1) both;
-}
 
-.entrance img {
-  object-fit: cover;
-  z-index: -2;
-  animation: push-image 740ms ease-out both;
-}
-
-.entrance::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(0deg, #0c0907ed, transparent 67%);
-}
-
-.entrance span {
-  margin: 0 var(--projection-gutter) 8vh;
-  font: 400 clamp(56px, 10vw, 155px)/.86 "Projection Serif", Georgia, serif;
-  animation: title-in 350ms 290ms ease-out both;
-}
 
 @keyframes projected-in { from { opacity: 0; } }
 @keyframes title-in { from { transform: translateY(7px); opacity: .15; } }
-@keyframes open-frame {
-  from { clip-path: inset(39% 22% 34% 60% round 2px); opacity: .22; }
-  65% { opacity: 1; }
-  to { clip-path: inset(0 round 0); opacity: 1; }
-}
-@keyframes push-image { from { transform: scale(1.21); } }
 .orbit {
   position: absolute;
   inset: 0;
@@ -195,20 +157,20 @@
 .content {position:relative; z-index:5; width:min(43vw,610px); text-shadow:0 2px 18px #0009}
 .current {animation:title-in .5s both}
 .kicker {color:var(--gold); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.24em}
-.content h1 {
+.content h2 {
   font:700 clamp(46px,6vw,105px)/.97 "Projection Grotesk",sans-serif;
   letter-spacing:-.055em;
   margin:18px 0 23px;
   text-wrap:balance;
   overflow-wrap:anywhere;
 }
-.content h1[data-title="quiet-beyond"], .content h1[data-title="last-train"] {
+.content h2[data-title="quiet-beyond"], .content h2[data-title="last-train"] {
   font:400 clamp(58px,6.6vw,118px)/.89 "Projection Serif",Georgia,serif;
   text-transform:uppercase;
   letter-spacing:.045em;
   max-width:10ch;
 }
-.content h1[data-title="velvet-hours"] {font:italic 400 clamp(64px,8vw,138px)/.86 "Projection Serif",serif; color:#ffa89b}
+.content h2[data-title="velvet-hours"] {font:italic 400 clamp(64px,8vw,138px)/.86 "Projection Serif",serif; color:#ffa89b}
 .meta {font-weight:700; word-spacing:.14em; font-size:14px}
 .synopsis {margin-top:13px; max-width:47ch; color:#e0dfdb; line-height:1.5; font-size:clamp(15px,1.15vw,19px); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
 .actions,.controls,.line,.browse,.search,.browse nav {display:flex;align-items:center}
@@ -258,7 +220,7 @@
   .stage::after {background:linear-gradient(#0908079e,transparent 21%,#09080733 36%,#090807 71%)}
   .object {inset:38px 0 47%}
   .content {width:100%}
-  .content h1,.content h1[data-title] {font-size:clamp(39px,11vw,66px);max-width:100%;margin:10px 0 15px}
+  .content h2,.content h2[data-title] {font-size:clamp(39px,11vw,66px);max-width:100%;margin:10px 0 15px}
   .meta {font-size:12px;word-spacing:0}
   .synopsis {font-size:14px;-webkit-line-clamp:2;margin-top:8px}
   .actions {margin-top:16px}
@@ -282,7 +244,7 @@
 .pause span {width:10px;height:13px;border-inline:3px solid currentColor}
 .pause span[data-paused=true] {width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid currentColor}
 @media(min-width:701px) {
-  .content h1[data-title="last-train"] {font-size:clamp(44px,5.6vw,94px);max-width:none}
+  .content h2[data-title="last-train"] {font-size:clamp(44px,5.6vw,94px);max-width:none}
 }
 @media(max-width:700px) {
   .projectedArt img {object-position:68% center}
