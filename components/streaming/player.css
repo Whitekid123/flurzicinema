@@ -3,3 +3,46 @@
 @media(max-width:800px){.flurzi-player input[type=range]{min-height:44px}.player-controls{padding:10px}.player-control-row{row-gap:8px}}
 
 .player-stage:has(.player-error),.player-stage:has(.player-ended){min-height:320px}
+
+.flurzi-player-immersive {
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  color: #fff;
+  background: #07080b;
+  font-family: "Flurzi Inter", "Cinema Sans", sans-serif;
+}
+
+.flurzi-player-immersive .player-header {
+  max-width: none;
+  min-height: 68px;
+  gap: 20px;
+  padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
+}
+
+.flurzi-player-immersive .player-heading { flex: 1; min-width: 0; }
+.flurzi-player-immersive .player-heading h1 {
+  margin: 0;
+  font-size: clamp(18px, 2.3vw, 25px);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.flurzi-player-immersive .player-heading p { margin: 3px 0 0; color: #b7b7c0; font-size: 13px; }
+.flurzi-player-immersive .player-help { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.flurzi-player-immersive .player-main { max-width: none; margin: 0; }
+.flurzi-player-immersive .player-stage { background: #000; max-height: max(260px, calc(100svh - 186px)); }
+.flurzi-player-immersive .player-controls {
+  max-width: none;
+  margin: 0;
+  background: #0b0d12;
+  border-color: #23252d;
+}
+.flurzi-player-immersive .player-timeline input { accent-color: #d4a64e; }
+.flurzi-player-immersive :is(button, a, input, select, [tabindex]):focus-visible { outline-color: #d4a64e; }
+.flurzi-player-immersive .player-utilities { padding-inline: clamp(12px, 3vw, 32px); }
+.flurzi-player-immersive .player-canvas:fullscreen .player-stage { max-height: none; }
+
+@media (max-width: 600px) {
+  .flurzi-player-immersive .player-header { gap: 10px; padding-inline: 12px; }
+  .flurzi-player-immersive .player-header > a:first-child { min-width: 44px; }
+  .flurzi-player-immersive .player-header > a:first-child > span { display: none; }
+}

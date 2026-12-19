@@ -23,7 +23,7 @@ type AudioTrack={language:string;label:string;enabled:boolean};
 interface Props{
  metadata:PlaybackMetadata;profileId:string;title:string;episodeLabel?:string;backHref:string;backLabel?:string;
  service:PlaybackService;reducedMotion?:boolean;preferredSubtitle?:string;onRetry:()=>void;
- next?:{title:string;href:string};development?:boolean;
+ next?:{title:string;href:string};development?:boolean;immersive?:boolean;
  contextualTitle?:CatalogTitle;storyLensTestBinding?:StoryLensBinding;
  transportOverride?:MediaTransport;allowDataExamples?:boolean;
  roomControl?:{command:RoomPlayback&{revision:number;serverClockOffsetMs:number};canControl:boolean;connected:boolean;onIntent:(intent:PlaybackIntent)=>void};
@@ -41,7 +41,7 @@ function Icon({name}:{name:string}){
  };
  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]??<path d="m9 5 11 7-11 7z"/>}</svg>;
 }
-export function MediaPlayer({transportOverride,allowDataExamples=false,contextualTitle,storyLensTestBinding,metadata,profileId,title,episodeLabel,backHref,backLabel="Back to details",service,reducedMotion,preferredSubtitle,onRetry,next,development,roomControl}:Props){
+export function MediaPlayer({transportOverride,allowDataExamples=false,contextualTitle,storyLensTestBinding,metadata,profileId,title,episodeLabel,backHref,backLabel="Back to details",service,reducedMotion,preferredSubtitle,onRetry,next,development,immersive=false,roomControl}:Props){
  const [auxiliaryPanel,setAuxiliaryPanel]=useState<"storylens"|"datasense"|null>(null);
  const openLens=useCallback((value:boolean)=>setAuxiliaryPanel(value?"storylens":null),[]),openData=useCallback((value:boolean)=>setAuxiliaryPanel(value?"datasense":null),[]);
  const [dataState,setDataState]=useState<DataSenseState>({playedSeconds:0,coverage:"unavailable",canSelectRendition:false,example:false});
@@ -130,9 +130,9 @@ export function MediaPlayer({transportOverride,allowDataExamples=false,contextua
   if(key===" "||key==="k")void toggle();if(key==="arrowleft")seek(time-10);if(key==="arrowright")seek(time+10);
   if(key==="m"&&videoRef.current)videoRef.current.muted=!videoRef.current.muted;if(key==="f"&&capabilities.fullscreen)void fullscreen();
  }
- return <div ref={shellRef} className="flurzi-player" data-reduced-motion={reducedMotion?"true":undefined} data-state={state} onKeyDown={shortcuts} onPointerMove={reveal} onPointerDown={reveal} onFocusCapture={event=>{focused.current=(event.target as HTMLElement).matches(":focus-visible");setVisible(true);}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget)){focused.current=false;if(visible)reveal();}}}>
-  <header className="player-header"><Link href={backHref} aria-label={backLabel}><Icon name="back"/><span>{backLabel}</span></Link><Link href="/browse" className="player-brand" aria-label="Flurzi Cinema home"><BrandWordmark/></Link></header>
-  <main className="player-main"><div className="player-intro"><div><p>{development?"ORIGINAL DEVELOPMENT CLIP":"NOW WATCHING"}</p><h1>{title}</h1>{episodeLabel&&<h2>{episodeLabel}</h2>}</div><span className="player-watch-label">FLURZI CINEMA</span></div>
+ return <div ref={shellRef} className={immersive?"flurzi-player flurzi-player-immersive":"flurzi-player"} data-reduced-motion={reducedMotion?"true":undefined} data-state={state} onKeyDown={shortcuts} onPointerMove={reveal} onPointerDown={reveal} onFocusCapture={event=>{focused.current=(event.target as HTMLElement).matches(":focus-visible");setVisible(true);}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget)){focused.current=false;if(visible)reveal();}}}>
+  <header className="player-header"><Link href={backHref} aria-label={backLabel}><Icon name="back"/><span>{backLabel}</span></Link>{immersive?<><div className="player-heading"><h1>{title}</h1>{episodeLabel&&<p>{episodeLabel}</p>}</div><Link href="/help" className="player-help">Help</Link></>:<Link href="/browse" className="player-brand" aria-label="Flurzi Cinema home"><BrandWordmark/></Link>}</header>
+  <main className="player-main">{!immersive&&<div className="player-intro"><div><p>{development?"ORIGINAL DEVELOPMENT CLIP":"NOW WATCHING"}</p><h1>{title}</h1>{episodeLabel&&<h2>{episodeLabel}</h2>}</div><span className="player-watch-label">FLURZI CINEMA</span></div>}
   <div className="player-experience"><div className="player-canvas"><div className="player-stage" tabIndex={0} aria-label="Video player. Space or K to play or pause, arrow keys to seek, M to mute, F for fullscreen.">
    <video ref={videoRef} playsInline preload="metadata" crossOrigin="anonymous" aria-label={title} onClick={event=>{if((event.nativeEvent as PointerEvent).pointerType==="touch"){reveal();return;}void toggle();}}>
     {metadata.captions.filter(track=>track.url).map((track,index)=><track key={track.url} kind="subtitles" src={track.url} srcLang={track.language} label={track.label} onLoad={()=>{if(videoRef.current)selectCaption(videoRef.current.textTracks,captionRef.current);}} onError={()=>setNotice("A caption track could not load.")} data-track-index={index}/>)}
