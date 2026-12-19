@@ -62,14 +62,14 @@ test("Vault switches layouts and filters movies and series", async ({
   await expect(page.locator(".vault-timeline .vault-item")).toHaveCount(5);
 });
 
-test("feature previews respond to keyboard, preferences, room membership and quality", async ({
+test("feature previews respond to keyboard and preserve their public entry points", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
   await page.getByRole("button", { name: "Take a seat", exact: true }).click();
-  await expect(page.getByText("You’re in the demo room")).toBeVisible();
+  await expect(page.getByText("Your local seat is selected")).toBeVisible();
   await page.getByRole("button", { name: "Leave room", exact: true }).click();
   await page.getByRole("tab", { name: "Cinema Rooms" }).focus();
   await page.keyboard.press("ArrowRight");
@@ -79,13 +79,13 @@ test("feature previews respond to keyboard, preferences, room membership and qua
     page.getByRole("button", { name: "Explore your match: Velvet Hours" }),
   ).toBeVisible();
   await page.getByRole("tab", { name: "StoryLens" }).click();
-  await page.getByRole("button", { name: "The craft", exact: true }).click();
-  await expect(
-    page.getByText("Warm amber against blue-black shadows", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore StoryLens" })).toHaveAttribute("href", "/browse/movies");
   await page.getByRole("tab", { name: "DataSense" }).click();
-  await page.getByRole("radio", { name: "4K", exact: true }).check();
-  await expect(page.getByText("7 GB", { exact: true })).toBeVisible();
+  const dataSense = page.getByRole("link", { name: "Open DataSense calculator" });
+  await expect(dataSense).toHaveAttribute("href", "/features#datasense");
+  await dataSense.click();
+  await expect(page).toHaveURL("/features#datasense");
+  await expect(page.getByRole("region", { name: "Independent data calculator" })).toBeVisible();
 });
 
 test("FAQ and future sign-in destination disclose actual capability", async ({
