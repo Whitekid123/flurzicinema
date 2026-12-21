@@ -5,6 +5,17 @@ if(process.env.NODE_ENV==='production'&&process.env.NEXT_PUBLIC_USE_MOCKS==='1'&
 }
 const nextConfig: NextConfig = {
   ...(process.env.CODEX_PREVIEW_HOST ? {allowedDevOrigins: [process.env.CODEX_PREVIEW_HOST, "127.0.0.1"]} : {}),
+  headers() {
+    return [
+      {
+        source: "/downloads/Flurzi-Cinema-Android-Full-Design-Polish-Prompt.md",
+        headers: [
+          { key: "Content-Disposition", value: 'attachment; filename="Flurzi-Cinema-Android-Full-Design-Polish-Prompt.md"' },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+    ];
+  },
   redirects() {
     return [
       { source: "/register", destination: "/signup" },
