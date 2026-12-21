@@ -2,16 +2,13 @@
 import { useEffect, type RefObject } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Flip } from "gsap/Flip";
 import { SplitText } from "gsap/SplitText";
-gsap.registerPlugin(ScrollTrigger, Flip, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-/** Independent transforms, measured Flip geometry and short native-scroll scenes. */
+/** Scroll-linked movement stays inside each section and leaves the page in normal flow. */
 export function useEditorialMotion(root: RefObject<HTMLElement | null>) {
  useEffect(() => {
   let alive = true;
-  let width = window.innerWidth;
-  let timer: ReturnType<typeof setTimeout>;
   let mm: ReturnType<typeof gsap.matchMedia>;
   let context: gsap.Context;
   function setup() {
@@ -38,34 +35,21 @@ export function useEditorialMotion(root: RefObject<HTMLElement | null>) {
      return ()=>{cleanup.forEach(fn=>fn());splits.forEach(split=>split.revert());};
     });
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-     const fallStage=root.current!.querySelector<HTMLElement>(".film-fall-stage")!;
-     const falling=gsap.utils.toArray<HTMLElement>(".fall-card");
-     const fall=gsap.timeline({scrollTrigger:{id:"cinema-falling-films",refreshPriority:20,trigger:fallStage,start:"top 64px",end:()=>"+="+Math.min(innerHeight*.62,620),pin:true,scrub:.2,invalidateOnRefresh:true,anticipatePin:1}});
-     const land=(card:HTMLElement,i:number)=>fallStage.clientHeight*.82-card.offsetTop-card.offsetHeight-(i%2?16:0);
-     falling.forEach((card,i)=>{
-      const rotation=[-13,9,-5,14,-9][i%5];
-      fall.fromTo(card,{y:-25,rotation:(i-2)*2,scale:.95},{y:()=>land(card,i),x:(i-2)*-13,rotation,scale:1,duration:.62,ease:"power2.in"},i*.055)
-       .to(card,{y:()=>land(card,i)-24,rotation:rotation*.7,duration:.12,ease:"power2.out"},.62+i*.055)
-       .to(card,{y:()=>land(card,i),rotation,duration:.15,ease:"power2.in"},.74+i*.055);
+     gsap.from(".fall-card", {
+      y: -26,
+      opacity: .82,
+      stagger: .08,
+      ease: "none",
+      scrollTrigger: {id: "cinema-falling-films", trigger: ".fall-cards", start: "top 92%", end: "top 48%", scrub: true},
      });
-     fall.to(".film-fall-stage h2",{y:-70,opacity:.14,duration:.5,ease:"none"},.15);
-     const stage=root.current!.querySelector<HTMLElement>(".discovery-stage")!;
-     const cards=gsap.utils.toArray<HTMLElement>(".mosaic-card");
-     const starts=[{x:-150,y:-110,rotation:-12,scale:.62},{x:60,y:-180,rotation:9,scale:.68},{x:80,y:40,rotation:-8,scale:.8},{x:-220,y:140,rotation:13,scale:.7},{x:110,y:135,rotation:-12,scale:.75}];
-     cards.forEach((card,i)=>gsap.set(card,starts[i%starts.length]));
-     const scattered=cards.map(card=>Flip.getState(card));
-     gsap.set(cards,{clearProps:"transform"});
-     // Keep the grid in flow at both endpoints. Flip supplies measured transforms;
-     // GSAP owns their complete reversible lifetime, avoiding absolute-layout cleanup jumps.
-     const fits=cards.map((card,i)=>Flip.fit(card,scattered[i],{getVars:true,scale:true}) as gsap.TweenVars);
-     const timeline=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{id:"cinema-discovery-mosaic",refreshPriority:10,trigger:stage,start:"top 64px",end:()=>"+="+Math.min(innerHeight*.75,720),pin:true,scrub:.25,invalidateOnRefresh:true,anticipatePin:1}});
-     cards.forEach((card,i)=>timeline.fromTo(card,fits[i],{x:0,y:0,scaleX:1,scaleY:1,rotation:0,duration:1,ease:"none"},0));
-     timeline.to(".discovery-title",{scale:.32,y:-90,transformOrigin:"0% 0%",duration:.65},0)
-      .to(".discovery-intro",{opacity:0,y:-65,duration:.3},0)
-      .to(".floating-label",{y:(i)=>i%2?-120:150,x:(i)=>i%2?180:-200,rotation:(i)=>i%2?18:-20,autoAlpha:0,stagger:.03,duration:.6},0)
-      .from(".mosaic-browser-bar,.mosaic-browser-bottom",{opacity:0,duration:.3},.55)
-      .from(".mosaic-caption",{opacity:0,duration:.25},.65)
-      .from(".discovery-end",{opacity:0,y:30,duration:.3},.65);
+     gsap.from(".mosaic-card", {
+      y: 20,
+      scale: .97,
+      opacity: .85,
+      stagger: .07,
+      ease: "none",
+      scrollTrigger: {id: "cinema-discovery-mosaic", trigger: ".mosaic-cards", start: "top 92%", end: "top 48%", scrub: true},
+     });
      gsap.fromTo(".spotlight-image",{scale:1.14,yPercent:-3},{scale:1.08,yPercent:3,ease:"none",scrollTrigger:{trigger:".editorial-spotlight",start:"top bottom",end:"bottom top",scrub:.25}});
     });
    },root);
@@ -73,8 +57,10 @@ export function useEditorialMotion(root: RefObject<HTMLElement | null>) {
    if(root.current) root.current.dataset.motionReady = "true";
   }
   document.fonts.ready.then(()=>{if(alive)setup();});
-  const resize=()=>{if(Math.abs(window.innerWidth-width)<2)return;width=window.innerWidth;clearTimeout(timer);timer=setTimeout(()=>{mm?.revert();context?.revert();if(alive)setup();},220);};
-  window.addEventListener("resize",resize);
-  return ()=>{alive=false;clearTimeout(timer);window.removeEventListener("resize",resize);mm?.revert();context?.revert();};
+  return () => {
+   alive = false;
+   mm?.revert();
+   context?.revert();
+  };
  },[root]);
 }

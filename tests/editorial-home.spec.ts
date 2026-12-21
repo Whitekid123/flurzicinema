@@ -8,22 +8,34 @@ async function readableStaticGenres(page:Page){
  expect(labels.length).toBeGreaterThan(0);
  for(const label of labels){expect(label.height).toBeLessThan(100);expect(label.bottom).toBeLessThanOrEqual(mosaic!.y);expect(label.bottom-label.height).toBeGreaterThan(heading!.y+heading!.height);}
 }
-test("native hero wheel progression, concise measured mosaic assembly and exact reverse",async({page})=>{
- await page.setViewportSize({width:1440,height:1000});await ready(page);
- await expect(page.locator("[data-projection-room] .pin-spacer")).toHaveCount(0);
- const roomTop=(await page.locator("[data-projection-room]").boundingBox())!.y;
- const start=await page.locator(".discovery-stage").evaluate(e=>e.getBoundingClientRect().top+scrollY-64);
- const sample=()=>page.locator(".mosaic-card").evaluateAll(elements=>elements.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,transform:getComputedStyle(e).transform})));
- await page.mouse.move(15,350);for(let i=0;i<10;i++){await page.mouse.wheel(0,30);await page.waitForTimeout(20);}await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(300,0);await scroll(page,0);for(let i=0;i<6;i++){await page.mouse.wheel(0,120);await page.waitForTimeout(40);}
- await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(720,0);
- expect((await page.locator("[data-projection-room]").boundingBox())!.y).toBeLessThan(roomTop-650);
- await scroll(page,start);const before=await sample();
- const distance=await page.locator(".discovery-stage").evaluate(e=>e.parentElement!.offsetHeight-(e as HTMLElement).offsetHeight);
- expect(distance).toBeGreaterThan(0);expect(distance).toBeLessThanOrEqual(720);
- await scroll(page,start+distance/2);const middle=await sample();expect(middle.every((x,i)=>x.transform!==before[i].transform)).toBe(true);
- await scroll(page,start+distance+2);const after=await sample();expect(Math.abs(after[0].y-after[1].y)).toBeLessThan(2);expect(after[3].y-after[1].y).toBeGreaterThan(150);
- await scroll(page,start+distance/2);const reverse=await sample();reverse.forEach((x,i)=>{expect(Math.abs(x.x-middle[i].x)).toBeLessThan(3);expect(Math.abs(x.y-middle[i].y)).toBeLessThan(3);});
- await scroll(page,0);await expect(page.getByRole("heading",{name:"Every story has a front row.",exact:true})).toBeInViewport();
+test("native wheel progression and reversible mosaic motion keep the catalogue in flow", async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 1000});
+  await ready(page);
+  await expect(page.locator(".pin-spacer")).toHaveCount(0);
+  const room = page.locator("[data-projection-room]");
+  const initialRoomTop = (await room.boundingBox())!.y;
+  await page.mouse.move(15, 350);
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.wheel(0, 30);
+    await page.waitForTimeout(20);
+  }
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(300, 0);
+  expect((await room.boundingBox())!.y).toBeLessThan(initialRoomTop - 285);
+  const cards = page.locator(".mosaic-cards");
+  const start = await cards.evaluate(element => element.getBoundingClientRect().top + scrollY - innerHeight * .92);
+  const length = await page.evaluate(() => innerHeight * .44);
+  const sample = () => cards.locator(".mosaic-card").evaluateAll(elements => elements.map(element => getComputedStyle(element).transform));
+  await scroll(page, start);
+  const before = await sample();
+  await scroll(page, start + length / 2);
+  const middle = await sample();
+  expect(middle.every((transform, index) => transform !== before[index])).toBe(true);
+  await scroll(page, start + length + 8);
+  const after = await sample();
+  expect(after.every((transform, index) => transform !== before[index])).toBe(true);
+  await scroll(page, start + length / 2);
+  expect(await sample()).toEqual(middle);
+  await readableStaticGenres(page);
 });
 test("projection search opens the working catalog query", async ({page}) => {
  await ready(page);
@@ -48,11 +60,11 @@ test("film frame selection leads to the selected title without WebGL", async ({p
 test("mosaic opens the corresponding title and links to its full details",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await ready(page);await page.getByRole("button",{name:"Discover The Last Train North",exact:true}).click();const dialog=page.getByRole("dialog",{name:"The Last Train North"});await expect(dialog).toBeVisible();await dialog.getByRole("link",{name:"View full title details"}).click();await expect(page).toHaveURL(/\/movies\/last-train$/,{timeout:30000});await expect(page.locator("h1")).toHaveText("The Last Train North");
 });
-test("motion preferences and resize release and restore the mosaic without duplicate pins",async({page})=>{
- await page.setViewportSize({width:1440,height:1000});await ready(page);await expect(page.locator(".pin-spacer")).toHaveCount(3);
+test("motion preferences and resize keep the mosaic in flow",async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await ready(page);await expect(page.locator(".pin-spacer")).toHaveCount(0);
  await page.emulateMedia({reducedMotion:"reduce"});await expect(page.locator(".pin-spacer")).toHaveCount(0);await expect(page.locator(".mosaic-card")).toHaveCount(5);await expect(page.locator(".mosaic-card").first()).toHaveCSS("transform","none");await readableStaticGenres(page);
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:"no-preference"});await page.waitForTimeout(500);await expect(page.locator(".pin-spacer")).toHaveCount(0);
- await page.setViewportSize({width:1440,height:1000});await page.waitForTimeout(650);await expect(page.locator(".pin-spacer")).toHaveCount(3);await page.setViewportSize({width:1280,height:900});await page.waitForTimeout(650);await expect(page.locator(".pin-spacer")).toHaveCount(3);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.setViewportSize({width:1440,height:1000});await page.waitForTimeout(650);await expect(page.locator(".pin-spacer")).toHaveCount(0);await page.setViewportSize({width:1280,height:900});await page.waitForTimeout(650);await expect(page.locator(".pin-spacer")).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 for(const width of [1024,768,390])test("normal motion interactions at "+width+"px",async({page})=>{
  await page.setViewportSize({width,height:width===390?844:1000});const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));await ready(page);
@@ -63,7 +75,7 @@ for(const width of [1024,768,390])test("normal motion interactions at "+width+"p
 test("projection surface, working genre labels and clean navigation cleanup",async({page})=>{
  const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});await ready(page);
  await expect(page.locator("[data-projection-room]")).toHaveCSS("background-color","rgb(9, 8, 7)");
- await page.locator(".floating-label").first().click();await expect(page).toHaveURL(/\/explore\?genre=/);await expect(page.locator(".pin-spacer")).toHaveCount(0);await page.goBack();await page.waitForSelector(".editorial-home[data-motion-ready=true]");await expect(page.locator(".pin-spacer")).toHaveCount(3);expect(errors).toEqual([]);
+ await page.locator(".floating-label").first().click();await expect(page).toHaveURL(/\/explore\?genre=/);await expect(page.locator(".pin-spacer")).toHaveCount(0);await page.goBack();await page.waitForSelector(".editorial-home[data-motion-ready=true]");await expect(page.locator(".pin-spacer")).toHaveCount(0);expect(errors).toEqual([]);
 });
 test("touch viewport can swipe naturally beyond the hero",async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"no-preference"});const page=await context.newPage();

@@ -1,16 +1,12 @@
 "use client";
 import Link from 'next/link';
 import {mockMode} from '@/lib/api/client';
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState } from "react";
 import { Artwork as Image } from "@/components/ui/Artwork";
 import { heroArtwork } from "@/lib/heroArtwork";
 import { useMovieCatalog } from "@/lib/CinemaCatalog";
 import type { Movie } from "@/types/cinema";
 
-
-import { gsap } from "gsap";
-import type { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useFeatureJourney } from "@/components/motion/useFeatureJourney";
 
 const features = [
   {
@@ -53,28 +49,10 @@ export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
   const [mood, setMood] = useState("Wonder");
 
 
-  const root = useRef<HTMLElement>(null);
-  const journey = useRef<ScrollTrigger|null>(null);
-  const onProgress = useCallback((index:number)=>setActive(features[index].id),[]);
-  useFeatureJourney(root,journey,onProgress);
-  const select = (id: string) => {
-    setActive(id);
-    const trigger=journey.current;
-    if(trigger){
-      trigger.scroll(trigger.start+(trigger.end-trigger.start)*features.findIndex(f=>f.id===id)/3);
-      trigger.update();
-    }
-  };
-  useEffect(()=>{
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches || journey.current)return;
-    const ctx=gsap.context(()=>gsap.fromTo(".feature-panel.is-current",{opacity:0,x:28},{opacity:1,x:0,duration:.45,ease:"power3.out"}),root);
-    return()=>ctx.revert();
-  },[active]);
   const matched =
     mood === "Escape" ? (movies[1] || movies[0]) : mood === "Intrigue" ? (movies[2] || movies[0]) : movies[0];
   return (
     <section
-      ref={root}
       id="features"
       className="feature-section wrap section-space editorial-features"
     >
@@ -106,7 +84,7 @@ export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
               aria-selected={active === item.id}
               aria-controls={`feature-panel-${item.id}`}
               tabIndex={active === item.id ? 0 : -1}
-              onClick={() => select(item.id)}
+              onClick={() => setActive(item.id)}
               onKeyDown={(e) => {
                 if (
                   e.key === "ArrowRight" ||
@@ -126,8 +104,8 @@ export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
                               ? 1
                               : features.length - 1)) %
                           features.length;
-                  select(features[next].id);
-                  document.getElementById(`tab-${features[next].id}`)?.focus();
+                  setActive(features[next].id);
+                  document.getElementById(`tab-${features[next].id}`)?.focus({preventScroll:true});
                 }
               }}
             >
@@ -242,17 +220,7 @@ export function FeatureLab({ onMovie }: { onMovie: (movie: Movie) => void }) {
             </div>
           ))}
         </div>
-        <div className="feature-journey-progress" aria-hidden="true">
-          <span
-            style={{
-              transform: `translateX(${features.findIndex((item) => item.id === active) * 100}%)`,
-            }}
-          />
-        </div>
-        <p className="feature-journey-note">
-          <span>Four planned tools for movie and TV streaming.</span>
-          <span>SCROLL THROUGH THE EXPERIENCES · OR CHOOSE ABOVE</span>
-        </p>
+
       </div>
     </section>
   );
