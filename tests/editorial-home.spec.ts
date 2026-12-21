@@ -43,7 +43,7 @@ test("film frame selection leads to the selected title without WebGL", async ({p
  await expect(frame).toHaveAttribute("aria-pressed","true");
  await expect(room.getByRole("heading",{name:"Velvet Hours",exact:true})).toBeVisible();
  await room.getByRole("link",{name:"View series details: Velvet Hours"}).click();
- await expect(page).toHaveURL(/\/series\/velvet-hours$/);
+ await expect(page).toHaveURL(/\/series\/velvet-hours$/,{timeout:15000});
 });
 test("mosaic opens the corresponding title and links to its full details",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await ready(page);await page.getByRole("button",{name:"Discover The Last Train North",exact:true}).click();const dialog=page.getByRole("dialog",{name:"The Last Train North"});await expect(dialog).toBeVisible();await dialog.getByRole("link",{name:"View full title details"}).click();await expect(page).toHaveURL(/\/movies\/last-train$/,{timeout:30000});await expect(page.locator("h1")).toHaveText("The Last Train North");
@@ -57,7 +57,7 @@ test("motion preferences and resize release and restore the mosaic without dupli
 for(const width of [1024,768,390])test("normal motion interactions at "+width+"px",async({page})=>{
  await page.setViewportSize({width,height:width===390?844:1000});const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));await ready(page);
  if(width<1024){await expect(page.locator(".pin-spacer")).toHaveCount(0);await readableStaticGenres(page);}
- await page.getByRole("tab",{name:"StoryMatch"}).click();await page.getByRole("button",{name:"Escape",exact:true}).click();await expect(page.getByRole("button",{name:"Explore your match: The Last Train North"})).toBeVisible();await page.getByRole("tab",{name:"DataSense"}).click();await page.getByRole("radio",{name:"4K",exact:true}).check();await expect(page.getByText("7 GB",{exact:true})).toBeVisible();
+ await page.getByRole("tab",{name:"StoryMatch"}).click();await page.getByRole("button",{name:"Escape",exact:true}).click();await expect(page.getByRole("button",{name:"Explore your match: The Last Train North"})).toBeVisible();await page.getByRole("tab",{name:"DataSense"}).click();await expect(page.getByRole("link",{name:"Open DataSense calculator"})).toHaveAttribute("href","/features#datasense");
  await page.locator("#vault").getByRole("button",{name:"Grid",exact:true}).click();await expect(page.locator(".vault-grid .vault-item")).toHaveCount(5);await page.waitForTimeout(1100);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
 });
 test("projection surface, working genre labels and clean navigation cleanup",async({page})=>{

@@ -4,10 +4,11 @@ import Link from "next/link";
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import {Artwork} from "@/components/ui/Artwork";
+import {streamingServices} from "@/lib/api/client";
 import {useSession} from "@/lib/state/SessionContext";
 import {toServiceError} from "@/lib/api/errors";
-import {canPreviewProfiles,nextEntry} from "@/lib/entry-flow";
-import type {SubscriptionPlan} from "@/types/streaming";
+import {canPreviewProfiles,completeGenreSetup,entryGenres,finishEntry,nextEntry,saveEntryGenres} from "@/lib/entry-flow";
+import type {Genre,SubscriptionPlan} from "@/types/streaming";
 import {ViewerFrame,EntryLoading,Feedback} from "./EntryUI";
 import {RequireAuth} from "./RequireAuth";
 
@@ -22,7 +23,7 @@ export function WelcomeScreen(){
  async function proceed(){
   setBusy(true);setError("");try{const result=await authService.getCurrentSession();if(!result){router.replace("/login");return;}router.push(await nextEntry(result,subscriptionService));}catch(e){setError(toServiceError(e).message);}finally{setBusy(false);}
  }
- return <RequireAuth><ViewerFrame action={<SignOutButton/>}><section className="welcome-stage"><div className="welcome-copy"><span className="entry-overline">WELCOME TO FLURZI CINEMA</span><h1>Make yourself<br/>at home.</h1><p>Movies to discover. Series to get into.<br/>A viewing experience that starts with you.</p><div className="welcome-steps"><div><span>Choose your plan</span><p>Explore the viewing options.</p></div><div><span>Create your profile</span><p>Make room for your preferences.</p></div></div>{error&&<Feedback error>{error}</Feedback>}<button className="entry-button" onClick={proceed} disabled={busy}>{busy?"Please wait…":"Continue setup"}</button><p className="entry-hint">{auth.isMock?"Development preview. No subscription or payment is created.":"Complete setup to see your next available step."}</p></div><div className="welcome-films" aria-label="Original fictional film artwork"><div className="welcome-film welcome-film-back"><Artwork src="/images/last-train.webp" alt="Original artwork for The Last Train North" fill sizes="(max-width: 767px) 45vw, 25vw"/></div><div className="welcome-film welcome-film-front"><Artwork src="/images/quiet-beyond.webp" alt="Original artwork for The Quiet Beyond" fill sizes="(max-width: 767px) 50vw, 28vw"/></div><span className="welcome-film-note">THE FLURZI CINEMA COLLECTION</span></div></section></ViewerFrame></RequireAuth>;
+ return <RequireAuth><AdultEntryGate><ViewerFrame handover action={<SignOutButton/>}><section className="welcome-stage"><div className="welcome-copy"><span className="entry-overline">WELCOME TO FLURZI CINEMA</span><h1>Make yourself<br/>at home.</h1><p>Movies to discover. Series to get into.<br/>A viewing experience that starts with you.</p><div className="welcome-steps"><div><span>Choose your plan</span><p>Explore the viewing options.</p></div><div><span>Create your profile</span><p>Make room for your preferences.</p></div></div>{error&&<Feedback error>{error}</Feedback>}<button className="entry-button" onClick={proceed} disabled={busy}>{busy?"Please wait…":"Continue setup"}</button><p className="entry-hint">{auth.isMock?"Development preview. No subscription or payment is created.":"Complete setup to see your next available step."}</p></div><div className="welcome-films" aria-label="Original fictional film artwork"><div className="welcome-film welcome-film-back"><Artwork src="/images/last-train.webp" alt="Original artwork for The Last Train North" fill sizes="(max-width: 767px) 45vw, 25vw"/></div><div className="welcome-film welcome-film-front"><Artwork src="/images/quiet-beyond.webp" alt="Original artwork for The Quiet Beyond" fill sizes="(max-width: 767px) 50vw, 28vw"/></div><span className="welcome-film-note">THE FLURZI CINEMA COLLECTION</span></div></section></ViewerFrame></AdultEntryGate></RequireAuth>;
 }
 
 function SubscriptionContent(){
@@ -48,4 +49,98 @@ function SubscriptionContent(){
  {saved&&!error?<div className="subscription-next"><Feedback>{auth.isMock?"Your viewing preference is saved for this session. You have not purchased a membership or gained playback access.":"Your viewing option has been confirmed by account services."}</Feedback><Link className="entry-button" href="/profiles">Continue to profiles</Link></div>:<div className="subscription-actions"><button className="entry-button" disabled={!auth.isMock||busy||loading||!selected} onClick={choose} aria-busy={busy}>{busy?"Saving…":auth.isMock?"Save viewing preference":"Continue with this plan"}</button>{error&&<button className="entry-text-button" onClick={()=>{setLoading(true);setError("");setAttempt(n=>n+1);}}>Reload viewing options</button>}<Link href="/welcome" className="entry-text-button">Back to setup</Link></div>}
  <p className="entry-hint subscription-note">Need help choosing? <Link href="/help">Visit the help center.</Link></p></section></ViewerFrame>;
 }
-export function SubscribeScreen(){return <RequireAuth><SubscriptionContent/></RequireAuth>;}
+function AdultEntryGate({children}:{children:React.ReactNode}){
+ const {profile}=useSession();
+ const router=useRouter();
+ useEffect(()=>{
+  if(profile?.isKids)router.replace("/browse/junior#guardian");
+ },[profile?.isKids,router]);
+ return profile?.isKids?<ViewerFrame handover><EntryLoading message="Opening Cinema Junior…"/></ViewerFrame>:children;
+}
+
+export function SubscribeScreen(){return <RequireAuth><AdultEntryGate><SubscriptionContent/></AdultEntryGate></RequireAuth>;}
+
+const handoverGenres = [
+ {slug:"sci-fi",name:"Sci-Fi"},
+ {slug:"action",name:"Action"},
+ {slug:"family",name:"Family"},
+ {slug:"fantasy",name:"Fantasy"},
+ {slug:"mystery",name:"Mystery"},
+ {slug:"drama",name:"Drama"},
+ {slug:"adventure",name:"Adventure"},
+ {slug:"thriller",name:"Thriller"},
+];
+function genreArtKey(slug:string){
+ if(slug==="scifi"||slug==="science-fiction")return "sci-fi";
+ return handoverGenres.some(genre=>genre.slug===slug)?slug:null;
+}
+
+function GenreContent(){
+ const {auth,profile}=useSession();
+ if(!profile)return null;
+ return <GenrePicker key={profile.id} profileId={profile.id} accountId={profile.accountId} isPreview={auth.isMock}/>;
+}
+
+function GenrePicker({profileId,accountId,isPreview}:{profileId:string;accountId:string;isPreview:boolean}){
+ const router=useRouter();
+ const [genres,setGenres]=useState<Genre[]>([]);
+ const [selected,setSelected]=useState(()=>entryGenres(profileId));
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+ const [attempt,setAttempt]=useState(0);
+
+ useEffect(()=>{
+  let active=true;
+  streamingServices.catalog.listGenres().then(data=>{
+   if(!Array.isArray(data))throw new Error("Genre choices are unavailable.");
+   const available = data.filter(genre=>typeof genre?.slug==="string"&&typeof genre.name==="string");
+   const preferred = handoverGenres.flatMap(genre=>{
+    const match=available.find(item=>genreArtKey(item.slug)===genre.slug);
+    if(match)return [match];
+    return isPreview?[{id:"preview-"+genre.slug,...genre}]:[];
+   });
+   if(active)setGenres(isPreview?preferred:[...preferred,...available.filter(genre=>!preferred.some(item=>item.slug===genre.slug))]);
+  }).catch(()=>{
+   if(active)setError("Genre choices are unavailable. Try again or skip this step.");
+  }).finally(()=>{
+   if(active)setLoading(false);
+  });
+  return()=>{active=false;};
+ },[attempt,isPreview]);
+
+ function proceed(save:boolean){
+  if(save)saveEntryGenres(profileId,selected.filter(slug=>genres.some(genre=>genre.slug===slug)));
+  completeGenreSetup(accountId);
+  router.replace(finishEntry(false));
+ }
+
+ return <ViewerFrame handover action={<SignOutButton/>}>
+  <section className="genre-onboarding" aria-labelledby="genre-title">
+   <div className="entry-section-heading">
+    <h1 id="genre-title">Choose what you love</h1>
+    <p>Select your favourite genres. You can change these under Manage profiles.</p>
+   </div>
+   {loading?<EntryLoading message="Loading genres…"/>:error?<><Feedback error>{error}</Feedback><button type="button" className="entry-text-button" onClick={()=>{setLoading(true);setError("");setAttempt(n=>n+1);}}>Try again</button></>:genres.length?
+    <div className="entry-genre-grid">
+     {genres.map(genre=>{
+      const pressed=selected.includes(genre.slug);
+      const artwork=genreArtKey(genre.slug);
+      return <button key={genre.slug} type="button" className="entry-genre" aria-pressed={pressed} onClick={()=>setSelected(previous=>previous.includes(genre.slug)?previous.filter(slug=>slug!==genre.slug):[...previous,genre.slug])}>
+       {artwork&&<Artwork src={"/images/web-entry/"+artwork+".webp"} alt="" fill sizes="(max-width: 767px) 46vw, 245px"/>}
+       {pressed&&<span className="entry-genre-check" aria-hidden="true">✓</span>}
+       <span className="entry-genre-name">{genre.name}</span>
+      </button>;
+     })}
+    </div>:<Feedback>There are no genre choices available right now.</Feedback>}
+   <div className="entry-genre-actions">
+    <button type="button" className="entry-button" onClick={()=>proceed(true)} disabled={loading||Boolean(error)||!genres.length}>Continue to Flurzi Cinema</button>
+    <button type="button" className="entry-text-button" onClick={()=>proceed(false)}>Skip for now</button>
+   </div>
+   <p className="entry-hint">Choices are saved in this browser tab for this profile.</p>
+  </section>
+ </ViewerFrame>;
+}
+
+export function GenreOnboardingScreen(){
+ return <RequireAuth requireProfile><AdultEntryGate><GenreContent/></AdultEntryGate></RequireAuth>;
+}

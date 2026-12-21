@@ -39,3 +39,37 @@ export async function deadline<T>(request:Promise<T>,ms=20000):Promise<T>{
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{return await Promise.race([request,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new ServiceError({code:"SERVICE_UNAVAILABLE",message:"Request timed out."})),ms);})]);}finally{clearTimeout(timer);}
 }
+
+export async function savePlaybackPreferences(
+  service: ProfileService,
+  accountId: string,
+  profile: ViewerProfile,
+  changes: Pick<ProfilePreferences,"audioLanguage"|"subtitleLanguage"|"playbackQuality"|"autoplay">,
+) {
+  if (profile.accountId !== accountId) {
+    throw new ServiceError({ code: "ACCESS_DENIED", message: "Profile identity mismatch." });
+  }
+  const { audioLanguage, subtitleLanguage, playbackQuality, autoplay } = changes;
+  if (
+    !languagePreference(audioLanguage ?? "") || audioLanguage === "off" ||
+    !languagePreference(subtitleLanguage ?? "") ||
+    (playbackQuality !== undefined && !["auto", "low", "medium", "high", "4k"].includes(playbackQuality)) ||
+    (autoplay !== undefined && typeof autoplay !== "boolean")
+  ) {
+    throw new ServiceError({ code: "VALIDATION", message: "Invalid playback preference." });
+  }
+  const profiles = await deadline(service.listProfiles());
+  const latest = profiles.find(item => item.id === profile.id && item.accountId === accountId);
+  if (!latest) {
+    throw new ServiceError({ code: "ACCESS_DENIED", message: "This viewing profile is unavailable." });
+  }
+  const updated = await deadline(service.updateProfile(latest.id, { preferences: { ...latest.preferences, ...changes } }));
+  if (updated.id !== latest.id || updated.accountId !== accountId) {
+    throw new ServiceError({ code: "ACCESS_DENIED", message: "Profile identity mismatch." });
+  }
+  const applied = (key: keyof typeof changes) => changes[key] === updated.preferences[key] || (changes[key] === "" && updated.preferences[key] === undefined);
+  if (!(Object.keys(changes) as (keyof typeof changes)[]).every(applied)) {
+    throw new ServiceError({ code: "DATA_INVALID", message: "Playback preference could not be confirmed." });
+  }
+  return updated;
+}

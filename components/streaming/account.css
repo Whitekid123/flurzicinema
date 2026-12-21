@@ -1,36 +1,351 @@
-.cinema-app .account-centre{max-width:1520px;margin:auto;padding:44px clamp(20px,4vw,72px) 32px;color:var(--brand-text);min-width:0}
-.account-centre *{box-sizing:border-box}.account-centre a,.account-centre button,.account-centre select,.account-centre input{touch-action:manipulation}.account-centre a:focus-visible,.account-centre button:focus-visible,.account-centre select:focus-visible,.account-centre input:focus-visible{outline:2px solid var(--brand-border-strong);outline-offset:5px}
-.account-masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--brand-border);padding-bottom:30px;margin-bottom:52px}.account-back{font-size:13px;min-height:44px;display:inline-flex;align-items:center}.account-masthead>span{font-size:10px;letter-spacing:.17em;color:var(--brand-text-secondary)}
-.account-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(32px,5vw,88px)}.account-sidebar{align-self:start;position:sticky;top:110px}.account-wordmark{font-size:27px;font-weight:600;letter-spacing:-1.2px;margin:0 0 30px}.account-wordmark span{color:var(--brand-text-secondary)}
-.account-sidebar nav{display:grid;gap:6px}.account-sidebar nav a{display:flex;align-items:center;gap:12px;min-height:50px;padding:12px;border-radius:7px;color:var(--brand-text-secondary);font-size:12px;transition:background .18s,color .18s}.account-sidebar nav a>span:last-child{margin-left:auto;font-size:15px}.account-nav-number{font-size:9px;color:var(--brand-text-secondary);letter-spacing:.05em}.account-sidebar nav a[aria-current=page]{background:var(--brand-surface);color:var(--brand-text)}.account-sidebar nav a:hover{background:var(--brand-surface);color:var(--brand-text)}.account-sidebar-note{font-size:11px;line-height:1.9;color:var(--brand-text-secondary);margin-top:32px;padding:0 12px}
-.account-content{min-width:0}.account-heading{margin-bottom:40px;max-width:740px}.account-heading>span{font-size:9px;letter-spacing:.17em;color:var(--brand-text-secondary)}.account-heading h1{font-size:clamp(36px,4vw,59px);font-weight:500;line-height:1.09;letter-spacing:-.055em;margin:16px 0 18px}.account-heading p{font-size:14px;line-height:1.8;color:var(--brand-text-secondary);max-width:520px}
-.account-section{border:1px solid var(--brand-border);background:var(--brand-bg-secondary);border-radius:12px;padding:28px;margin-bottom:20px;min-width:0}.account-section-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:24px}.account-section-heading h2{font-size:15px;font-weight:600;letter-spacing:-.02em;margin:0}.account-section-heading p,.account-section p{font-size:12px;line-height:1.9;color:var(--brand-text-secondary);margin:8px 0 16px}.account-section-mark{border:1px solid var(--brand-border);border-radius:50%;width:27px;height:27px;display:grid;place-items:center;flex-shrink:0;font-size:9px;color:var(--brand-text-secondary)}.account-section h3{font-weight:500}.account-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.account-overview-grid .account-section{height:calc(100% - 20px)}
-.account-identity{font-size:22px;line-height:1.4;letter-spacing:-.04em;margin:8px 0}.account-centre .account-email{color:var(--brand-text);overflow-wrap:anywhere}.account-status{display:inline-block;font-size:10px;line-height:1.7;color:var(--brand-text);border:1px solid var(--brand-border);border-radius:5px;padding:5px 9px;margin:8px 0;max-width:100%}.account-centre .account-text-link{display:flex;align-items:center;min-height:44px;font-size:12px;text-decoration:underline;text-underline-offset:5px;margin-top:20px;line-height:1.7;width:fit-content}
-.account-viewer{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.account-viewer .viewer-avatar{width:64px;height:64px;flex-shrink:0}.account-viewer h3{font-size:20px;margin:0 0 4px;line-height:1.3}.account-viewer p{margin:0}.account-viewer>.entry-button{margin-left:auto}.account-link-pair{display:flex;gap:25px;flex-wrap:wrap;border-top:1px solid var(--brand-border);margin-top:24px;padding-top:16px}.account-link-pair a{font-size:12px;min-height:44px;display:flex;align-items:center}
-.account-destination{display:block;border:1px solid var(--brand-border);border-radius:12px;padding:28px;margin-bottom:20px;transition:background .2s}.account-destination:hover{background:var(--brand-surface)}.account-destination>span{float:right;color:var(--brand-text-secondary);font-size:20px}.account-destination h2{font-size:24px;font-weight:500;letter-spacing:-.04em;margin:18px 0 12px}.account-destination p{font-size:12px;line-height:1.8;color:var(--brand-text-secondary);margin-bottom:22px}.account-destination strong{font-size:11px;font-weight:500}
-.account-detail-row{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--brand-border);padding:18px 0;min-width:0}.account-detail-row:first-of-type{padding-top:0}.account-detail-row>div{min-width:0}.account-detail-row>div>span{font-size:10px;color:var(--brand-text-secondary)}.account-detail-value{font-size:14px;margin-top:6px;overflow-wrap:anywhere;line-height:1.7}.account-detail-row:last-child{border-bottom:0}.account-unavailable{display:flex;gap:13px;background:var(--brand-surface);border:1px solid var(--brand-border);border-radius:8px;padding:20px;margin:16px 0}.account-unavailable>span{font-size:20px;color:var(--brand-text-secondary)}.account-unavailable h3{font-size:13px;font-weight:500;margin:0 0 8px;line-height:1.7}.account-unavailable p{font-size:12px;color:var(--brand-text-secondary);line-height:1.85;margin:0}.account-centre .account-footnote{font-size:11px;color:var(--brand-text-secondary);line-height:1.9;margin:18px 0 0}
-.account-form{display:grid;gap:20px;max-width:570px}.account-form>label{display:grid;gap:10px;font-size:12px}.account-form select{width:100%;min-width:0;min-height:48px;padding:10px 12px;background:var(--brand-surface);border:1px solid var(--brand-border);color:var(--brand-text);border-radius:6px;font:inherit}.account-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}.account-centre .entry-button{font-size:11px;padding:12px 18px;min-height:44px;line-height:1.6;white-space:normal;text-align:center}.account-centre .entry-button.secondary{border:1px solid var(--brand-border);background:transparent;color:var(--brand-text)}.account-centre .entry-button:disabled{opacity:.4;cursor:not-allowed}
-.account-signout-row{display:flex;justify-content:space-between;gap:24px;align-items:center;padding:22px 0}.account-signout-row>p{font-size:14px}.account-signout-row>p>span{display:block;font-size:11px;color:var(--brand-text-secondary);margin-top:8px;line-height:1.8}.account-footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--brand-border);display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:10px;color:var(--brand-text-secondary)}.account-footer a{min-height:44px;display:flex;align-items:center}
-.account-membership{padding:6px 0 22px}.account-membership h2{font-size:30px;font-weight:500;letter-spacing:-.04em;line-height:1.25;margin:12px 0}.account-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.account-plan-grid article{background:var(--brand-surface);border:1px solid var(--brand-border);border-radius:8px;padding:24px}.account-plan-grid article>span{font-size:8px;letter-spacing:.13em;color:var(--brand-text-secondary)}.account-plan-grid h3{font-size:21px;letter-spacing:-.03em;margin:16px 0}.account-plan-grid small{font-size:10px;color:var(--brand-text)}.account-billing-list article{display:flex;justify-content:space-between;gap:24px;padding:20px 0;border-bottom:1px solid var(--brand-border)}.account-billing-list article>div{display:grid;gap:8px;font-size:12px;min-width:0}.account-billing-list article>div:last-child{text-align:right}.account-billing-list span,.account-billing-list a{font-size:11px;color:var(--brand-text-secondary)}.account-billing-list a{display:flex;align-items:center;min-height:44px}
-.account-device{display:flex;gap:18px;align-items:center;padding:24px 0;border-bottom:1px solid var(--brand-border)}.account-device>div{flex:1;min-width:0}.account-device-symbol{font-size:30px;color:var(--brand-text-secondary)}.account-device h3{font-size:15px;margin:0;overflow-wrap:anywhere}.account-device small{display:block;font-size:10px;color:var(--brand-text-secondary);line-height:1.8}.account-confirm{max-width:480px;padding:12px 0;min-width:0;color:var(--brand-text);font-family:"Cinema Sans",sans-serif}.account-confirm h2{font-size:28px;line-height:1.2;letter-spacing:-.04em;margin:20px 0}.account-confirm p{font-size:13px;line-height:1.9;color:var(--brand-text-secondary)}.account-confirm .entry-button{min-height:44px;white-space:normal}.account-failure .entry-button{margin:16px 0}.account-centre .entry-loading{min-height:160px}
-@media(min-width:1600px){.account-layout{grid-template-columns:260px minmax(0,1fr)}.account-section{padding:34px}}
-@media(max-width:1100px){.account-layout{grid-template-columns:200px minmax(0,1fr);gap:32px}.account-overview-grid{grid-template-columns:1fr}.account-sidebar nav a{font-size:11px}.account-viewer>.entry-button{margin-left:0}}
-@media(max-width:800px){.cinema-app .account-centre{padding-top:24px}.account-masthead{margin-bottom:28px;padding-bottom:16px}.account-masthead>span{display:none}.account-layout{grid-template-columns:minmax(0,1fr);gap:28px}.account-sidebar{position:static}.account-wordmark{font-size:22px;margin-bottom:18px}.account-sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.account-sidebar nav a{padding:10px;min-height:54px;line-height:1.6}.account-sidebar nav a>span:last-child,.account-nav-number{display:none}.account-sidebar-note{display:none}.account-heading{margin-bottom:28px}.account-heading h1{font-size:43px}.account-section{padding:24px}.account-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.account-identity{font-size:20px}.account-footer{margin-top:36px}}
-@media(max-width:520px){.account-overview-grid,.account-plan-grid{grid-template-columns:minmax(0,1fr)}.account-heading h1{font-size:37px}.account-heading p{font-size:13px}.account-section{padding:22px 18px}.account-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.account-sidebar nav a{padding:12px;font-size:11px}.account-viewer{gap:14px}.account-viewer>.entry-button{width:100%;margin-top:8px}.account-signout-row{align-items:flex-start;flex-direction:column}.account-footer{align-items:flex-start;flex-direction:column;gap:10px}.account-device{flex-wrap:wrap}.account-device>.entry-button{width:100%}.account-membership h2{font-size:25px}.account-confirm h2{font-size:25px}.account-confirm .account-actions{flex-direction:column;align-items:stretch}}
-@media(prefers-reduced-motion:reduce){.account-centre *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}.cinema-app[data-reduced-motion=true] .account-centre *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.cinema-app .account-centre {
+  --account-panel: var(--web-panel, #151820);
+  --account-field: var(--web-raised, #1b1e27);
+  --account-border: var(--web-border, #373a44);
+  --account-secondary: var(--web-secondary, #b7b7c0);
+  --account-gold: var(--web-gold, #d4a64e);
+  --account-champagne: var(--web-champagne, #f5d78e);
+  --account-action: linear-gradient(180deg, #f6da96, #bc8030);
+  min-width: 0;
+  width: 100%;
+  max-width: 1520px;
+  margin-inline: auto;
+  padding: 22px var(--web-gutter, clamp(20px, 3vw, 42px)) 48px;
+  color: #fff;
+}
 
-.account-centre .modal{background:var(--brand-bg-secondary);color:var(--brand-text);border-color:var(--brand-border);border-radius:12px}
-.account-centre .modal .close-button{width:44px;height:44px;background:var(--brand-surface);color:var(--brand-text);border-color:var(--brand-border)}
-.account-centre .modal .close-button:hover{background:var(--brand-surface-hover);color:var(--brand-text)}
-.account-centre .account-confirm .entry-overline{color:var(--brand-text-secondary)}
+.account-content { min-width: 0; }
+.account-centre :is(h1, h2, h3, p, dd) { overflow-wrap: anywhere; }
+.account-breadcrumbs { display: flex; gap: 18px; margin-bottom: 8px; }
+.account-centre :is(.account-breadcrumbs a, .account-back, .account-text-link) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--account-champagne);
+  font-size: 14px;
+}
+.account-centre :is(.account-breadcrumbs a, .account-back, .account-text-link):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
-.account-centre :is(h1,h2,h3,p){overflow-wrap:anywhere}.account-viewer>div{min-width:0;flex:1}.account-confirm h2{overflow-wrap:anywhere}.account-unavailable a{display:inline-flex;align-items:center;min-height:44px}
+.account-centre .account-heading {
+  margin-bottom: 16px;
+  max-width: 760px;
+}
+.account-centre .account-heading h1 {
+  margin: 0 0 5px;
+  color: #fff;
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.account-centre .account-heading p {
+  color: var(--account-secondary);
+  font-size: 15px;
+  margin: 0;
+  line-height: 1.6;
+}
+.account-centre :is(.account-section, .account-settings-identity, .account-settings-list > a, .premium-card) {
+  background: var(--account-panel);
+  border: 1px solid var(--account-border);
+  border-radius: 14px;
+}
+.account-centre .account-section {
+  min-width: 0;
+  padding: clamp(17px, 1.8vw, 26px);
+  margin-bottom: 18px;
+}
+.account-section-heading { margin-bottom: 14px; }
+.account-section-heading h2,
+.account-settings-identity h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.account-centre .account-section p,
+.account-settings-identity p {
+  margin: 7px 0 13px;
+  color: var(--account-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.account-centre .account-section :is(.account-section-heading p, p:last-child) { margin-bottom: 0; }
 
-/* Account controls must override shared compact streaming controls. */
-.cinema-app .account-centre .entry-button:not(.secondary){background:var(--brand-surface-raised);color:#08090b;font-weight:600}
-.cinema-app .account-centre .account-viewer .viewer-avatar{width:64px;height:64px;display:block}
-.cinema-app .account-centre .account-viewer .viewer-avatar svg{width:100%;height:100%;display:block}
-.cinema-app .account-centre .modal .modal-inner{padding:56px 28px 28px}
-@media(max-width:520px){.cinema-app .account-centre .modal .modal-inner{padding:56px 20px 24px}}
+.account-settings-identity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-height: 110px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+.account-settings-identity p { margin-bottom: 0; }
+.account-settings-list { display: grid; gap: 8px; }
+.account-centre .account-settings-list > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 16px;
+  min-height: 58px;
+  border-radius: 10px;
+  transition: background .2s ease, border-color .2s ease;
+}
+.account-centre .account-settings-list > a:hover {
+  background: var(--account-field);
+  border-color: var(--account-gold);
+}
+.account-settings-list strong { display: block; font-size: 15px; }
+.account-settings-list small { display: block; margin-top: 4px; font-size: 13px; color: var(--account-secondary); }
+.account-settings-action { text-align: right; color: var(--account-champagne); font-size: 13px; font-weight: 700; }
+.account-settings-actions { margin-top: 24px; }
+.account-actions,
+.account-settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.account-actions { margin-top: 14px; }
 
-.cinema-app .account-centre .modal{position:fixed;inset:0;margin:auto;height:fit-content;max-width:calc(100vw - 32px)}
+.account-centre .account-button,
+.cinema-app .account-centre .entry-button,
+.cinema-app .account-centre .entry-button.secondary {
+  display: inline-flex;
+  min-height: 44px;
+  padding: 10px 16px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--account-border);
+  border-radius: 11px;
+  background: var(--account-field);
+  color: #fff;
+  text-align: center;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: normal;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.cinema-app .account-centre .entry-button:not(.secondary),
+.account-centre .account-button-gold,
+.account-centre [data-featured] .account-button {
+  color: #130e07;
+  border-color: var(--account-gold);
+  background: var(--account-action);
+}
+.account-centre :is(.account-button, .entry-button):not(:disabled):hover {
+  border-color: var(--account-gold);
+}
+.account-centre :is(.account-button, .entry-button):not(:disabled):active { transform: scale(.98); }
+.account-centre :is(.account-button, .entry-button):disabled { opacity: .58; cursor: not-allowed; }
+.account-centre :is(a, button, select, input):focus-visible { outline-color: var(--account-champagne); }
+
+.account-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--account-border);
+}
+.account-detail-row > div { min-width: 0; }
+.account-detail-row:last-child { border-bottom: none; }
+.account-detail-row > div > span { font-size: 13px; color: var(--account-secondary); }
+.account-detail-value { font-size: 15px; margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
+.account-centre .account-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 16px;
+  margin-block: 12px;
+  border: 1px solid var(--account-border);
+  border-radius: 10px;
+  background: var(--account-field);
+}
+.account-unavailable > span { color: var(--account-champagne); }
+.account-unavailable h3 { margin: 0; font-size: 14px; }
+.account-unavailable p { margin: 5px 0 0; }
+.account-unavailable a { display: inline-flex; align-items: center; min-height: 44px; }
+.account-centre .account-footnote { color: var(--account-secondary); font-size: 13px; line-height: 1.55; }
+.account-centre .entry-loading { min-height: 100px; }
+.account-failure .entry-button { margin-block: 12px; }
+
+.account-billing-grid,
+.premium-checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.account-billing-grid .account-section :is(.account-button, .entry-button) { margin-top: 8px; }
+.account-status {
+  border: 1px solid var(--account-border);
+  border-radius: 100px;
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: var(--account-secondary);
+}
+.account-status[data-active] { color: #b7efc1; border-color: #4c9862; }
+.account-plan-name { margin: 8px 0 0; font-size: 19px; }
+.account-centre .account-plan-price { color: var(--account-champagne); font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; line-height: 1.3; }
+.account-billing-list article,
+.account-device {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 15px;
+  margin-bottom: 10px;
+  border: 1px solid var(--account-border);
+  border-radius: 10px;
+}
+.account-billing-list article > div { display: grid; gap: 6px; min-width: 0; font-size: 14px; }
+.account-billing-list article > div:last-child { text-align: right; }
+.account-billing-list :is(span, a),
+.account-device small { font-size: 13px; color: var(--account-secondary); }
+.account-billing-list a { color: var(--account-champagne); display: inline-flex; align-items: center; min-height: 44px; }
+.account-device h3 { font-size: 15px; margin: 0; }
+.account-device > div { flex: 1; min-width: 0; }
+.account-device .account-status { margin: 8px 0 0; }
+.account-device-symbol { width: 24px; color: var(--account-champagne); flex: 0 0 24px; }
+.account-device-symbol svg { display: block; width: 24px; height: 24px; }
+
+.account-form { display: grid; gap: 15px; }
+.account-playback-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.account-playback-fields label,
+.account-form > label { display: grid; gap: 8px; color: #fff; font-size: 14px; font-weight: 600; }
+.cinema-app .account-form select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  background: var(--account-field);
+  border: 1px solid var(--account-border);
+  color: #fff;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+.account-playback-options { display: grid; gap: 4px; }
+.account-playback-options label,
+.premium-checkbox {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-playback-options small { color: var(--account-secondary); }
+.account-centre input[type="checkbox"] { accent-color: var(--account-gold); }
+
+.premium-availability { color: var(--account-secondary); font-size: 13px; margin: -5px 0 14px; }
+.premium-manage { margin-bottom: 14px; }
+.premium-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.account-centre .premium-card { display: flex; flex-direction: column; padding: clamp(16px, 1.8vw, 25px); border-radius: 17px; }
+.account-centre .premium-card[data-featured] { border-color: var(--account-gold); }
+.premium-card h2,
+.premium-name { margin: 0 0 12px; color: var(--account-champagne); font-weight: 700; font-size: clamp(17px, 1.6vw, 23px); }
+.premium-price { display: grid; gap: 2px; margin: 0; }
+.premium-price strong { font-size: clamp(30px, 3.6vw, 50px); line-height: 1.15; font-weight: 700; letter-spacing: -.035em; }
+.premium-price span { color: var(--account-secondary); font-size: 14px; }
+.premium-card ul { list-style: none; padding: 13px 0 11px; margin: 13px 0 auto; border-top: 1px solid var(--account-border); }
+.premium-card li { display: flex; align-items: baseline; gap: 9px; font-size: 14px; line-height: 1.5; margin: 0 0 11px; }
+.premium-card li::before { content: "✓"; color: var(--account-champagne); font-weight: 700; flex-shrink: 0; }
+.premium-card-note { font-size: 13px; color: var(--account-secondary); }
+.premium-payment-details { display: grid; gap: 15px; margin: 16px 0; }
+.premium-payment-details dt { font-size: 13px; color: #fff; font-weight: 650; }
+.premium-payment-details dd {
+  margin: 5px 0 0;
+  padding: 12px;
+  color: var(--account-secondary);
+  background: var(--account-field);
+  border: 1px solid var(--account-border);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.premium-checkout button { width: 100%; margin: 10px 0; }
+.premium-name { margin: 17px 0; }
+.premium-summary { margin: 0 0 24px; }
+.premium-summary div, .premium-total { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; }
+.premium-summary dt { color: var(--account-secondary); }
+.premium-summary dd { margin: 0; text-align: right; font-weight: 650; }
+.premium-total { margin-top: 22px; padding-top: 15px; align-items: center; border-top: 1px solid var(--account-border); font-weight: 650; }
+.premium-total strong { font-size: 26px; color: var(--account-champagne); }
+
+.cinema-app .account-centre .modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-width: calc(100vw - 32px);
+  color: #fff;
+  background: var(--account-panel);
+  border-color: var(--account-border);
+  border-radius: 14px;
+}
+.cinema-app .account-centre .modal .modal-inner { padding: 54px 24px 24px; }
+.cinema-app .account-centre .modal .close-button {
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  background: var(--account-field);
+  border-color: var(--account-border);
+}
+.account-confirm { max-width: 480px; }
+.account-confirm .entry-overline { color: var(--account-secondary); }
+.account-confirm h2 { font-size: 24px; line-height: 1.2; margin: 12px 0; }
+.account-confirm p { color: var(--account-secondary); font-size: 14px; line-height: 1.65; }
+
+@media (max-width: 900px) {
+  .premium-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .premium-grid,
+  .premium-checkout,
+  .account-billing-grid,
+  .account-playback-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .account-device { align-items: flex-start; }
+  .account-settings-action { display: none; }
+  .account-centre .account-heading { margin-bottom: 13px; }
+  .account-centre .account-heading p { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-centre :is(a, button, input, select, .account-section, .premium-card) { animation: none; transition: none; }
+}
+.cinema-app[data-reduced-motion="true"] .account-centre :is(a, button, input, select, .account-section, .premium-card) {
+  animation: none;
+  transition: none;
+}
+
+.premium-change-tiers {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  margin: 0 0 15px;
+  border: 0;
+}
+.premium-change-tiers legend {
+  font-size: 14px;
+  color: var(--account-secondary);
+  margin-bottom: 9px;
+}
+.premium-change-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 57px;
+  padding: 11px 15px;
+  border: 1px solid var(--account-border);
+  border-radius: 10px;
+  background: var(--account-field);
+}
+.premium-change-option:has(input) { cursor: pointer; }
+.premium-change-option[data-selected] { border-color: var(--account-gold); }
+.premium-change-option strong { display: block; font-size: 15px; }
+.premium-change-option small { display: block; margin-top: 4px; color: var(--account-secondary); font-size: 13px; }
+.premium-change-option > span:nth-child(2) { font-size: 13px; color: var(--account-champagne); }
+.premium-change-option input { accent-color: var(--account-gold); }

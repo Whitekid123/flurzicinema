@@ -4,6 +4,20 @@ Next.js cinema frontend with a rotating feature, genre shelves, a selectable sce
 
 See [production connections and launch checks](docs/PRODUCTION_CONNECTIONS.md) for the client adapters, build settings and services still needed. Five fictional titles with original artwork remain available until an approved catalog is connected.
 
+## Web review
+
+The public welcome and signed-in Browse home are separate screens. Start from [the Vercel deployment](https://flurzicinema.vercel.app/) and use the test credentials on the sign-in screen when the development preview is enabled. Demo changes reset on refresh.
+
+| Journey | Web entry |
+| --- | --- |
+| Welcome, sign-in and profiles | `/`, `/login`, `/profiles`, `/onboarding` |
+| Discover, Spotlight and My Cinema | `/browse/discover`, `/browse/spotlight`, `/browse/my-cinema` |
+| Title details and viewing options | Browse a title and select **Viewing options** |
+| Coins, rewards and Premium | `/coins`, `/rewards/ads`, `/premium` |
+| Junior, account and support | `/browse/junior`, `/account`, `/account/notifications`, `/help` |
+
+Checkout, rewards, refunds and viewing scenarios are labelled examples in the development preview. Production account, payment, catalog and playback data depend on the configured services.
+
 See:
 - [Current homepage design and reference evidence](docs/FINAL_HOMEPAGE_DESIGN.md)
 - [Homepage implementation and verification](docs/FINAL_HOMEPAGE_REPORT.md)
@@ -51,4 +65,4 @@ Saved stories use `flurzi-saved-demo`; premiere reminders use `flurzi-local-remi
 
 To integrate an approved catalog, configure `FLURZI_CATALOG_API_URL` and optional private `FLURZI_CATALOG_API_TOKEN` before building. The server reads `GET {base}/titles`; client components never receive credentials. Rebuild/restart after source changes. Copy `.env.example` to a local configuration file and set `NEXT_PUBLIC_SITE_URL` to the actual origin before deployment. Never prefix private tokens with `NEXT_PUBLIC_`.
 
-The preview remains `noindex` until content, policies and launch details are approved. No public deployment was performed.
+The Vercel review deployment remains `noindex` until content, policies and launch details are approved.

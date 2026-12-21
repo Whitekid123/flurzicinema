@@ -1,18 +1,34 @@
 
 "use client";
 import Link from "next/link";
+import Image from "next/image";
+import "@/styles/web-entry-handover.css";
 import {BrandWordmark} from "@/components/ui/BrandWordmark";
 import {useState,useRef,useLayoutEffect,type ReactNode,type InputHTMLAttributes} from "react";
 import {Artwork} from "@/components/ui/Artwork";
 import {mockMode} from "@/lib/api/client";
 export function EntryBrand(){return <Link className="entry-brand" href="/" aria-label="Flurzi Cinema home"><BrandWordmark/></Link>;}
-export function AuthFrame({children,scene="quiet",title="A good night.\nA great movie."}:{children:ReactNode;scene?:"quiet"|"train"|"velvet";title?:string}){
- const artwork=scene==="train"?"/images/last-train.webp":scene==="velvet"?"/images/velvet-hours.webp":"/images/quiet-beyond.webp";
- const film=scene==="train"?"The Last Train North":scene==="velvet"?"Velvet Hours":"The Quiet Beyond";
- return <div className="entry-app auth-shell"><a className="entry-skip" href="#entry-main">Skip to content</a><header className="auth-header"><EntryBrand/><Link href="/" className="entry-back">Back to website</Link></header><aside className={"auth-cinema auth-scene-"+scene} aria-label="Flurzi Cinema artwork"><Artwork src={artwork} alt="" fill sizes="(max-width: 767px) 100vw, 55vw" priority/><div className="auth-cinema-shade"/><div className="auth-cinema-copy"><span className="entry-overline">MOVIES. SERIES. FLURZI CINEMA.</span><p>{title.split("\n").map(line=><span key={line}>{line}<br/></span>)}</p><div className="auth-film-caption"><span>{film}</span><span>Flurzi Cinema</span></div></div></aside><main id="entry-main" className="auth-main"><div className="auth-content">{children}</div><footer className="auth-footer"><Link href="/help">Need help?</Link><div><Link href="/legal/privacy">Privacy</Link><Link href="/legal/terms">Terms</Link></div></footer></main></div>;
+export function EntrySeal({full=false}:{full?:boolean}){
+ const artwork=full?"/brand/flurzi-cinema-official.jpg":"/images/web-entry/profile-mark.webp";
+ return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src={artwork} alt="" width={full?160:112} height={full?160:112} unoptimized/></Link>;
 }
-export function ViewerFrame({children,action}:{children:ReactNode;action?:ReactNode}){
- return <div className="entry-app viewer-shell"><a className="entry-skip" href="#entry-main">Skip to content</a><header className="viewer-header"><EntryBrand/><div className="viewer-header-actions">{action}<Link href="/" className="entry-back">Public website</Link></div></header><main id="entry-main" className="viewer-main"><PreviewNotice/>{children}</main><footer className="viewer-footer"><span>Flurzi Cinema</span><span>{"Account & viewer experience"}</span><Link href="/help">Help center</Link></footer></div>;
+export function AuthFrame({children}:{children:ReactNode}){
+ return <div className="entry-app auth-shell auth-handover">
+  <a className="entry-skip" href="#entry-main">Skip to content</a>
+  <aside className="auth-cinema">
+   <Artwork src="/images/web-entry/astronaut.webp" alt="" fill sizes="(max-width: 767px) 100vw, 50vw" priority/>
+   <div className="auth-cinema-shade"/>
+   <EntrySeal full/>
+   <p className="auth-tagline">Every story has a front row.</p>
+  </aside>
+  <main id="entry-main" className="auth-main">
+   <div className="auth-content">{children}</div>
+   <footer className="auth-footer"><Link href="/help">Need help?</Link><div><Link href="/legal/privacy">Privacy</Link><Link href="/legal/terms">Terms</Link></div></footer>
+  </main>
+ </div>;
+}
+export function ViewerFrame({children,action,handover=false}:{children:ReactNode;action?:ReactNode;handover?:boolean}){
+ return <div className={"entry-app viewer-shell"+(handover?" viewer-handover":"")}><a className="entry-skip" href="#entry-main">Skip to content</a><header className="viewer-header">{handover?<EntrySeal/>:<EntryBrand/>}<div className="viewer-header-actions">{action}<Link href="/" className="entry-back">Public website</Link></div></header><main id="entry-main" className="viewer-main"><PreviewNotice/>{children}</main><footer className="viewer-footer"><span>Flurzi Cinema</span><Link href="/help">Help center</Link></footer></div>;
 }
 export function PreviewNotice(){if(!mockMode)return null;return <p className="entry-preview">{mockMode?<><strong>Development preview</strong><span>Use fictional details. No real account, email or payment is created. Changes reset on refresh.</span></>:<><strong>Development preview</strong></>}</p>;}
 export function Feedback({children,error=false}:{children:ReactNode;error?:boolean}){return <div className={"entry-feedback"+(error?" is-error":"")} role={error?"alert":"status"} tabIndex={-1}>{children}</div>;}

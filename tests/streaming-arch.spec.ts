@@ -1,23 +1,23 @@
 import { expect, test } from "@playwright/test";
 
-// Smoke checks for the streaming-app scaffolds. These verify routes exist
-// and stay distinguishable from the public catalog — final UI assertions
-// belong to Codex's implementation phase.
+// Verify public and guarded journeys stay distinguishable.
 test("public home still renders", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1, h2").first()).toBeVisible();
 });
 
-test("auth scaffolds render without credentials", async ({ page }) => {
+test("auth screens render without credentials", async ({ page }) => {
   for (const path of ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"]) {
     await page.goto(path);
-    await expect(page.locator("h2").first()).toBeVisible();
+    await expect(page.getByRole("heading", {level: 1}).first()).toBeVisible();
   }
 });
 
 test("protected routes redirect to login when unauthenticated", async ({ page }) => {
-  await page.goto("/browse");
-  await expect(page).toHaveURL(/\/login/);
+  for (const viewerRoute of ["/browse", "/browse/spotlight", "/browse/my-cinema", "/coins", "/premium", "/rewards/ads"]) {
+    await page.goto(viewerRoute);
+    await expect(page).toHaveURL(/\/login/);
+  }
 });
 
 test("public and browse catalogs are distinct routes", async ({ page }) => {

@@ -43,6 +43,25 @@ function fixtureWatchlist(){
  };return service;
 }
 describe("profile watchlist controller",()=>{
+ it("restores a confirmed removal to the same profile through the watchlist service",async()=>{
+  const service=fixtureWatchlist();
+  await service.addToWatchlist("main","title");
+  const controller=createWatchlistController(service,"main");
+  const otherProfile=createWatchlistController(service,"kids");
+  const stop=[controller.start(),otherProfile.start()];
+  try{
+   await vi.waitFor(()=>expect(controller.getSnapshot().items).toHaveLength(1));
+   await controller.remove("title","Title");
+   expect(controller.getSnapshot().items).toEqual([]);
+   expect(controller.getSnapshot().undo).toEqual({id:"title",label:"Title"});
+   await otherProfile.undo();
+   expect(service.addToWatchlist).toHaveBeenCalledTimes(1);
+   await controller.undo();
+   expect(service.addToWatchlist).toHaveBeenLastCalledWith("main","title");
+   expect(controller.getSnapshot().items?.map(item=>item.titleId)).toEqual(["title"]);
+   expect(controller.getSnapshot().undo).toBeUndefined();
+  }finally{stop.forEach(fn=>fn());}
+ });
  it("synchronizes mounted views without leaking another profile's data",async()=>{const service=fixtureWatchlist();const a=createWatchlistController(service,"main"),b=createWatchlistController(service,"main"),kids=createWatchlistController(service,"kids");const stop=[a.start(),b.start(),kids.start()];try{await vi.waitFor(()=>expect(a.getSnapshot().loading).toBe(false));await a.toggle("title","Title");await vi.waitFor(()=>expect(b.getSnapshot().items).toHaveLength(1));expect(kids.getSnapshot().items).toEqual([]);await b.remove("title");await vi.waitFor(()=>expect(a.getSnapshot().items).toEqual([]));}finally{stop.forEach(fn=>fn());}});
  it("keeps failed list requests distinct from empty lists",async()=>{const service=fixtureWatchlist();service.listWatchlist=vi.fn().mockRejectedValue(Error());const controller=createWatchlistController(service,"main");const stop=controller.start();try{await vi.waitFor(()=>expect(controller.getSnapshot().error).not.toBe(""));expect(controller.getSnapshot().items).toBeNull();await controller.toggle("a","A");expect(service.addToWatchlist).not.toHaveBeenCalled();}finally{stop();}});
  it("announces mutation failure without changing confirmed saved state",async()=>{const service=fixtureWatchlist();service.addToWatchlist=vi.fn().mockRejectedValue(Error());const controller=createWatchlistController(service,"main");const stop=controller.start();try{await vi.waitFor(()=>expect(controller.getSnapshot().loading).toBe(false));await controller.toggle("a","A");expect(controller.getSnapshot().items).toEqual([]);expect(controller.getSnapshot().notice).toContain("Could not update");expect(controller.getSnapshot().pending).toEqual([]);}finally{stop();}});

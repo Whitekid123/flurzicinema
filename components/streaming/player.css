@@ -46,3 +46,23 @@
   .flurzi-player-immersive .player-header > a:first-child { min-width: 44px; }
   .flurzi-player-immersive .player-header > a:first-child > span { display: none; }
 }
+.flurzi-player .player-controls .player-labelled-control { width: auto; padding-inline: .65rem; gap: .35rem; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.flurzi-player .player-controls .modal:has(.player-track-options) { position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) clamp(1rem, 8vh, 6rem) auto; margin: 0; width: min(26rem, calc(100vw - 2rem)); max-height: min(75dvh, 35rem); color: #f5f3f5; background: #17161e; border: 1px solid #494455; border-radius: .85rem; box-shadow: 0 1.25rem 5rem #000b; overflow: auto; }
+.flurzi-player .player-controls .modal:has(.player-track-options)::backdrop { background: #0007; }
+.flurzi-player .player-controls .modal:has(.player-track-options) .modal-inner { position: relative; padding: 1.3rem; }
+.flurzi-player .player-controls .modal:has(.player-track-options) .close-button { position: absolute; top: .45rem; right: .55rem; font-size: 1.4rem; }
+.flurzi-player .player-track-options h2 { font-size: 1.35rem; margin: 0 2rem 1rem 0; }
+.flurzi-player .player-track-options fieldset { display: grid; gap: .42rem; margin: 0 0 .9rem; padding: 0; border: 0; min-width: 0; }
+.flurzi-player .player-track-options legend { font-size: .9rem; font-weight: 700; margin: 0 0 .5rem; }
+.flurzi-player .player-track-choice { min-height: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .45rem .65rem; background: #23212b; border: 1px solid #3a3542; border-radius: .55rem; cursor: pointer; }
+.flurzi-player .player-track-choice:has(input:checked) { border-color: #e9c570; background: #332819; }
+.flurzi-player .player-track-choice:has(:focus-visible) { outline: 2px solid #e9c570; outline-offset: 2px; }
+.flurzi-player .player-track-choice input { margin: 0; accent-color: #e9c570; }
+.flurzi-player .player-track-choice small { color: #f1cb72; }
+.flurzi-player .player-controls .player-panel-done { min-width: 5rem; width: auto; margin: .35rem 0 0 auto; display: flex; border: 1px solid #e9c570; border-radius: .55rem; padding: .45rem .85rem; background: #e9c570; color: #171006; font-weight: 700; }
+.flurzi-player .player-speed { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .3rem 0 .7rem; }
+.flurzi-player .player-speed select { min-height: 44px; padding: .45rem; border-radius: .35rem; border: 1px solid #494455; background: #23212b; color: #f5f3f5; }
+@media (max-width: 540px) {
+  .flurzi-player .player-labelled-control span { display: none; }
+  .flurzi-player .player-controls .modal:has(.player-track-options) { inset-inline: 1rem; width: auto; bottom: max(1rem, env(safe-area-inset-bottom)); }
+}

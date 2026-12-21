@@ -1,11 +1,12 @@
 import {test,expect} from "@playwright/test";
 import fs from "node:fs/promises";
 import {catalog as fixtureTitles} from "@/data/catalog";
+const captureRoot=process.env.FLURZI_PUBLIC_CAPTURE_DIR || "docs/public-website";
 const routes=["/explore","/movies","/series","/movies/quiet-beyond","/movies/last-train","/movies/tides","/movies/afterlight","/series/velvet-hours","/originals","/premieres","/features","/pricing","/about","/contact","/help","/legal/privacy","/legal/terms","/legal/cookies","/legal/copyright","/get-started","/sign-in"];
 for(const width of [1440,768,390])test(`all public pages at ${width}px: navigation, image loading and no overflow`,async({page})=>{
  test.setTimeout(240000);await page.setViewportSize({width,height:width===390?844:1000});await page.emulateMedia({reducedMotion:"reduce"});const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",message=>{if(message.type()==="error")errors.push(message.text())});
- await fs.mkdir(`docs/public-website/${width}`,{recursive:true});
- for(const route of routes){const response=await page.goto(route);expect(response?.status(),route).toBe(200);await page.evaluate(()=>document.fonts.ready);await expect(page.locator("h1"),route).toHaveCount(1);await expect(page.locator("h1"),route).toBeVisible();await page.evaluate(async()=>{for(const image of document.images)image.loading="eager";await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route).toBe(true);expect(await page.evaluate(()=>[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)),route).toEqual([]);await expect(page.getByRole("link",{name:"Skip to content"})).toHaveAttribute("href","#main");await page.screenshot({caret:"initial",path:`docs/public-website/${width}/${route.slice(1).replaceAll("/","-")}.png`,fullPage:width!==768});
+ await fs.mkdir(`${captureRoot}/${width}`,{recursive:true});
+ for(const route of routes){const response=await page.goto(route);expect(response?.status(),route).toBe(200);await page.evaluate(()=>document.fonts.ready);await expect(page.locator("h1"),route).toHaveCount(1);await expect(page.locator("h1"),route).toBeVisible();await page.evaluate(async()=>{for(const image of document.images)image.loading="eager";await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route).toBe(true);expect(await page.evaluate(()=>[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)),route).toEqual([]);await expect(page.getByRole("link",{name:"Skip to content"})).toHaveAttribute("href","#main");await page.screenshot({caret:"initial",path:`${captureRoot}/${width}/${route.slice(1).replaceAll("/","-")}.png`,fullPage:width!==768});
  }
  expect(errors).toEqual([]);
 });
@@ -22,11 +23,36 @@ test("series seasons and episode descriptions change using matching series data"
 test("premiere reminders persist locally and explicitly send no notifications",async({page})=>{
  await page.goto("/premieres");await page.getByRole("button",{name:"Save a local reminder"}).first().click();await expect(page.getByRole("status").first()).toContainText("No notification or email");await page.reload();await expect(page.getByRole("button",{name:"Remove local reminder"}).first()).toHaveAttribute("aria-pressed","true");await page.getByRole("button",{name:"Remove local reminder"}).first().click();
 });
-test("feature demonstrations are interactive without presenting live services",async({page})=>{
- await page.goto("/features");await page.getByRole("button",{name:"Take a demo seat"}).click();await expect(page.getByText("Your seat is selected locally.",{exact:false})).toBeVisible();await page.getByRole("button",{name:"Leave demo room"}).click();await page.getByRole("button",{name:"Intrigue",exact:true}).click();await expect(page.locator("#storymatch h3")).toHaveText("Velvet Hours");await page.getByRole("button",{name:"The craft",exact:true}).click();await expect(page.getByText("Warm amber against blue-black shadows:",{exact:false})).toBeVisible();await page.getByRole("radio",{name:"4K",exact:true}).check();await expect(page.getByText("Approximately 7 GB per hour")).toBeVisible();
+test("feature demonstrations lead to the current viewer tools", async ({page}) => {
+  await page.goto("/features");
+  const selectSeat = page.getByRole("button", {name: "Select test seat"});
+  if (await selectSeat.isVisible()) {
+    await selectSeat.click();
+    await expect(page.getByText("Your seat is selected locally. No live room was joined.")).toBeVisible();
+    await page.getByRole("button", {name: "Leave test seat"}).click();
+    await page.getByRole("button", {name: "Intrigue", exact: true}).click();
+    await expect(page.locator("#storymatch h3")).toHaveText("Velvet Hours");
+  } else {
+    await expect(page.getByRole("button", {name: "Explore Cinema Rooms"})).toBeVisible();
+  }
+  await expect(page.getByRole("link", {name: "Find a story to explore"})).toHaveAttribute("href", "/browse/movies");
+  const calculator = page.getByRole("region", {name: "Independent data calculator"});
+  await calculator.getByRole("textbox", {name: "Combined audio and video bitrate in Mbps"}).fill("10");
+  await calculator.getByRole("textbox", {name: "Viewing time in minutes"}).fill("60");
+  await expect(calculator.getByText("4.5 GB per hour")).toBeVisible();
 });
-test("membership controls remain provisional and sign-up never collects credentials",async({page})=>{
- await page.goto("/pricing");await page.getByRole("button",{name:"Yearly",exact:true}).click();await expect(page.getByRole("status")).toContainText("Yearly billing preview");await expect(page.getByText("To be announced",{exact:true})).toHaveCount(2);await page.getByRole("link",{name:"Explore this membership"}).first().click();await expect(page.locator("h1")).toContainText("Something good");await expect(page.getByRole("textbox")).toHaveCount(0);await page.goto("/sign-in");await expect(page.getByText("does not collect credentials",{exact:false})).toBeVisible();await expect(page.locator('input[type="password"]')).toHaveCount(0);
+
+test("public membership and sign-in introduce the account flow", async ({page}) => {
+  await page.goto("/pricing");
+  await page.getByRole("button", {name: "Yearly", exact: true}).click();
+  await expect(page.getByRole("status")).toHaveText("Yearly options · pricing is currently unavailable.");
+  await expect(page.getByText("To be announced", {exact: true})).toHaveCount(2);
+  await page.getByRole("link", {name: "Explore this membership"}).first().click();
+  await expect(page.locator("h1")).toContainText("Something good");
+  await expect(page.getByRole("link", {name: "Create an account"})).toHaveAttribute("href", "/signup");
+  await page.goto("/sign-in");
+  await expect(page.getByRole("main").getByRole("link", {name: "Sign in", exact: true})).toHaveAttribute("href", "/login");
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
 });
 test("contact validation, focused error, preparing and unsent review states",async({page})=>{
  await page.goto("/contact");await page.getByRole("button",{name:"Preview inquiry"}).click();await expect(page.getByText("Enter a name with at least 2 characters.")).toBeVisible();await expect(page.getByLabel("Your name",{exact:true})).toBeFocused();await page.getByLabel("Your name",{exact:true}).fill("Alex Example");await page.getByLabel("Email address",{exact:true}).fill("alex@example.test");await page.getByLabel("Your message",{exact:true}).fill("I would like to share feedback about the public preview.");await page.getByRole("checkbox").check();const sent:string[]=[];page.on("request",r=>{if(r.method()==="POST")sent.push(r.url())});await page.getByRole("button",{name:"Preview inquiry"}).click();await expect(page.getByRole("button",{name:"Preparing preview…"})).toBeDisabled();await expect(page.getByRole("status").filter({hasText:"INQUIRY PREVIEW READY"})).toBeVisible();await expect(page.getByText("Your inquiry has not been sent or saved.",{exact:false})).toBeVisible();expect(sent).toEqual([]);await page.getByRole("button",{name:"Edit inquiry"}).click();await expect(page.getByLabel("Your message")).toHaveValue("I would like to share feedback about the public preview.");

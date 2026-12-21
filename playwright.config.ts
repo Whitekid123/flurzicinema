@@ -13,11 +13,9 @@ export default defineConfig({
       process.env.PLAYWRIGHT_BASE_URL ||
       "http://127.0.0.1:3000",
 
-    launchOptions: {
-      executablePath:
-        process.env.CHROME_PATH ||
-        "C:/Users/USER/AppData/Local/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64/chrome-headless-shell.exe",
-    },
+    launchOptions: process.env.CHROME_PATH
+      ? {executablePath: process.env.CHROME_PATH}
+      : undefined,
 
     trace: "retain-on-failure",
   },

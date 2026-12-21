@@ -1,28 +1,158 @@
 "use client";
+
 import Link from "next/link";
-import {useState} from "react";
-import {useSession} from "@/lib/state/SessionContext";
-import {ownedSubscription,membershipStatus,canCancelMembership,accountDate,billingAmount,invoiceHref,deadline} from "@/lib/account-centre";
-import {AccountHeading,SettingsSection,AccountDetailRow,Unavailable,ResourceView,useAccountResource,ConfirmationDialog} from "./AccountUI";
-import {Feedback} from "./EntryUI";
-export function AccountBilling(){
- const {auth,subscriptionService:s}=useSession();const [confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState<unknown>(),[message,setMessage]=useState("");
- const subscription=useAccountResource(()=>s.getSubscription().then(value=>ownedSubscription(value,auth.account!.id)),[s,auth.account?.id]);
- const plans=useAccountResource(()=>s.listPlans(),[s]);
- async function cancel(){if(busy||!canCancelMembership(subscription.data||null,auth.isMock))return;setBusy(true);setError(undefined);try{const result=ownedSubscription(await deadline(s.cancelSubscription()),auth.account!.id);if(!result||!(result.status==="cancelled"||result.cancelAtPeriodEnd))throw new Error("Cancellation not confirmed");subscription.replace(result);setConfirm(false);setMessage("Your membership status has been updated.");}catch(e){setError(e);}finally{setBusy(false);}}
- return <><AccountHeading eyebrow="MEMBERSHIP & BILLING" title="Every detail, clear.">Your membership, billing records and available invoices, in one place.</AccountHeading>{message&&<Feedback>{message}</Feedback>}
- <SettingsSection title="Membership"><ResourceView resource={subscription}>{sub=><><div className="account-membership"><span className="account-status">{"MEMBERSHIP STATUS"}</span><h2>{membershipStatus(sub,auth.isMock).label}</h2><p>{membershipStatus(sub,auth.isMock).description}</p></div><ResourceView resource={plans}>{list=>{const plan=list.find(p=>p.id===sub?.planId);return <><AccountDetailRow label={auth.isMock?"Viewing preference":"Selected plan"} value={plan?.name.replace(/\s*\(mock\)/gi,"")||(sub?.planId?"Plan information unavailable":"No plan selected")}/>{!auth.isMock&&plan?.description&&<p>{plan.description}</p>}{!auth.isMock&&plan&&Object.entries(plan.capabilities).map(([key,value])=><AccountDetailRow key={key} label={key} value={value}/>)}</>;}}</ResourceView>
- {!auth.isMock&&sub?.currentPeriodEnd&&<AccountDetailRow label={sub.cancelAtPeriodEnd?"Current period ends":"Current period end"} value={accountDate(sub.currentPeriodEnd)}/>}
- {!auth.isMock&&sub&&<AccountDetailRow label="Cancellation state" value={sub.cancelAtPeriodEnd?"Scheduled at the end of the current period":sub.status==="cancelled"?"Cancelled":"No cancellation scheduled"}/>}
- {auth.isMock?<Link href="/subscribe" className="account-text-link">Change viewing preference ↗</Link>:<Unavailable title="Plan changes are currently unavailable">Please try again later. No payment information is collected here.</Unavailable>}
- {canCancelMembership(sub,auth.isMock)&&<button className="entry-button secondary" disabled={busy} onClick={()=>{setError(undefined);setConfirm(true);}}>Cancel membership</button>}</>}</ResourceView></SettingsSection>
- <SettingsSection title="Payment method"><Unavailable title="Payment information is currently unavailable">Your payment methods will appear here when available.</Unavailable></SettingsSection>
- <SettingsSection title="Plan information" description={auth.isMock?"Viewing preferences only. No membership or payment is created.":"Explore your available membership options."}><ResourceView resource={plans}>{list=>list.filter(p=>p.isActive).length?<div className="account-plan-grid">{list.filter(p=>p.isActive).map(plan=><article key={plan.id}><span>PLAN {auth.isMock?"PREFERENCE":"INFORMATION"}</span><h3>{plan.name.replace(/\s*\(mock\)/gi,"")}</h3><p>{auth.isMock?"A viewing preference, with no payment or streaming access.":plan.description||"No description supplied."}</p><small>{auth.isMock?"Pricing unannounced":"Pricing unavailable"}</small></article>)}</div>:<Unavailable title="No plans supplied">Check back when membership options become available.</Unavailable>}</ResourceView></SettingsSection>
- <BillingHistory/>
- {confirm&&<ConfirmationDialog title="Cancel your membership?" description="Your cancellation must be confirmed before the updated status and any remaining membership period appear here." confirm="Confirm cancellation" onClose={()=>setConfirm(false)} onConfirm={()=>void cancel()} busy={busy} error={error}/>}</>;
+import { useRef, useState } from "react";
+import { useSession } from "@/lib/state/SessionContext";
+import { ownedSubscription, membershipStatus, canCancelMembership, accountDate, billingAmount, invoiceHref, deadline } from "@/lib/account-centre";
+import { AccountHeading, SettingsSection, AccountDetailRow, Unavailable, ResourceView, useAccountResource, ConfirmationDialog } from "./AccountUI";
+import { Feedback } from "./EntryUI";
+
+export function AccountBilling() {
+  const { auth, profile, subscriptionService } = useSession();
+  const accountId = auth.account!.id;
+  const subscription = useAccountResource(
+    () => subscriptionService.getSubscription().then(value => ownedSubscription(value, accountId)),
+    [subscriptionService, accountId],
+  );
+  const plans = useAccountResource(() => subscriptionService.listPlans(), [subscriptionService]);
+  const cancelling = useRef(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const [message, setMessage] = useState("");
+
+  async function cancel() {
+    if (cancelling.current || profile?.isKids || !canCancelMembership(subscription.data ?? null, auth.isMock)) return;
+    cancelling.current = true;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const result = ownedSubscription(await deadline(subscriptionService.cancelSubscription()), accountId);
+      if (!result || !(result.status === "cancelled" || result.cancelAtPeriodEnd)) {
+        throw new Error("Cancellation could not be confirmed.");
+      }
+      subscription.replace(result);
+      setConfirm(false);
+      const periodEnd = accountDate(result.currentPeriodEnd);
+      setMessage(result.cancelAtPeriodEnd && periodEnd !== "Not supplied"
+        ? "Cancellation scheduled. Your current paid period ends on " + periodEnd + "."
+        : "Your subscription cancellation was confirmed.");
+    } catch (reason) {
+      setError(reason);
+    } finally {
+      cancelling.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <AccountHeading eyebrow="MEMBERSHIP & BILLING" title="Manage subscription">Manage your plan, viewing allowance and renewal.</AccountHeading>
+      {message && <Feedback>{message}</Feedback>}
+      <ResourceView resource={subscription}>{subscription => {
+        const status = membershipStatus(subscription, auth.isMock);
+        const periodEnd = accountDate(subscription?.currentPeriodEnd);
+        const canCancel = !profile?.isKids && canCancelMembership(subscription, auth.isMock);
+        const isCurrent = subscription && !auth.isMock && subscription.status !== "none";
+        return (
+          <>
+            <div className="account-billing-grid">
+              <SettingsSection title="Your subscription">
+                <span className="account-status" data-active={!auth.isMock && subscription?.status === "active" && !subscription.cancelAtPeriodEnd || undefined}>
+                  {isCurrent && subscription.cancelAtPeriodEnd
+                    ? periodEnd === "Not supplied" ? "Renewal cancelled" : "Cancelled · Access until " + periodEnd
+                    : status.label}
+                </span>
+                {isCurrent ? <ResourceView resource={plans}>{list => {
+                  const plan = list.find(item => item.id === subscription.planId);
+                  const price = plan?.monthlyPriceMinor !== undefined && plan.currency
+                    ? billingAmount(plan.monthlyPriceMinor, plan.currency)
+                    : undefined;
+                  return plan ? (
+                    <>
+                      <h3 className="account-plan-name">{plan.name}</h3>
+                      {price && price !== "Amount unavailable" && <p className="account-plan-price">{price} / month</p>}
+                      {plan.description && <p>{plan.description}</p>}
+                      {Object.entries(plan.capabilities).map(([key, value]) => <AccountDetailRow key={key} label={key} value={value} />)}
+                      <p className="account-footnote">Your remaining monthly allowance appears when supplied by your account service.</p>
+                    </>
+                  ) : <p>Plan details are unavailable.</p>;
+                }}</ResourceView> : <p>{status.description}</p>}
+                {auth.isMock && subscription?.planId && <ResourceView resource={plans}>{list => {
+                  const name = list.find(plan => plan.id === subscription.planId)?.name;
+                  return name && <AccountDetailRow label="Viewing preference" value={name.replace(/\s*\(mock\)/gi, "")} />;
+                }}</ResourceView>}
+                {!profile?.isKids && <div className="account-actions">
+                  <Link className="account-button account-button-gold" href={isCurrent ? "/account/billing/change" : "/premium"}>{isCurrent ? "Change plan" : "Compare Premium plans"}</Link>
+                  {auth.isMock && <Link className="account-button" href="/subscribe">Change viewing preference</Link>}
+                </div>}
+              </SettingsSection>
+              <SettingsSection title="Billing details">
+                {isCurrent && periodEnd !== "Not supplied" && <AccountDetailRow label="Current period ends" value={periodEnd} />}
+                {isCurrent && subscription.cancelAtPeriodEnd && <p>Renewal is cancelled. Your membership ends at the close of the paid period.</p>}
+                {!auth.isMock && subscription?.status === "past-due" && <p>Check with support for payment and renewal assistance.</p>}
+                <AccountDetailRow label="Payment method" value="Unavailable" />
+                {canCancel && <button type="button" className="account-button" disabled={busy} onClick={() => { setError(undefined); setConfirm(true); }}>Cancel subscription</button>}
+                {auth.isMock && <p>Preview billing has no payment or renewal activity.</p>}
+              </SettingsSection>
+            </div>
+            <SettingsSection title="Monthly Viewing Coins">
+              <p>Your viewing coins refresh every billing cycle. Unused subscription coins expire at the end of the current period.</p>
+            </SettingsSection>
+            {confirm && canCancel && (
+              <ConfirmationDialog
+                title="Cancel your subscription?"
+                description={periodEnd === "Not supplied"
+                  ? "Your plan will stop renewing. Your billing provider will confirm when access and unused monthly coins expire."
+                  : "Your plan will stop renewing. Access and unused monthly coins expire when your paid period ends on " + periodEnd + "."}
+                confirm="Confirm cancellation"
+                dismiss="Keep subscription"
+                onClose={() => setConfirm(false)}
+                onConfirm={() => void cancel()}
+                busy={busy}
+                error={error}
+              />
+            )}
+          </>
+        );
+      }}</ResourceView>
+      <BillingHistory />
+    </>
+  );
 }
-function BillingHistory(){
- const {auth,subscriptionService:s}=useSession();const [page,setPage]=useState(1);
- const history=useAccountResource(()=>s.getBillingHistory({page,pageSize:10}),[s,page]);
- return <SettingsSection title="Billing history" description="Your receipts and invoices, when available."><ResourceView resource={history}>{data=>auth.isMock?<Unavailable title="No billing activity">Your viewing preference creates no charge, invoice or transaction.</Unavailable>:<>{data.items.length?<div className="account-billing-list">{data.items.map(item=><article key={item.id}><div><strong>{accountDate(item.date)}</strong><span>{item.status}</span></div><div><strong>{billingAmount(item.amountMinor,item.currency)}</strong>{invoiceHref(item.invoiceUrl)?<a href={invoiceHref(item.invoiceUrl)} target="_blank" rel="noopener noreferrer">View invoice ↗</a>:<span>Invoice not supplied</span>}</div></article>)}</div>:<Unavailable title="No billing records">No billing history was returned for this page.</Unavailable>}{(page>1||page*data.pageSize<data.total)&&<div className="account-actions"><button className="entry-button secondary" disabled={page===1} onClick={()=>setPage(n=>n-1)}>Previous records</button><span>Page {page}</span><button className="entry-button secondary" disabled={page*data.pageSize>=data.total} onClick={()=>setPage(n=>n+1)}>Next records</button></div>}</>}</ResourceView></SettingsSection>;
+
+function BillingHistory() {
+  const { auth, subscriptionService } = useSession();
+  const [page, setPage] = useState(1);
+  const history = useAccountResource(
+    () => subscriptionService.getBillingHistory({ page, pageSize: 10 }),
+    [subscriptionService, auth.account?.id, page],
+  );
+  return (
+    <SettingsSection title="Payment history">
+      {auth.isMock ? <Unavailable title="No billing activity">Preview accounts do not generate receipts.</Unavailable> : (
+        <ResourceView resource={history}>{data => (
+          <>
+            {data.items.length ? <div className="account-billing-list">{data.items.map(item => {
+              const invoice = invoiceHref(item.invoiceUrl);
+              return (
+                <article key={item.id}>
+                  <div><strong>{accountDate(item.date)}</strong><span>{item.status}</span></div>
+                  <div>
+                    <strong>{billingAmount(item.amountMinor, item.currency)}</strong>
+                    {invoice ? <a href={invoice} target="_blank" rel="noopener noreferrer">View invoice ↗</a> : <span>Invoice unavailable</span>}
+                  </div>
+                </article>
+              );
+            })}</div> : <Unavailable title="No billing records">There are no payment records to display on this page.</Unavailable>}
+            {(page > 1 || page * data.pageSize < data.total) && <div className="account-actions">
+              <button type="button" className="account-button" disabled={page === 1} onClick={() => setPage(value => value - 1)}>Previous records</button>
+              <span>Page {page}</span>
+              <button type="button" className="account-button" disabled={page * data.pageSize >= data.total} onClick={() => setPage(value => value + 1)}>Next records</button>
+            </div>}
+          </>
+        )}</ResourceView>
+      )}
+    </SettingsSection>
+  );
 }

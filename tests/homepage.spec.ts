@@ -12,7 +12,7 @@ test("movie details trap focus, save locally, persist and close with Escape", as
   await poster.click();
   const dialog = page.getByRole("dialog", { name: "The Quiet Beyond" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Fictional catalog · demo")).toBeVisible();
+  await expect(dialog.getByText("Original editorial collection · Playback unavailable")).toBeVisible();
   await dialog
     .getByRole("button", { name: "+ Add to watchlist", exact: true })
     .click();
@@ -88,7 +88,7 @@ test("feature previews respond to keyboard and preserve their public entry point
   await expect(page.getByRole("region", { name: "Independent data calculator" })).toBeVisible();
 });
 
-test("FAQ and future sign-in destination disclose actual capability", async ({
+test("FAQ explains membership availability and provides sign-in", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -100,15 +100,12 @@ test("FAQ and future sign-in destination disclose actual capability", async ({
   await question.click();
   await expect(question).toHaveAttribute("aria-expanded", "true");
   await expect(
-    page.getByText("Memberships are being designed.", { exact: false }),
+    page.getByText("Payments are currently unavailable.", { exact: false }),
   ).toBeVisible();
   await question.click();
   await expect(question).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("button", { name: "Sign In", exact: true }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Sign in is coming later" }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
+  const welcome = page.getByRole("region", { name: "Every story has a front row." });
+  await expect(welcome.getByRole("link", { name: "Sign in", exact: true }).first()).toHaveAttribute("href", "/sign-in");
 });
 
 for (const width of [1920, 1440, 1024, 768, 390, 320])

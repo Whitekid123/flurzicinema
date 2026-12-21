@@ -4,7 +4,7 @@ import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState} 
 import type {AuthState,ViewerProfile} from "@/types/streaming";
 import type {AuthenticationService,ProfileService,SubscriptionService} from "@/lib/api/services";
 import {streamingServices,mockMode} from "@/lib/api/client";
-import {sessionState,failedSession} from "@/lib/entry-flow";
+import {clearEntryProgress,sessionState,failedSession} from "@/lib/entry-flow";
 interface SessionContextValue{
  auth:AuthState;profile:ViewerProfile|null;authService:AuthenticationService;profileService:ProfileService;subscriptionService:SubscriptionService;
  refresh:()=>Promise<void>;setProfile:(profile:ViewerProfile|null)=>void;signOut:()=>Promise<void>;
@@ -58,7 +58,11 @@ function SessionOwner({children}:{children:React.ReactNode}){
  },[auth.session,auth.isMock]);
  const signOut=useCallback(async()=>{
   ++requestRef.current;
-  await streamingServices.auth.logout();currentAccount.current=undefined;setProfileState(null);setAuth({status:"unauthenticated",isMock:mockMode});
+  await streamingServices.auth.logout();
+  clearEntryProgress();
+  currentAccount.current=undefined;
+  setProfileState(null);
+  setAuth({status:"unauthenticated",isMock:mockMode});
  },[]);
  const value=useMemo(()=>({auth,profile,authService:streamingServices.auth,profileService:streamingServices.profiles,subscriptionService:streamingServices.subscriptions,refresh,setProfile:setProfileState,signOut}),[auth,profile,refresh,signOut]);
  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

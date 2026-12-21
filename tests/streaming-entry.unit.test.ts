@@ -2,7 +2,7 @@
 import {describe,it,expect} from "vitest";
 import {createMockServices} from "../lib/api/mocks/mockServices";
 import {unavailableServices} from "../lib/api/client";
-import {canPreviewProfiles,failedSession,nextEntry,passwordIssue,sessionState,validEmail} from "../lib/entry-flow";
+import {canPreviewProfiles,failedSession,nextEntry,passwordIssue,safeEntryDestination,sessionState,validEmail} from "../lib/entry-flow";
 const login=async()=>{const services=createMockServices();const result=await services.auth.login({email:"demo@flurzi.example",password:"fixture"});return {services,result};};
 describe("Phase 2A entry boundaries",()=>{
  it("starts signed out and blocks profile mutations before login",async()=>{const s=createMockServices();expect(await s.auth.getCurrentSession()).toBeNull();await expect(s.profiles.createProfile({name:"Someone"})).rejects.toMatchObject({code:"UNAUTHENTICATED"});});
@@ -26,4 +26,19 @@ describe("session and onboarding edge cases",()=>{
  });
  it("does not permit cancelled mock preferences to skip subscription onboarding",async()=>{const {services:s}=await login();await s.subscriptions.changePlan("mock-essential");const cancelled=await s.subscriptions.cancelSubscription();expect(canPreviewProfiles(true,cancelled,await s.subscriptions.getEntitlement())).toBe(false);});
  it("blocks profile access before verification and clears mock sessions on sign out",async()=>{const s=createMockServices();await s.auth.register({email:"pending@flurzi.example",password:"fictional-only"});await expect(s.profiles.listProfiles()).rejects.toMatchObject({code:"EMAIL_VERIFICATION_REQUIRED"});await s.auth.logout();expect(await s.auth.getCurrentSession()).toBeNull();await expect(s.profiles.listProfiles()).rejects.toMatchObject({code:"UNAUTHENTICATED"});});
+});
+
+describe("entry destination paths",()=>{
+ it("returns to eligible internal routes with the original filters and fragment",()=>{
+  expect(safeEntryDestination("/browse/titles/demo?season=2#episodes")).toBe("/browse/titles/demo?season=2#episodes");
+  expect(safeEntryDestination("/rewards/ads")).toBe("/rewards/ads");
+  expect(safeEntryDestination("/checkout/mock-plan")).toBe("/checkout/mock-plan");
+ });
+ it("rejects external URLs, traversal, and paths outside the viewer entry flow",()=>{
+  for(const path of [
+   "https://example.com/browse","//example.com/browse","/\\example.com",
+   "/browse/../admin","/browse/%2e%2e/admin","/browse/%252e%252e/admin",
+   "/browse/%2F%2Fexample.com","/admin","/profiles","/browser","/watch/%FF",
+  ])expect(safeEntryDestination(path)).toBeNull();
+ });
 });

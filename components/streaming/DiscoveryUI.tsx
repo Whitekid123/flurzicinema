@@ -20,7 +20,7 @@ export function useProfileWatchlist(profileId:string){
  function control(title:CatalogTitle):WatchlistControl{
   return {saved:Boolean(state.items?.some(i=>i.titleId===title.id)),busy:state.pending.includes(title.id),disabled:state.loading||Boolean(state.error)||!state.items,toggle:()=>{void controller.toggle(title.id,title.title);}};
  }
- return {...state,control,retry:controller.retry,remove:controller.remove};
+ return {...state,control,retry:controller.retry,remove:controller.remove,undoRemove:controller.undo};
 }
 export function DiscoveryNotice({children,action}:{children:ReactNode;action?:()=>void}){
  return <div className="discovery-notice" role="status">{children}{action&&<button type="button" onClick={action}>Try again</button>}</div>;

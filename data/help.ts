@@ -1,4 +1,3 @@
-export const helpCategories=["Getting started","Accounts & profiles","Memberships","Watching content","Devices & playback","Cinema Rooms","Troubleshooting","Contact support"];
 export const helpArticles=[
  {"id":"preview","category":"Getting started","title":"What can I do on Flurzi Cinema?","body":"Explore movies and series, read title details and save stories in this browser. Check each title for playback availability."},
  {id:"fictional",category:"Getting started",title:"Are these real movies?",body:"The current editorial collection uses original fictional titles and artwork. Check each title for availability; a listing does not grant playback access."},
@@ -16,4 +15,9 @@ export const helpArticles=[
  {id:"motion",category:"Troubleshooting",title:"How do I reduce animation?",body:"Enable your operating system or browser's reduced-motion preference. The site removes pinned desktop sequences and provides still alternatives. Phones use lighter, normal-flow layouts."},
  {id:"reminders",category:"Troubleshooting",title:"Why did my premiere reminder not send an email?",body:"Reminders save a local marker in this browser only, using flurzi-local-reminders. They do not schedule browser notifications, send emails or reserve a place at a premiere."},
  {"id":"contact","category":"Contact support","title":"How can I contact support?","body":"Visit the Contact page for available contact options. Contact is currently unavailable; please try again later."},
+
+ {id:"coin-balance",category:"Coins & refunds",title:"Where can I check my Cinema Coins?",body:"Open My Coins to see the balance, expiry and activity available for your account."},
+ {id:"coin-refund",category:"Coins & refunds",title:"Which reference should I use for a payment question?",body:"Use the receipt or payment reference from your provider. Keep your card details, passwords and one-time codes private."},
+ {id:"watch-earn",category:"Watch & Earn",title:"Where can I see eligible rewards?",body:"Open Watch & Earn to check the offers and limits available for your account. Cinema Coins are only credited when an eligible reward is confirmed."},
+ {id:"junior-controls",category:"Accounts & profiles",title:"Where can I find Junior and parental controls?",body:"Choose a Junior profile to open Cinema Junior. Open Account settings, then Parental controls for the options available to your account."},
 ];
