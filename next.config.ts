@@ -5,6 +5,24 @@ if(process.env.NODE_ENV==='production'&&process.env.NEXT_PUBLIC_USE_MOCKS==='1'&
 }
 const nextConfig: NextConfig = {
   ...(process.env.CODEX_PREVIEW_HOST ? {allowedDevOrigins: [process.env.CODEX_PREVIEW_HOST, "127.0.0.1"]} : {}),
+  redirects() {
+    return [
+      { source: "/register", destination: "/signup" },
+      { source: "/home", destination: "/browse" },
+      { source: "/discover", destination: "/browse/discover" },
+      { source: "/discover/genre/:slug", destination: "/browse/discover/genre/:slug" },
+      { source: "/search", destination: "/browse/search" },
+      { source: "/spotlight", destination: "/browse/spotlight" },
+      { source: "/title/:id", destination: "/browse/title/:id" },
+      { source: "/my-cinema", destination: "/browse/my-cinema" },
+      { source: "/junior", destination: "/browse/junior" },
+      { source: "/notifications", destination: "/account/notifications" },
+      { source: "/settings/parental", destination: "/account/parental" },
+      { source: "/settings/privacy", destination: "/account/privacy" },
+      { source: "/settings/profile", destination: "/profiles/manage" },
+      { source: "/reset-password/:token", destination: "/reset-password?token=:token" },
+    ].map(route => ({ ...route, permanent: false }));
+  },
   // Missing values must also fold to a literal so release bundles omit preview tools.
   env: { NEXT_PUBLIC_USE_MOCKS: process.env.NEXT_PUBLIC_USE_MOCKS || "0" },
   poweredByHeader: false, devIndicators: false, productionBrowserSourceMaps: false, experimental: { serverSourceMaps: false, turbopackSourceMaps: process.env.NODE_ENV !== "production" } };

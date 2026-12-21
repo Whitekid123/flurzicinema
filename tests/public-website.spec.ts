@@ -6,7 +6,26 @@ const routes=["/explore","/movies","/series","/movies/quiet-beyond","/movies/las
 for(const width of [1440,768,390])test(`all public pages at ${width}px: navigation, image loading and no overflow`,async({page})=>{
  test.setTimeout(240000);await page.setViewportSize({width,height:width===390?844:1000});await page.emulateMedia({reducedMotion:"reduce"});const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",message=>{if(message.type()==="error")errors.push(message.text())});
  await fs.mkdir(`${captureRoot}/${width}`,{recursive:true});
- for(const route of routes){const response=await page.goto(route);expect(response?.status(),route).toBe(200);await page.evaluate(()=>document.fonts.ready);await expect(page.locator("h1"),route).toHaveCount(1);await expect(page.locator("h1"),route).toBeVisible();await page.evaluate(async()=>{for(const image of document.images)image.loading="eager";await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route).toBe(true);expect(await page.evaluate(()=>[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)),route).toEqual([]);await expect(page.getByRole("link",{name:"Skip to content"})).toHaveAttribute("href","#main");await page.screenshot({caret:"initial",path:`${captureRoot}/${width}/${route.slice(1).replaceAll("/","-")}.png`,fullPage:width!==768});
+ for (const route of routes) {
+   const response = await page.goto(route);
+   expect(response?.status(), route).toBe(200);
+   await page.evaluate(() => document.fonts.ready);
+   await expect(page.locator("h1"), route).toHaveCount(1);
+   await expect(page.locator("h1"), route).toBeVisible();
+   await page.evaluate(async () => {
+     for (const image of document.images) image.loading = "eager";
+     await Promise.all([...document.images].map(image => image.decode().catch(() => {})));
+   });
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
+   expect(await page.evaluate(() => [...document.images].filter(image => !image.naturalWidth).map(image => image.src)), route).toEqual([]);
+   const skipTarget = await page.getByRole("link", {name: "Skip to content"}).getAttribute("href");
+   expect(skipTarget, route).toMatch(/^#(?:main|entry-main)$/);
+   await expect(page.locator("main" + skipTarget), route).toBeVisible();
+   await page.screenshot({
+     caret: "initial",
+     path: `${captureRoot}/${width}/${route.slice(1).replaceAll("/", "-")}.png`,
+     fullPage: width !== 768,
+   });
  }
  expect(errors).toEqual([]);
 });
@@ -48,11 +67,13 @@ test("public membership and sign-in introduce the account flow", async ({page}) 
   await expect(page.getByRole("status")).toHaveText("Yearly options · pricing is currently unavailable.");
   await expect(page.getByText("To be announced", {exact: true})).toHaveCount(2);
   await page.getByRole("link", {name: "Explore this membership"}).first().click();
-  await expect(page.locator("h1")).toContainText("Something good");
-  await expect(page.getByRole("link", {name: "Create an account"})).toHaveAttribute("href", "/signup");
+  await expect(page).toHaveURL("/signup");
+  await expect(page.getByRole("heading", {name: "Create your account"})).toBeVisible();
+  await expect(page.getByLabel("Password", {exact: true})).toBeVisible();
   await page.goto("/sign-in");
-  await expect(page.getByRole("main").getByRole("link", {name: "Sign in", exact: true})).toHaveAttribute("href", "/login");
-  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByRole("heading", {name: "Welcome back"})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Sign in", exact: true})).toBeVisible();
 });
 test("contact validation, focused error, preparing and unsent review states",async({page})=>{
  await page.goto("/contact");await page.getByRole("button",{name:"Preview inquiry"}).click();await expect(page.getByText("Enter a name with at least 2 characters.")).toBeVisible();await expect(page.getByLabel("Your name",{exact:true})).toBeFocused();await page.getByLabel("Your name",{exact:true}).fill("Alex Example");await page.getByLabel("Email address",{exact:true}).fill("alex@example.test");await page.getByLabel("Your message",{exact:true}).fill("I would like to share feedback about the public preview.");await page.getByRole("checkbox").check();const sent:string[]=[];page.on("request",r=>{if(r.method()==="POST")sent.push(r.url())});await page.getByRole("button",{name:"Preview inquiry"}).click();await expect(page.getByRole("button",{name:"Preparing preview…"})).toBeDisabled();await expect(page.getByRole("status").filter({hasText:"INQUIRY PREVIEW READY"})).toBeVisible();await expect(page.getByText("Your inquiry has not been sent or saved.",{exact:false})).toBeVisible();expect(sent).toEqual([]);await page.getByRole("button",{name:"Edit inquiry"}).click();await expect(page.getByLabel("Your message")).toHaveValue("I would like to share feedback about the public preview.");
