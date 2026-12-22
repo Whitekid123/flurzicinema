@@ -1,7 +1,6 @@
 import type {Metadata} from "next";
-import {Suspense} from "react";
 import {CredentialsScreen} from "@/components/streaming/AuthScreens";
-import {EntryLoading} from "@/components/streaming/EntryUI";
+import {AccountEntry} from "@/components/streaming/AccountEntry";
 export const metadata: Metadata = { title: "Sign in — Flurzi Cinema", robots: { index: false, follow: false } };
 
-export default function Page(){return <Suspense fallback={<div className="entry-app"><EntryLoading/></div>}><CredentialsScreen/></Suspense>;}
+export default function Page(){return <AccountEntry><CredentialsScreen/></AccountEntry>;}

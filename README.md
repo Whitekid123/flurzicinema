@@ -63,6 +63,6 @@ After building, `rtk proxy node scripts/production-qa.mjs --timeout=120000` runs
 
 Saved stories use `flurzi-saved-demo`; premiere reminders use `flurzi-local-reminders` and send no notifications. Feature demos run locally. Contact inquiries are reviewed in memory without sending or saving. No credentials or payments are collected.
 
-To integrate an approved catalog, configure `FLURZI_CATALOG_API_URL` and optional private `FLURZI_CATALOG_API_TOKEN` before building. The server reads `GET {base}/titles`; client components never receive credentials. Rebuild/restart after source changes. Copy `.env.example` to a local configuration file and set `NEXT_PUBLIC_SITE_URL` to the actual origin before deployment. Never prefix private tokens with `NEXT_PUBLIC_`.
+To integrate an approved catalog, configure `FLURZI_CATALOG_API_URL` and optional private `FLURZI_CATALOG_API_TOKEN` before building. The server reads `GET {base}/titles`; client components never receive credentials. Sign-in and account creation use approved artwork from this feed and refresh it every five minutes. Signed-in Browse uses the account catalog and recommendations from `NEXT_PUBLIC_API_URL`. Rebuild/restart after source changes. Copy `.env.example` to a local configuration file and set `NEXT_PUBLIC_SITE_URL` to the actual origin before deployment. Never prefix private tokens with `NEXT_PUBLIC_`.
 
 The Vercel review deployment remains `noindex` until content, policies and launch details are approved.

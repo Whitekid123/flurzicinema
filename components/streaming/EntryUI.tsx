@@ -5,21 +5,18 @@ import Image from "next/image";
 import "@/styles/web-entry-handover.css";
 import {BrandWordmark} from "@/components/ui/BrandWordmark";
 import {useState,useRef,useLayoutEffect,type ReactNode,type InputHTMLAttributes} from "react";
-import {Artwork} from "@/components/ui/Artwork";
 import {mockMode} from "@/lib/api/client";
 export function EntryBrand(){return <Link className="entry-brand" href="/" aria-label="Flurzi Cinema home"><BrandWordmark/></Link>;}
 export function EntrySeal({full=false}:{full?:boolean}){
  const artwork=full?"/brand/flurzi-cinema-official.jpg":"/images/web-entry/profile-mark.webp";
  return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src={artwork} alt="" width={full?160:112} height={full?160:112} unoptimized/></Link>;
 }
-export function AuthFrame({children}:{children:ReactNode}){
+export function AuthFrame({children,artwork}:{children:ReactNode;artwork:ReactNode}){
  return <div className="entry-app auth-shell auth-handover">
   <a className="entry-skip" href="#entry-main">Skip to content</a>
   <aside className="auth-cinema">
-   <Artwork src="/images/web-entry/astronaut.webp" alt="" fill sizes="(max-width: 767px) 100vw, 50vw" priority/>
-   <div className="auth-cinema-shade"/>
+   {artwork}
    <EntrySeal full/>
-   <p className="auth-tagline">Every story has a front row.</p>
   </aside>
   <main id="entry-main" className="auth-main">
    <div className="auth-content">{children}</div>

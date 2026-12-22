@@ -10,7 +10,7 @@ import {authenticationError} from '@/lib/api/customer-errors';
 import {serviceDeadline} from '@/lib/api/deadline';
 import {toServiceError} from "@/lib/api/errors";
 import {finishEntry,needsGenreSetup,nextEntry,passwordIssue,rememberGenreSetup,validEmail} from "@/lib/entry-flow";
-import {AuthFrame,Field,PasswordField,Submit,PreviewNotice,Feedback} from "./EntryUI";
+import {Field,PasswordField,Submit,PreviewNotice,Feedback} from "./EntryUI";
 
 export function CredentialsScreen({signup=false}:{signup?:boolean}){
  const {auth,authService,refresh,profile}=useSession();
@@ -52,7 +52,7 @@ export function CredentialsScreen({signup=false}:{signup?:boolean}){
   }
   finally{setBusy(false);}
  }
- return <AuthFrame>
+ return <>
   <h1>{signup?"Create your account":"Welcome back"}</h1>
   <p className="entry-intro">{signup?"Your cinema experience starts here.":"Sign in to continue your cinema experience."}</p>
   <PreviewNotice/>
@@ -65,7 +65,7 @@ export function CredentialsScreen({signup=false}:{signup?:boolean}){
    <Submit busy={busy}>{signup?"Create account":"Sign in"}</Submit>
   </form>
   <p className="entry-switch">{signup?"Already have an account?":"New to Flurzi Cinema?"} <Link href={signup?"/login":"/signup"}>{signup?"Sign in":"Create an account"}</Link></p>
- </AuthFrame>;
+ </>;
 }
 
 export function RecoveryScreen({reset=false}:{reset?:boolean}){
@@ -89,7 +89,7 @@ export function RecoveryScreen({reset=false}:{reset?:boolean}){
  }
  const invalid=reset&&(!token||status==="invalid");
  const done=status==="done";
- return <AuthFrame>
+ return <>
   <h1>{invalid?"This link has expired":done?(reset?"Password updated":"Check your email"):reset?"Set a new password":"Reset your password"}</h1>
   <p className="entry-intro">{invalid?"This reset link is missing, invalid or has expired. Request a new one to continue.":done?(mockMode?(reset?"The reset interaction is complete. No password was stored or real account changed.":"No email was sent. You can use the test link below to explore the reset screen."):(reset?"You can now return to sign in.":"If an account matches this address, recovery instructions will be sent.")):reset?"Choose a secure password for your account.":"Enter your email and we will send a secure reset link."}</p>
   {!done&&!invalid&&<PreviewNotice/>}
@@ -99,7 +99,7 @@ export function RecoveryScreen({reset=false}:{reset?:boolean}){
    <Submit busy={busy}>{reset?"Reset password":"Send reset link"}</Submit>
   </form>}
   {!done&&<p className="entry-switch"><Link href="/login">Return to sign in</Link></p>}
- </AuthFrame>;
+ </>;
 }
 
 export function VerificationScreen(){
@@ -110,7 +110,7 @@ export function VerificationScreen(){
  async function verify(){if(busy)return;setBusy(true);setError("");try{await serviceDeadline(authService.verifyEmail(token));await refresh();setVerified(true);}catch(e){const issue=toServiceError(e);if(issue.code==="VALIDATION")setInvalid(true);setError(authenticationError(e));}finally{setBusy(false);}}
  async function resend(){if(busy)return;setBusy(true);setError("");try{await serviceDeadline(authService.resendVerificationEmail());setResent(true);}catch(e){setError(authenticationError(e));}finally{setBusy(false);}}
  async function proceed(){if(busy)return;setBusy(true);setError("");try{const result=await authService.getCurrentSession();if(!result){router.replace("/login");return;}if(verified)rememberGenreSetup(result.account.id);router.replace(nextEntry(result,verified));}catch(e){setError(authenticationError(e));}finally{setBusy(false);}}
- return <AuthFrame>
+ return <>
   <h1>{done?"Email verified":invalid?"This link has expired":"Verify your email"}</h1>
   <p className="entry-intro">{done?"Your next step is account setup and a profile that’s yours.":invalid?"The verification link is invalid or has expired. You can request a fresh one.":token?"Confirm your email address to continue setting up your Flurzi Cinema account.":"Check your email for your verification link to continue."}</p>
   <PreviewNotice/>
@@ -119,5 +119,5 @@ export function VerificationScreen(){
    {done?<button className="entry-button" onClick={proceed} disabled={busy} aria-busy={busy}>{busy?"Please wait…":"Continue"}</button>:<>{token&&!invalid&&<button className="entry-button" onClick={verify} disabled={busy} aria-busy={busy}>{busy?"Verifying…":"Verify email"}</button>}{resent&&<Feedback>{mockMode?"Test request received. No email was sent. Use the test verification link below.":"If eligible, a new verification email will be sent."}</Feedback>}{auth.status==="email-verification-required"&&<><button className="entry-button secondary" onClick={resend} disabled={busy}>{busy?"Please wait…":"Request a new verification link"}</button>{process.env.NEXT_PUBLIC_USE_MOCKS==="1"&&mockMode&&<DevelopmentAuthTools kind="verify" onVerification={()=>{setInvalid(false);setError("");}}/>}</>}</>}
   </div>
   <p className="entry-switch"><button type="button" className="entry-text-button" onClick={returnToLogin} disabled={busy}>Return to sign in</button></p>
- </AuthFrame>;
+ </>;
 }

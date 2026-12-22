@@ -10,12 +10,12 @@ function validTitle(value: unknown): value is CatalogTitle {
   return typeof t.id === "string" && /^[a-zA-Z0-9:_-]{1,150}$/.test(t.id) && typeof t.title === "string" && typeof t.slug === "string" && /^[a-z0-9-]+$/.test(t.slug) && (t.mediaType === "movie" || t.mediaType === "series") && (t.source === "backend" || t.source === "tmdb") && Array.isArray(t.genres) && t.genres.every(g => typeof g === "string") && typeof t.isLicensedForPlayback === "boolean" && creditsValid && seasonsValid;
 }
 /** Server-side only: credentials and catalog origin never enter the browser bundle. */
-export async function getPublicTitles(): Promise<PublicTitle[]> {
+export async function getPublicTitles({ timeoutMs = 10000, revalidate }: { timeoutMs?: number; revalidate?: number } = {}): Promise<PublicTitle[]> {
   const origin = process.env.FLURZI_CATALOG_API_URL;
   if (!origin) return filterCatalog();
   const url = new URL("titles", origin.endsWith("/") ? origin : `${origin}/`);
   if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) throw new Error("Catalog endpoint must use HTTPS.");
-  const response = await fetch(url, { headers: process.env.FLURZI_CATALOG_API_TOKEN ? { Authorization: `Bearer ${process.env.FLURZI_CATALOG_API_TOKEN}` } : {}, signal: AbortSignal.timeout(10000), cache: "no-store" });
+  const response = await fetch(url, { headers: process.env.FLURZI_CATALOG_API_TOKEN ? { Authorization: `Bearer ${process.env.FLURZI_CATALOG_API_TOKEN}` } : {}, signal: AbortSignal.timeout(timeoutMs), ...(revalidate ? { next: { revalidate } } : { cache: "no-store" }) });
   if (!response.ok) throw new Error("The catalog is temporarily unavailable.");
   const data: unknown = await response.json();
   if (!data || typeof data !== "object" || !("titles" in data) || !Array.isArray(data.titles) || !data.titles.every(validTitle)) throw new Error("The catalog response could not be read.");

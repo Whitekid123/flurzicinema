@@ -24,18 +24,19 @@ import { FeaturedExhibition } from "./FeaturedExhibition";
 
 import { useSavedStories } from "@/lib/useSavedStories";
 import { EditorialSpotlight, EditorialFinale } from "./EditorialScenes";
-import { PublicShell } from "@/components/public/PublicShell";
 
 const infoCopy: Record<string,string> = {Support:"Visit the help center for account and viewing guidance."};
 
 export function CinemaHome({ titles }: { titles: PublicTitle[] }) {
-  if (!titles.length) return <PublicShell><div className="wrap section-space"><h1>The collection is currently unavailable.</h1><Link className="button" href="/help">Visit Help</Link></div></PublicShell>;
+  if (!titles.length) return <div className="public-home-handover"><PublicWelcome /><Footer /></div>;
   return <CinemaCatalogProvider titles={titles.slice(0, 5)}><CinemaHomeContent titles={titles} /></CinemaCatalogProvider>;
 }
 function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
   const movies = useMovieCatalog();
   const series = movies.find(movie => movie.format === "Series") || movies[0];
-  const featured = titles.find(title => title.featured && title.format === "Film") ?? titles.find(title => title.featured) ?? titles[0];
+  const featured = titles.find(title => title.featured && title.backdrop)
+    ?? titles.find(title => title.backdrop)
+    ?? titles.find(title => title.poster);
   const root = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<Movie | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -46,7 +47,7 @@ function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
     <div ref={root} className="cinema-home editorial-home public-home-handover">
       <a className="skip-link" href="#main">Skip to content</a>
       <main id="main">
-        <PublicWelcome title={featured} />
+        <PublicWelcome title={featured} showCatalog />
         <div id="catalogue">
           <Header showSkipLink={false} />
           <DevelopmentNotice />
@@ -112,7 +113,7 @@ function CinemaHomeContent({titles}: {titles: PublicTitle[]}) {
           <div className="movie-modal-art">
             <Image
               src={selected.backdrop}
-              alt={`Original concept artwork for ${selected.title}`}
+              alt=""
               fill
               sizes="(max-width: 700px) 100vw, 800px"
             />

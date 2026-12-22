@@ -125,6 +125,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
 
   return (
     <section id="home" className={styles.room} aria-labelledby="cinema-title" data-projection-room data-renderer={ready ? "webgl" : "still"}>
+      <MovieRows titles={titles} saved={saved} />
       <div className={styles.stage} ref={stage} data-motion-playing={playing} data-reel={reel}>
         <div className={styles.orbit} aria-hidden="true" data-hero-orbit>
           {orbitArtwork.map((source, index) => <div key={source} className={styles.orbitFrame} data-orbit-frame style={{
@@ -167,8 +168,6 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
           <button type="button" aria-pressed={reel} className={styles.reelControl} onClick={() => setReel(!reel)}>{reel ? "Show artwork" : "Film reel"}</button>
         </div>
       </div>
-      <MovieRows titles={titles} saved={saved} />
-
     </section>
   );
 }
