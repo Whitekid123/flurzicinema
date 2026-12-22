@@ -2,7 +2,7 @@ import {BrandWordmark} from "@/components/ui/BrandWordmark";
 import { Brand } from "./Header";
 import Link from "next/link";
 
-export function Footer() {
+export function Footer({ demoArtwork = false }: { demoArtwork?: boolean } = {}) {
   return (
     <footer className="footer wrap">
       <div className="footer-top">
@@ -28,7 +28,7 @@ export function Footer() {
         </div>
         <div>
           <h3>Flurzi Cinema</h3>
-          <Link href="/about">About Flurzi Cinema</Link><Link href="/features">The experience</Link><Link href="/help">Help center</Link><Link href="/contact">Contact</Link>
+          <Link href="/about">About Flurzi Cinema</Link><Link href="/features">The experience</Link><Link href="/help">Help center</Link><Link href="/contact">Contact</Link>{demoArtwork && <Link href="/demo/artwork">Demo artwork dashboard</Link>}
         </div>
         <div>
           <h3>The details</h3>

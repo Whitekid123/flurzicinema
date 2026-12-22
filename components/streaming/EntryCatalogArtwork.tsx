@@ -3,12 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Artwork } from "@/components/ui/Artwork";
+import { leadArtwork, useDemoArtwork, type ArtworkSurface } from "@/lib/demo-artwork";
 
 type Slide = { id: string; title: string; src: string; href: string };
 
-export function EntryCatalogArtwork({ artwork, demo }: { artwork: Slide[]; demo: boolean }) {
-  const [selected, setSelected] = useState(0);
-  const slide = artwork[selected];
+export function EntryCatalogArtwork({ artwork, candidates, demo, surface }: { artwork: Slide[]; candidates: Slide[]; demo: boolean; surface?: ArtworkSurface }) {
+  const [selected, setSelected] = useState<string>();
+  const preferences = useDemoArtwork();
+  const slides = demo && surface ? leadArtwork(artwork, candidates, preferences[surface]) : artwork;
+  const slide = slides.find(item => item.id === selected) ?? slides[0];
   return (
     <div className="auth-catalog-art">
       <div className="auth-catalog-frame" key={slide.id} aria-hidden="true">
@@ -26,15 +29,15 @@ export function EntryCatalogArtwork({ artwork, demo }: { artwork: Slide[]; demo:
           {demo && <span className="auth-catalog-label">Demo artwork</span>}
           <Link href={slide.href}>{slide.title}</Link>
         </div>
-        {artwork.length > 1 && (
+        {slides.length > 1 && (
           <div className="auth-catalog-picker" aria-label="Choose featured artwork" role="group">
-            {artwork.map((item, index) => (
+            {slides.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSelected(index)}
+                onClick={() => setSelected(item.id)}
                 aria-label={item.title}
-                aria-pressed={selected === index}
+                aria-pressed={slide.id === item.id}
               />
             ))}
           </div>

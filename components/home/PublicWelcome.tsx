@@ -13,9 +13,9 @@ const introKey = "flurzi-home-splash";
 
 export function PublicWelcome({ titles }: { titles: PublicTitle[] }) {
   const splash = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState<string>();
   const { saved, toggleSaved, storageError } = useSavedStories();
-  const title = titles[index] ?? titles[0];
+  const title = titles.find(item => item.id === selected) ?? titles[0];
   const isSaved = title && saved.includes(title.id);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function PublicWelcome({ titles }: { titles: PublicTitle[] }) {
             alt=""
             fill
             loading="eager"
-            fetchPriority={index === 0 ? "high" : "auto"}
+            fetchPriority={title.id === titles[0]?.id ? "high" : "auto"}
             sizes="(max-width: 700px) 100vw, 72vw"
           />
         </div>
@@ -73,8 +73,8 @@ export function PublicWelcome({ titles }: { titles: PublicTitle[] }) {
       </div>
       {titles.length > 1 && (
         <div className={styles.picker} role="group" aria-label="Choose featured title">
-          {titles.map((item, i) => (
-            <button key={item.id} type="button" aria-label={item.title} aria-pressed={index === i} onClick={() => setIndex(i)}>
+          {titles.map((item) => (
+            <button key={item.id} type="button" aria-label={item.title} aria-pressed={title?.id === item.id} onClick={() => setSelected(item.id)}>
               <Artwork src={item.backdrop || item.poster} alt="" fill sizes="104px" />
             </button>
           ))}

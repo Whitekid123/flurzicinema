@@ -20,7 +20,7 @@ function Shelf({label,items,href,wide=false}:{label:string;items:PublicTitle[];h
   </section>;
 }
 
-export function MovieRows({titles,saved}:{titles:PublicTitle[];saved:string[]}) {
+export function MovieRows({titles,saved,separateFormats=false}:{titles:PublicTitle[];saved:string[];separateFormats?:boolean}) {
   const genres = [...new Set(titles.flatMap(t=>t.genres))].sort();
   const latest = [...titles].sort((a,b)=>b.addedAt.localeCompare(a.addedAt));
   const collections = genres.map(genre=>({genre,items:titles.filter(t=>t.genres.includes(genre))}))
@@ -41,6 +41,9 @@ export function MovieRows({titles,saved}:{titles:PublicTitle[];saved:string[]}) 
       ? <Shelf label="Recently added" items={latest} href="/explore?sort=added" />
       : <Shelf label="Movies and series" items={titles} href="/explore" />}
     <Shelf label="My watchlist" href="/explore?saved=1" items={titles.filter(t=>saved.includes(t.id))} wide />
-    {collections.slice(0,5).map(({genre,items})=><Shelf key={genre} label={genre} items={items} href={"/explore?genre="+encodeURIComponent(genre)} wide />)}
+    {separateFormats ? <>
+      <Shelf label="Movies" href="/movies" items={titles.filter(title => title.format === "Film")} wide />
+      <Shelf label="Series" href="/series" items={titles.filter(title => title.format === "Series")} wide />
+    </> : collections.slice(0,5).map(({genre,items})=><Shelf key={genre} label={genre} items={items} href={"/explore?genre="+encodeURIComponent(genre)} wide />)}
   </div>;
 }

@@ -52,3 +52,45 @@ test("account demo artwork changes without clearing the form", async ({ page }) 
   expect(logo!.y + logo!.height).toBeLessThanOrEqual(artwork!.y);
   await expect(page.getByRole("button", { name: "Create account" })).toBeInViewport();
 });
+
+test("the footer dashboard changes the homepage and account artwork independently", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Demo artwork dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "Demo artwork", level: 1 })).toBeVisible();
+  await page.getByRole("combobox", { name: "Homepage", exact: true }).selectOption("tides");
+  await page.getByRole("combobox", { name: "Sign in", exact: true }).selectOption("velvet-hours");
+  await page.getByRole("combobox", { name: "Create account", exact: true }).selectOption("last-train");
+  await page.getByRole("button", { name: "Save artwork" }).click();
+  await expect(page.getByRole("status")).toHaveText("Artwork choices saved in this browser.");
+
+  const preview = await context.newPage();
+  await preview.goto("/");
+  await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Where the Tides Go");
+  await expect(preview.locator("#cinema-finale img")).toHaveAttribute("src", /tides\.webp/);
+  await preview.goto("/login");
+  await expect(preview.locator(".auth-catalog-credit")).toHaveText(/Velvet Hours/);
+  await preview.goto("/signup");
+  await expect(preview.locator(".auth-catalog-credit")).toHaveText(/The Last Train North/);
+
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Sign in", exact: true })).toHaveValue("velvet-hours");
+  await page.getByRole("button", { name: "Restore defaults" }).click();
+  await expect(page.getByRole("status")).toHaveText("Default artwork restored.");
+  await expect(preview.locator(".auth-catalog-credit")).toHaveText(/The Quiet Beyond/);
+  await preview.close();
+});
+
+test("the square footer door opens in view and closes when scrolling back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const frame = page.locator("#cinema-finale .finale-window");
+  const door = frame.locator(".finale-door");
+  await expect(door).toHaveCSS("transform", "none");
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame).toHaveAttribute("data-open", "");
+  await expect(door).not.toHaveCSS("transform", "none");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(door).toHaveCSS("transform", "none");
+});

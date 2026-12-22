@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMovieCatalog } from "@/lib/CinemaCatalog";
 import { heroArtwork } from "@/lib/heroArtwork";
 import Link from "next/link";
@@ -39,11 +39,22 @@ export function EditorialSpotlight({movie, onMovie}: {movie: Movie; onMovie: (mo
   );
 }
 
-export function EditorialFinale({movie}:{movie:Movie}){
- return <section id="membership" className="editorial-finale">
+export function EditorialFinale({movie,homeClassName}:{movie:Movie;homeClassName?:string}){
+ const windowRef = useRef<HTMLSpanElement>(null);
+ useEffect(() => {
+  const window = windowRef.current;
+  if (!homeClassName || !window) return;
+  const observer = new IntersectionObserver(([entry]) => {
+   window.toggleAttribute("data-open", entry.isIntersecting);
+  }, { threshold: .6 });
+  observer.observe(window);
+  return () => observer.disconnect();
+ }, [homeClassName]);
+
+ return <section id={homeClassName ? "cinema-finale" : "membership"} className={homeClassName ? `editorial-finale ${homeClassName}` : "editorial-finale"}>
   <div className="finale-top"><span className="editorial-kicker">EXPLORE FLURZI CINEMA.</span></div>
   <h2 data-editorial-lines>Your next<br/>movie night.</h2>
   <div className="finale-bottom"><p>Browse movies. Discover TV series.<br/>Find your next favorite watch.</p><Link href="/explore" className="editorial-button">Browse all titles</Link></div>
-  <div className="finale-wordmark" aria-hidden="true">flurz<span className="finale-letter">i<span className="finale-window"><span className="finale-reveal-art"><Artwork src={movie.backdrop} alt="" fill sizes="(max-width:600px) 35vw, 20vw"/></span><span className="finale-door"><span>f.</span></span></span></span><span className="finale-reg">®</span></div>
+  <div className="finale-wordmark" aria-hidden="true">flurz<span className="finale-letter">i<span className="finale-window" ref={windowRef}><span className="finale-reveal-art"><Artwork src={movie.backdrop || movie.poster} alt="" fill sizes="(max-width:600px) 35vw, 20vw"/></span><span className="finale-door"><span>f.</span></span></span></span><span className="finale-reg">®</span></div>
  </section>;
 }

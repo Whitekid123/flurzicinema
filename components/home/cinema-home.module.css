@@ -99,7 +99,7 @@
 .primary:hover { background: #ffdaa0; }
 .secondary { color: #f8f6f2; background: #181a20; border-color: #ffffff32; }
 .secondary:hover { border-color: var(--home-gold); }
-.actions :is(a,button):active, .reel a:active { transform: translateY(1px); }
+.actions :is(a,button):active { transform: translateY(1px); }
 
 .picker {
   position: absolute;
@@ -131,21 +131,83 @@
   scroll-margin-top: 70px;
 }
 
-.reel {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-  margin: 16px clamp(20px, 5vw, 85px) 48px;
-  padding: clamp(22px, 3vw, 40px);
-  border: 1px solid var(--home-line);
-  border-radius: 14px;
-  background: #121318;
+.viewingTools {
+  margin: 10px clamp(20px, 5vw, 85px) clamp(40px, 7vw, 100px);
 }
 
-.reel h2 { margin: 0 0 6px; font-size: clamp(23px, 3vw, 34px); }
-.reel p { color: #d8d3cc; }
+.viewingTools h2 {
+  margin: 0 0 18px;
+  font-size: clamp(23px, 3vw, 34px);
+}
+
+.viewingTools ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.viewingTools a {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  min-height: 100%;
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+  background: #14151a;
+}
+
+.viewingTools a:hover { border-color: var(--home-gold); }
+.viewingTools a > strong { color: var(--home-gold); font-size: 1.045rem; }
+.viewingTools a > span { color: #dad4ca; margin-top: 6px; font-size: .9rem; }
+
+.home .homeFinale {
+  padding: clamp(32px, 5vw, 74px) clamp(20px, 5vw, 85px) 0;
+  background: radial-gradient(ellipse at 73% 94%, #362719 0%, #171512 40%, #0d0e11 82%);
+  border-top: 1px solid #e6b76f45;
+}
+
+.homeFinale :global(.editorial-kicker) { color: var(--home-gold); }
+.home .homeFinale h2 {
+  margin: 20px 0;
+  color: #fff8ea;
+  font: 400 clamp(42px, 7.4vw, 112px)/.98 "Flurzi Playfair", Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.home .homeFinale :global(.finale-bottom) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+.home .homeFinale :global(.finale-bottom p) { font-size: 1rem; line-height: 1.45; letter-spacing: 0; color: #ddd7ce; }
+.home .homeFinale :global(.editorial-button) { margin: 0; color: var(--home-gold); }
+.home .homeFinale :global(.finale-wordmark) {
+  margin-top: clamp(26px, 5vw, 60px);
+  font-size: clamp(96px, 26vw, 415px);
+  color: #f2c785;
+}
+
+.home .homeFinale :global(.finale-reg) {
+  margin: .5em 0 0 1em;
+  font-size: clamp(11px, 2vw, 28px);
+  opacity: .7;
+}
+
+.home .homeFinale :global(.finale-window) {
+  top: 9%;
+  left: 1%;
+  width: clamp(38px, 9.3vw, 136px);
+  height: clamp(38px, 9.3vw, 136px);
+}
+
+.homeFinale :global(.finale-door) { border-color: #99794a; background: #21190e; }
+.homeFinale :global(.finale-door > span) { color: #ffd592; }
+.homeFinale + :global(.footer) :global(.footer-wordmark) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewingTools a { transition: border-color 160ms ease; }
+  .homeFinale :global(.finale-door) { transition: transform 850ms cubic-bezier(.2,.7,.25,1); }
+  .homeFinale :global(.finale-window[data-open] .finale-door) { transform: rotateY(-112deg); }
+}
 
 .splash {
   position: fixed;
