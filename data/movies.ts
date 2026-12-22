@@ -1,3 +1,4 @@
+import { demoBackdrops } from "./demo-backdrops";
 import type { Movie } from "@/types/cinema";
 
 export const movies: Movie[] = [
@@ -10,7 +11,7 @@ export const movies: Movie[] = [
     synopsis:
       "At the edge of a world falling silent, a cartographer follows a light that appears on no map. Some journeys begin where the known world ends.",
     poster: "/images/quiet-beyond.webp",
-    backdrop: "/images/quiet-beyond.webp",
+    backdrop: demoBackdrops["quiet-beyond"],
     accentColor: "#F1AE64",
     featured: true,
     format: "Film",
@@ -40,7 +41,7 @@ export const movies: Movie[] = [
     synopsis:
       "One rain-soaked city. Six letters never delivered. A night-shift translator discovers that every stranger has a story worth finding.",
     poster: "/images/velvet-hours.webp",
-    backdrop: "/images/velvet-hours.webp",
+    backdrop: demoBackdrops["velvet-hours"],
     accentColor: "#d18b93",
     featured: true,
     format: "Series",
@@ -55,7 +56,7 @@ export const movies: Movie[] = [
     synopsis:
       "An oceanographer returns to the island she left behind and discovers a family history written in the changing tides.",
     poster: "/images/tides.webp",
-    backdrop: "/images/tides.webp",
+    backdrop: demoBackdrops["tides"],
     accentColor: "#7FC9C2",
     featured: false,
     format: "Film",

@@ -6,7 +6,7 @@ import { Artwork } from "@/components/ui/Artwork";
 
 type Slide = { id: string; title: string; src: string; href: string };
 
-export function EntryCatalogArtwork({ artwork }: { artwork: Slide[] }) {
+export function EntryCatalogArtwork({ artwork, demo }: { artwork: Slide[]; demo: boolean }) {
   const [selected, setSelected] = useState(0);
   const slide = artwork[selected];
   return (
@@ -23,6 +23,7 @@ export function EntryCatalogArtwork({ artwork }: { artwork: Slide[] }) {
       </div>
       <div className="auth-catalog-controls">
         <div aria-live="polite" className="auth-catalog-credit">
+          {demo && <span className="auth-catalog-label">Demo artwork</span>}
           <Link href={slide.href}>{slide.title}</Link>
         </div>
         {artwork.length > 1 && (

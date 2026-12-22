@@ -1,18 +1,20 @@
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { getPublicTitles } from "@/lib/catalog/provider";
-import { titleHref } from "@/data/catalog";
+import { filterCatalog, titleHref } from "@/data/catalog";
+import { demoBackdrops } from "@/data/demo-backdrops";
 import { AuthFrame, EntryLoading } from "./EntryUI";
 import { EntryCatalogArtwork } from "./EntryCatalogArtwork";
 
 async function CatalogArt() {
-  if (!process.env.FLURZI_CATALOG_API_URL) return null;
+  const demo = !process.env.FLURZI_CATALOG_API_URL;
+  if (!demo) await connection();
 
-  await connection();
-  const titles = await getPublicTitles({ timeoutMs: 2500, revalidate: 300 })
-    .catch(() => []);
+  const titles = demo
+    ? filterCatalog().filter(title => Object.hasOwn(demoBackdrops, title.id))
+    : await getPublicTitles({ timeoutMs: 2500, revalidate: 300 }).catch(() => []);
   const artwork = titles
-    .filter(title => title.contentSource !== "fictional-demo" && (title.backdrop || title.poster))
+    .filter(title => title.backdrop || title.poster)
     .sort((a, b) => Number(b.featured) - Number(a.featured) ||
       Number(Boolean(b.backdrop)) - Number(Boolean(a.backdrop)))
     .slice(0, 4)
@@ -23,7 +25,7 @@ async function CatalogArt() {
       href: titleHref(title),
     }));
 
-  return artwork.length ? <EntryCatalogArtwork artwork={artwork} /> : null;
+  return artwork.length ? <EntryCatalogArtwork artwork={artwork} demo={demo} /> : null;
 }
 
 export function AccountEntry({ children }: { children: ReactNode }) {

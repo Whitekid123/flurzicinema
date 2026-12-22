@@ -489,6 +489,8 @@
   overflow-wrap: anywhere;
 }
 
+.auth-catalog-label { display: block; color: var(--entry-muted); font-size: .75rem; }
+
 .auth-catalog-credit a:hover { color: var(--entry-gold); }
 
 .auth-catalog-picker { display: flex; gap: 4px; }
@@ -523,7 +525,7 @@
   .auth-handover .auth-cinema:not(:has(.auth-catalog-art)) .entry-seal {
     width: 88px;
   }
-  .auth-handover .auth-cinema[data-catalog-configured="true"] {
+  .auth-handover .auth-cinema:is([data-catalog-configured="true"], :has(.auth-catalog-art)) {
     min-height: clamp(184px, 48vw, 285px);
   }
   .auth-catalog-controls { inset: auto 16px 4px; }
