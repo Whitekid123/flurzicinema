@@ -429,7 +429,6 @@
 
 @media (max-width: 767px) {
   .auth-handover.auth-shell { grid-template-columns: minmax(0, 1fr); }
-  .auth-handover .auth-cinema { min-height: clamp(155px, 42vw, 290px); }
   .auth-handover .auth-main { padding-inline: clamp(14px, 5vw, 34px); }
   .viewer-handover .viewer-header { min-height: 100px; }
   .viewer-handover .viewer-header-actions { right: 0; gap: 6px; flex-direction: column; }
@@ -520,10 +519,12 @@
 }
 
 @media (max-width: 767px) {
-  .auth-handover .auth-cinema:not(:has(.auth-catalog-art)) { min-height: 112px; }
+  .auth-handover .auth-cinema { min-height: 112px; height: auto; }
   .auth-handover .auth-cinema:not(:has(.auth-catalog-art)) .entry-seal {
     width: 88px;
   }
-  .auth-handover .auth-cinema:has(.auth-catalog-art) { min-height: clamp(184px, 48vw, 285px); }
+  .auth-handover .auth-cinema[data-catalog-configured="true"] {
+    min-height: clamp(184px, 48vw, 285px);
+  }
   .auth-catalog-controls { inset: auto 16px 4px; }
 }

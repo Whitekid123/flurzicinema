@@ -11,10 +11,10 @@ export function EntrySeal({full=false}:{full?:boolean}){
  const artwork=full?"/brand/flurzi-cinema-official.jpg":"/images/web-entry/profile-mark.webp";
  return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src={artwork} alt="" width={full?160:112} height={full?160:112} unoptimized/></Link>;
 }
-export function AuthFrame({children,artwork}:{children:ReactNode;artwork:ReactNode}){
+export function AuthFrame({children,artwork,catalogEnabled}:{children:ReactNode;artwork:ReactNode;catalogEnabled:boolean}){
  return <div className="entry-app auth-shell auth-handover">
   <a className="entry-skip" href="#entry-main">Skip to content</a>
-  <aside className="auth-cinema">
+  <aside className="auth-cinema" data-catalog-configured={catalogEnabled}>
    {artwork}
    <EntrySeal full/>
   </aside>

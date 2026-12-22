@@ -28,7 +28,10 @@ async function CatalogArt() {
 
 export function AccountEntry({ children }: { children: ReactNode }) {
   return (
-    <AuthFrame artwork={<Suspense fallback={null}><CatalogArt /></Suspense>}>
+    <AuthFrame
+      catalogEnabled={Boolean(process.env.FLURZI_CATALOG_API_URL)}
+      artwork={<Suspense fallback={null}><CatalogArt /></Suspense>}
+    >
       <Suspense fallback={<EntryLoading />}>{children}</Suspense>
     </AuthFrame>
   );
