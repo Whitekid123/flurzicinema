@@ -143,37 +143,45 @@ export function AccountPremiumChange() {
 function PremiumChange() {
   const { auth, subscriptionService } = useSession();
   const subscription = useMembership();
-  const plans = useAccountResource(() => subscriptionService.listPlans(), [subscriptionService]);
-  const [selected, setSelected] = useState<string>();
-  const currentPlan = !auth.isMock && hasExistingMembership(subscription.data ?? null)
-    ? plans.data?.find(plan => plan.id === subscription.data?.planId)?.name
-    : undefined;
   return (
     <>
-      <AccountHeading eyebrow="CHANGE PLAN" title="Change your plan">Compare monthly prices, viewing allowances and stream limits.</AccountHeading>
-      <SettingsSection title="Monthly plans">
-        <fieldset className="premium-change-tiers">
-          <legend>Plans and allowances</legend>
-          {premiumPlans.map(plan => {
-            const current = currentPlan === plan.name;
-            return (
-              <label key={plan.id} className="premium-change-option" data-selected={!current && selected === plan.id || undefined}>
-                <span><strong>{plan.name}</strong><small>{plan.price} per month · {plan.coins} coins · {plan.hours} hours</small></span>
-                {current
-                  ? <span>Current plan</span>
-                  : <><span className="sr-only">Select {plan.name}</span><input type="radio" name="premium-plan" value={plan.id} checked={selected === plan.id} onChange={() => setSelected(plan.id)} /></>}
-              </label>
-            );
-          })}
-        </fieldset>
-        <ResourceView resource={subscription}>{current => (
-          <p id="plan-change-unavailable">{!auth.isMock && hasExistingMembership(current)
-            ? "Plan changes are unavailable. Before confirmation, the billing provider must quote the effective date, any prorated charge or credit, the next renewal total and the new coin allowance."
-            : "An active subscription and a confirmed billing quote are required to change plans."}</p>
-        )}</ResourceView>
-        <button className="account-button account-button-gold" type="button" disabled>Review plan change</button>
-      </SettingsSection>
+      <AccountHeading eyebrow="CHANGE PLAN" title="Change your plan">Review options for your current subscription.</AccountHeading>
+      <ResourceView resource={subscription}>{current => !auth.isMock && current && hasExistingMembership(current)
+        ? <ActivePlanChange key={current.planId} currentPlanId={current.planId} subscriptionService={subscriptionService} />
+        : <SettingsSection title="Choose a Premium plan">
+            <p>Your account has no current subscription to change.</p>
+            <Link className="account-button account-button-gold" href="/premium">Compare Premium plans</Link>
+          </SettingsSection>}</ResourceView>
       <MonthlyCoins />
     </>
+  );
+}
+
+function ActivePlanChange({ currentPlanId, subscriptionService }: {
+  currentPlanId: string;
+  subscriptionService: ReturnType<typeof useSession>["subscriptionService"];
+}) {
+  const plans = useAccountResource(() => subscriptionService.listPlans(), [subscriptionService]);
+  const [selected, setSelected] = useState<string>();
+  const currentPlan = plans.data?.find(plan => plan.id === currentPlanId)?.name;
+  return (
+    <SettingsSection title="Monthly plans">
+      <fieldset className="premium-change-tiers">
+        <legend>Plans and allowances</legend>
+        {premiumPlans.map(plan => {
+          const isCurrent = currentPlan === plan.name;
+          return (
+            <label key={plan.id} className="premium-change-option" data-selected={!isCurrent && selected === plan.id || undefined}>
+              <span><strong>{plan.name}</strong><small>{plan.price} per month · {plan.coins} coins · {plan.hours} hours</small></span>
+              {isCurrent
+                ? <span>Current plan</span>
+                : <><span className="sr-only">Select {plan.name}</span><input type="radio" name="premium-plan" value={plan.id} checked={selected === plan.id} onChange={() => setSelected(plan.id)} /></>}
+            </label>
+          );
+        })}
+      </fieldset>
+      <p id="plan-change-unavailable">Plan changes are unavailable. Before confirmation, the billing provider must quote the effective date, any prorated charge or credit, the next renewal total and the new coin allowance.</p>
+      <button className="account-button account-button-gold" type="button" aria-describedby="plan-change-unavailable" disabled>Review plan change</button>
+    </SettingsSection>
   );
 }

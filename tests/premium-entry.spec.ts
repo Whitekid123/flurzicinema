@@ -46,6 +46,19 @@ test.describe("optional Premium in the development preview", () => {
     await expect(page.getByRole("button", { name: "Subscribe securely" })).toBeDisabled();
   });
 
+  test("the legacy change-plan link sends viewers without a subscription to Premium", async ({ page }) => {
+    await page.goto("/account/subscription/change");
+    await expect(page).toHaveURL("/login");
+    await page.getByRole("button", { name: "Fill test credentials" }).click();
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "Choose Main" }).click();
+    await expect(page).toHaveURL("/account/billing/change");
+    await expect(page.getByText("Your account has no current subscription to change.")).toBeVisible();
+    await expect(page.getByRole("radio")).toHaveCount(0);
+    await page.getByRole("link", { name: "Compare Premium plans" }).click();
+    await expect(page).toHaveURL("/premium");
+  });
+
   test("a Junior choice drops the requested Premium destination", async ({ page }) => {
     await page.goto("/premium");
     await expect(page).toHaveURL("/login");
