@@ -214,6 +214,11 @@
   .content {width:52vw}
   .search input {width:110px}
 }
+@media(max-width:850px) {
+  .browse {flex-direction:column;gap:8px;align-items:stretch}
+  .browse nav {margin-right:calc(-1 * var(--projection-gutter))}
+  .search input {flex:1;min-width:0}
+}
 @media(max-width:700px) {
   .stage {align-items:end;min-height:clamp(555px,68svh,680px);padding:244px var(--projection-gutter) 65px}
   .projectedArt {inset:0 0 27%}
@@ -227,9 +232,6 @@
   .actions .primary,.actions button {padding:12px 15px;font-size:14px}
   .controls {left:var(--projection-gutter);bottom:12px}
   .controls .reelControl {margin-left:auto}
-  .browse {flex-direction:column;gap:8px;align-items:stretch}
-  .browse nav {margin-right:calc(-1 * var(--projection-gutter))}
-  .search input {flex:1}
   .cards {grid-auto-columns:43%;gap:10px}
   .cards[data-wide=true] {grid-auto-columns:78%}
   .shelf {margin-top:16px}

@@ -4,7 +4,7 @@ test("movie details trap focus, save locally, persist and close with Escape", as
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
   const poster = page
     .getByRole("button", { name: "Explore The Quiet Beyond", exact: true })
@@ -47,7 +47,7 @@ test("Vault switches layouts and filters movies and series", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
   const vault = page.locator("#vault");
   await vault.getByRole("button", { name: "Grid", exact: true }).click();
@@ -66,7 +66,7 @@ test("feature previews respond to keyboard and preserve their public entry point
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
   await page.getByRole("button", { name: "Take a seat", exact: true }).click();
   await expect(page.getByText("Your local seat is selected")).toBeVisible();
@@ -92,7 +92,7 @@ test("FAQ explains membership availability and provides sign-in", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
   const question = page.getByRole("button", {
     name: "How do memberships work?",
@@ -104,8 +104,7 @@ test("FAQ explains membership availability and provides sign-in", async ({
   ).toBeVisible();
   await question.click();
   await expect(question).toHaveAttribute("aria-expanded", "false");
-  const welcome = page.getByRole("region", { name: "Every story has a front row." });
-  await expect(welcome.getByRole("link", { name: "Sign in", exact: true }).first()).toHaveAttribute("href", "/sign-in");
+  await expect(page.getByRole("banner").getByRole("link", { name: /^Sign in$/i })).toHaveAttribute("href", "/sign-in");
 });
 
 for (const width of [1920, 1440, 1024, 768, 390, 320])
@@ -116,7 +115,7 @@ for (const width of [1920, 1440, 1024, 768, 390, 320])
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
     await expect(page.locator("h1")).toBeVisible();
     await page.evaluate(async () => {

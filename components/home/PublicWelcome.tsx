@@ -1,76 +1,85 @@
 "use client";
 
-import {useEffect, useRef} from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {Artwork} from "@/components/ui/Artwork";
-import {titleHref} from "@/data/catalog";
-import type {PublicTitle} from "@/types/public";
+import { Artwork } from "@/components/ui/Artwork";
+import { BrandWordmark } from "@/components/ui/BrandWordmark";
+import { titleHref } from "@/data/catalog";
+import { useSavedStories } from "@/lib/useSavedStories";
+import type { PublicTitle } from "@/types/public";
+import styles from "./cinema-home.module.css";
 
-const introKey = "flurzi-welcome-intro";
+const introKey = "flurzi-home-splash";
 
-export function PublicWelcome({title, showCatalog=false}: {title?: PublicTitle; showCatalog?: boolean}) {
-  const welcome = useRef<HTMLElement>(null);
-  const titleLabel = title?.format === "Series" ? "View series details" : "View film details";
+export function PublicWelcome({ titles }: { titles: PublicTitle[] }) {
+  const splash = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const { saved, toggleSaved, storageError } = useSavedStories();
+  const title = titles[index] ?? titles[0];
+  const isSaved = title && saved.includes(title.id);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     try {
-      if (window.sessionStorage.getItem(introKey)) return;
-      window.sessionStorage.setItem(introKey, "seen");
+      if (sessionStorage.getItem(introKey)) return;
+      sessionStorage.setItem(introKey, "seen");
+      splash.current?.setAttribute("data-playing", "true");
     } catch {
-      // The welcome remains visible when session storage is unavailable.
-      return;
+      // The page remains available when browser storage is unavailable.
     }
-
-    welcome.current?.setAttribute("data-welcome-intro", "true");
   }, []);
 
   return (
-    <section className="public-welcome" ref={welcome} aria-labelledby="public-welcome-title">
-      <div className="public-welcome-panel">
-        <Image
-          className="public-welcome-lockup"
-          src="/brand/flurzi-cinema-official.jpg"
-          alt="Flurzi Cinema"
-          width={192}
-          height={192}
-          unoptimized
-        />
-        <div className="public-welcome-copy">
-          <h1 id="public-welcome-title">
-            <span>Every story has</span>
-            <strong>a front row.</strong>
-          </h1>
-          <p>Explore films and series, discover new stories, and find your next favourite.</p>
-          <div className="public-welcome-actions">
-            <Link className="public-handover-button is-primary" href="/signup">Get started</Link>
-            <Link className="public-handover-button" href="/sign-in">Sign in</Link>
-          </div>
+    <section className={styles.welcome} aria-label="Featured titles" data-has-art={Boolean(title)}>
+      <div className={styles.splash} ref={splash} aria-hidden="true">
+        <BrandWordmark />
+      </div>
+      {title && (
+        <div className={styles.scene} key={title.id} aria-hidden="true">
+          <Artwork
+            src={title.backdrop || title.poster}
+            alt=""
+            fill
+            loading="eager"
+            fetchPriority={index === 0 ? "high" : "auto"}
+            sizes="(max-width: 700px) 100vw, 72vw"
+          />
         </div>
-        <nav className="public-welcome-help" aria-label="Guest information">
-          <Link href="/legal/terms">Terms of use</Link>
-          <Link href="/legal/privacy">Privacy</Link>
-          <Link href="/help">Help</Link>
-          <a href={showCatalog ? "#catalogue" : "/explore"}>Explore the collection <span aria-hidden="true">↓</span></a>
-        </nav>
+      )}
+      <div className={styles.heroInner}>
+        <div className={styles.story} key={title?.id} aria-live="polite" aria-atomic="true">
+          {title && <p className={styles.kicker}>Featured {title.format.toLowerCase()}{title.contentSource === "fictional-demo" ? " · Demo catalog" : ""}</p>}
+          <h1>{title?.title ?? "Find your next story."}</h1>
+          {title && (
+            <p className={styles.metadata}>
+              {[title.releaseYear || "", title.genres[0], title.runtime === "Runtime unannounced" ? "" : title.runtime].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          <p className={styles.synopsis}>{title?.synopsis ?? "Explore films and series on Flurzi Cinema."}</p>
+        </div>
+        <div className={styles.actions}>
+          {title ? (
+            <>
+              <Link href={titleHref(title)} className={styles.primary}>
+                {title.format === "Series" ? "View series details" : "View film details"}
+              </Link>
+              <button type="button" className={styles.secondary} onClick={() => toggleSaved(title.id)} aria-pressed={isSaved}>
+                <span aria-hidden="true">{isSaved ? "✓" : "+"}</span> {isSaved ? "Saved" : "Watchlist"}
+              </button>
+            </>
+          ) : <Link href="/explore" className={styles.primary}>Explore the catalog</Link>}
+        </div>
+        {storageError && <p className={styles.notice} role="status">Saved for this visit.</p>}
       </div>
-      <div className="public-welcome-media" data-has-art={Boolean(title)}>
-        {title && <Artwork
-          src={title.backdrop || title.poster}
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 767px) 100vw, 61vw"
-          className="public-welcome-art"
-        />}
-        <Link className="public-handover-button public-welcome-top-signin" href="/sign-in">Sign in</Link>
-        {title && <Link className="public-welcome-film" href={titleHref(title)} aria-label={titleLabel + ": " + title.title}>
-          <span><span className="public-welcome-film-label">{titleLabel}</span><strong>{title.title}</strong></span>
-          <span aria-hidden="true">→</span>
-        </Link>}
-      </div>
+      {titles.length > 1 && (
+        <div className={styles.picker} role="group" aria-label="Choose featured title">
+          {titles.map((item, i) => (
+            <button key={item.id} type="button" aria-label={item.title} aria-pressed={index === i} onClick={() => setIndex(i)}>
+              <Artwork src={item.backdrop || item.poster} alt="" fill sizes="104px" />
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

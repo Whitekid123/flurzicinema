@@ -1,5 +1,5 @@
 import {test,expect,type Page} from "@playwright/test";
-async function ready(page:Page){await page.goto("/");await page.waitForSelector(".editorial-home[data-motion-ready=true]");await page.waitForTimeout(1100);}
+async function ready(page:Page){await page.goto("/cinema-reel");await page.waitForSelector(".editorial-home[data-motion-ready=true]");await page.waitForTimeout(1100);}
 async function scroll(page:Page,y:number){await page.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(600);}
 test("projection controls and matching artwork remain visible with reduced motion", async ({page}) => {
  await page.setViewportSize({width:1440,height:1000});

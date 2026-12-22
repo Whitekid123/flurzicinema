@@ -7,17 +7,18 @@ import {BrandWordmark} from "@/components/ui/BrandWordmark";
 import {useState,useRef,useLayoutEffect,type ReactNode,type InputHTMLAttributes} from "react";
 import {mockMode} from "@/lib/api/client";
 export function EntryBrand(){return <Link className="entry-brand" href="/" aria-label="Flurzi Cinema home"><BrandWordmark/></Link>;}
-export function EntrySeal({full=false}:{full?:boolean}){
- const artwork=full?"/brand/flurzi-cinema-official.jpg":"/images/web-entry/profile-mark.webp";
- return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src={artwork} alt="" width={full?160:112} height={full?160:112} unoptimized/></Link>;
+export function EntrySeal(){
+ return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src="/images/web-entry/profile-mark.webp" alt="" width={112} height={112} unoptimized/></Link>;
 }
 export function AuthFrame({children,artwork,catalogEnabled}:{children:ReactNode;artwork:ReactNode;catalogEnabled:boolean}){
  return <div className="entry-app auth-shell auth-handover">
   <a className="entry-skip" href="#entry-main">Skip to content</a>
   <aside className="auth-cinema" data-catalog-configured={catalogEnabled}>
    {artwork}
-   <EntrySeal full/>
   </aside>
+  <header className="auth-identity">
+   <Link href="/" aria-label="Flurzi Cinema home"><BrandWordmark/></Link>
+  </header>
   <main id="entry-main" className="auth-main">
    <div className="auth-content">{children}</div>
    <footer className="auth-footer"><Link href="/help">Need help?</Link><div><Link href="/legal/privacy">Privacy</Link><Link href="/legal/terms">Terms</Link></div></footer>

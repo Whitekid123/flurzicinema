@@ -1,5 +1,5 @@
 import {test,expect,type Page} from "@playwright/test";
-async function ready(page:Page){await page.goto("/");await page.waitForSelector(".editorial-home[data-motion-ready=true]");await page.waitForTimeout(1100);}
+async function ready(page:Page){await page.goto("/cinema-reel");await page.waitForSelector(".editorial-home[data-motion-ready=true]");await page.waitForTimeout(1100);}
 async function scroll(page:Page,y:number){await page.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(650);}
 async function readableStaticGenres(page:Page){
  const labels=await page.locator(".floating-label").evaluateAll(els=>els.map(e=>({height:e.getBoundingClientRect().height,bottom:e.getBoundingClientRect().bottom})));

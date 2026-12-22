@@ -81,6 +81,7 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
             >
               Sign In
             </button> : <Link href="/sign-in" onClick={() => setMenu(false)}>Sign In</Link>}
+            <Link href="/get-started" onClick={() => setMenu(false)}>Get Started</Link>
           </nav>
         </Modal>
       )}

@@ -43,7 +43,7 @@ export function EditorialFinale({movie}:{movie:Movie}){
  return <section id="membership" className="editorial-finale">
   <div className="finale-top"><span className="editorial-kicker">EXPLORE FLURZI CINEMA.</span></div>
   <h2 data-editorial-lines>Your next<br/>movie night.</h2>
-  <div className="finale-bottom"><p>Browse movies. Discover TV series.<br/>Find your next favorite watch.</p><Link href="/explore" className="editorial-button">Browse all titles</Link><span className="editorial-note">Plans & availability to be announced.</span></div>
+  <div className="finale-bottom"><p>Browse movies. Discover TV series.<br/>Find your next favorite watch.</p><Link href="/explore" className="editorial-button">Browse all titles</Link></div>
   <div className="finale-wordmark" aria-hidden="true">flurz<span className="finale-letter">i<span className="finale-window"><span className="finale-reveal-art"><Artwork src={movie.backdrop} alt="" fill sizes="(max-width:600px) 35vw, 20vw"/></span><span className="finale-door"><span>f.</span></span></span></span><span className="finale-reg">®</span></div>
  </section>;
 }

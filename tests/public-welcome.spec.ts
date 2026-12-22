@@ -1,39 +1,37 @@
-import {expect, test} from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-test("the public welcome matches the entry flow and opens a public film", async ({page}) => {
-  await page.setViewportSize({width: 1440, height: 900});
+test("the featured title and splash work on the public home", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const welcome = page.getByRole("region", {name: "Every story has a front row."});
-  await expect(welcome.getByRole("heading", {level: 1})).toBeVisible();
-  await expect(welcome.getByRole("link", {name: "Get started"})).toHaveAttribute("href", "/signup");
-  await expect(welcome.getByRole("link", {name: "Terms of use"})).toHaveAttribute("href", "/legal/terms");
-  await expect(welcome).toHaveAttribute("data-welcome-intro", "true");
-  const film = welcome.getByRole("link", {name: /^View (film|series) details:/});
-  const name = (await film.getAttribute("aria-label"))?.split(": ").slice(1).join(": ");
-  const href = await film.getAttribute("href");
-  expect(href).toMatch(/^\/(movies|series)\//);
-  await film.click();
-  await expect(page).toHaveURL(new RegExp(href + "$"));
-  await expect(page.getByRole("heading", {level: 1, name, exact: true})).toBeVisible();
+  const featured = page.getByRole("region", { name: "Featured titles" });
+  await expect(featured.getByRole("heading", { level: 1 })).toHaveText("The Quiet Beyond");
+  const splash = page.locator('[data-playing="true"]');
+  await expect(splash).toHaveCount(1);
+  await expect(splash).toBeHidden();
+
+  await featured.getByRole("button", { name: "Velvet Hours" }).click();
+  await expect(featured.getByRole("heading", { level: 1 })).toHaveText("Velvet Hours");
+  await featured.getByRole("button", { name: "Watchlist" }).click();
+  await expect(page.getByRole("region", { name: "My watchlist" })).toContainText("Velvet Hours");
+  await featured.getByRole("link", { name: "View series details" }).click();
+  await expect(page).toHaveURL(/\/series\/velvet-hours$/);
   await page.goBack();
-  await expect(welcome).not.toHaveAttribute("data-welcome-intro", "true");
+  await expect(page.locator('[data-playing="true"]')).toHaveCount(0);
 });
 
-test("mobile welcome keeps links and existing features reachable with reduced motion", async ({page}) => {
-  await page.setViewportSize({width: 390, height: 844});
-  await page.emulateMedia({reducedMotion: "reduce"});
+test("mobile home keeps sign-in, the catalog and Cinema Reel reachable with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const welcome = page.getByRole("region", {name: "Every story has a front row."});
-  await expect(welcome).not.toHaveAttribute("data-welcome-intro", "true");
-  await expect(welcome.getByRole("link", {name: "Sign in"})).toBeVisible();
-  await expect(welcome.getByRole("link", {name: "Sign in"})).toHaveAttribute("href", "/sign-in");
+  await expect(page.locator('[data-playing="true"]')).toHaveCount(0);
+  const signIn = page.getByRole("banner").getByRole("link", { name: /^Sign in$/i });
+  await expect(signIn).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Find a film or series" })).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText(/monthly plan|per month|£\d/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await welcome.getByRole("link", {name: "Explore the collection"}).click();
-  await expect(page).toHaveURL(/#catalogue$/);
-  await expect(page.getByRole("tab", {name: "Cinema Rooms"})).toBeVisible();
-  await expect(page.getByRole("tab", {name: "StoryMatch"})).toBeVisible();
-  await expect(page.locator("#vault")).toBeVisible();
-  await expect(page.getByRole("heading", {name: "Scene gallery"})).toBeVisible();
+  await page.getByRole("link", { name: "Open Cinema Reel" }).click();
+  await expect(page).toHaveURL("/cinema-reel");
+  await expect(page.getByRole("tab", { name: "StoryMatch" })).toBeVisible();
 });
 
 test("account demo artwork changes without clearing the form", async ({ page }) => {
@@ -49,5 +47,8 @@ test("account demo artwork changes without clearing the form", async ({ page }) 
   await expect(page.getByRole("link", { name: "Velvet Hours" })).toHaveAttribute("href", "/series/velvet-hours");
   await expect(page.locator(".auth-catalog-frame img")).toHaveAttribute("src", /images(?:%2F|\/)demo(?:%2F|\/)velvet-hours\.webp/);
   await expect(name).toHaveValue("Demo Viewer");
+  const logo = await page.locator(".auth-identity").boundingBox();
+  const artwork = await page.locator(".auth-cinema").boundingBox();
+  expect(logo!.y + logo!.height).toBeLessThanOrEqual(artwork!.y);
   await expect(page.getByRole("button", { name: "Create account" })).toBeInViewport();
 });
