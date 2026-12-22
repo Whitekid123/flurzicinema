@@ -41,9 +41,3 @@ export interface PublicCatalogProvider {
   list(query?: CatalogQuery): Promise<PublicTitle[]>;
   get(slug: string): Promise<PublicTitle | null>;
 }
-export interface PlanPreview {
-  id: string; name: string; description: string;
-  monthlyPrice: number | null; yearlyPrice: number | null;
-  currency: string;
-  capabilities: Record<string, string>;
-}

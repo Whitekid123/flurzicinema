@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Subscription } from "@/types/streaming";
-import { ownedSubscription } from "@/lib/account-centre";
+import { hasExistingMembership, ownedSubscription } from "@/lib/account-centre";
 import { premiumPlans, type PremiumPlan } from "@/lib/premium-plans";
 import { useSession } from "@/lib/state/SessionContext";
 import { AccountHeading, ResourceView, SettingsSection, useAccountResource } from "./AccountUI";
@@ -15,12 +14,6 @@ function useMembership() {
     () => subscriptionService.getSubscription().then(subscription => ownedSubscription(subscription, accountId)),
     [subscriptionService, accountId],
   );
-}
-
-function hasExistingMembership(subscription: Subscription | null) {
-  if (!subscription || subscription.status === "none") return false;
-  const periodEnd = Date.parse(subscription.currentPeriodEnd ?? "");
-  return subscription.status !== "cancelled" || periodEnd > Date.now();
 }
 
 function MonthlyCoins() {

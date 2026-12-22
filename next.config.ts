@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   redirects() {
     return [
       { source: "/register", destination: "/signup" },
+      { source: "/pricing", destination: "/premium" },
+      { source: "/subscribe", destination: "/premium" },
       { source: "/home", destination: "/browse" },
       { source: "/discover", destination: "/browse/discover" },
       { source: "/discover/genre/:slug", destination: "/browse/discover/genre/:slug" },

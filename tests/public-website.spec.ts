@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import fs from "node:fs/promises";
 import {catalog as fixtureTitles} from "@/data/catalog";
 const captureRoot=process.env.FLURZI_PUBLIC_CAPTURE_DIR || "docs/public-website";
-const routes=["/explore","/movies","/series","/movies/quiet-beyond","/movies/last-train","/movies/tides","/movies/afterlight","/series/velvet-hours","/originals","/premieres","/features","/pricing","/about","/contact","/help","/legal/privacy","/legal/terms","/legal/cookies","/legal/copyright","/get-started","/sign-in"];
+const routes=["/explore","/movies","/series","/movies/quiet-beyond","/movies/last-train","/movies/tides","/movies/afterlight","/series/velvet-hours","/originals","/premieres","/features","/about","/contact","/help","/legal/privacy","/legal/terms","/legal/cookies","/legal/copyright","/get-started","/sign-in"];
 for(const width of [1440,768,390])test(`all public pages at ${width}px: navigation, image loading and no overflow`,async({page})=>{
  test.setTimeout(240000);await page.setViewportSize({width,height:width===390?844:1000});await page.emulateMedia({reducedMotion:"reduce"});const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",message=>{if(message.type()==="error")errors.push(message.text())});
  await fs.mkdir(`${captureRoot}/${width}`,{recursive:true});
@@ -61,19 +61,16 @@ test("feature demonstrations lead to the current viewer tools", async ({page}) =
   await expect(calculator.getByText("4.5 GB per hour")).toBeVisible();
 });
 
-test("public membership and sign-in introduce the account flow", async ({page}) => {
-  await page.goto("/pricing");
-  await page.getByRole("button", {name: "Yearly", exact: true}).click();
-  await expect(page.getByRole("status")).toHaveText("Yearly options · pricing is currently unavailable.");
-  await expect(page.getByText("To be announced", {exact: true})).toHaveCount(2);
-  await page.getByRole("link", {name: "Explore this membership"}).first().click();
+test("legacy plan URLs require sign-in for the single Premium comparison", async ({page}) => {
+  for (const route of ["/pricing", "/subscribe", "/premium"]) {
+    await page.goto(route);
+    await expect(page).toHaveURL("/login");
+    await expect(page.getByRole("heading", {name: "Welcome back"})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Go Premium"})).toHaveCount(0);
+  }
+  await page.goto("/get-started");
   await expect(page).toHaveURL("/signup");
   await expect(page.getByRole("heading", {name: "Create your account"})).toBeVisible();
-  await expect(page.getByLabel("Password", {exact: true})).toBeVisible();
-  await page.goto("/sign-in");
-  await expect(page).toHaveURL("/login");
-  await expect(page.getByRole("heading", {name: "Welcome back"})).toBeVisible();
-  await expect(page.getByRole("button", {name: "Sign in", exact: true})).toBeVisible();
 });
 test("contact validation, focused error, preparing and unsent review states",async({page})=>{
  await page.goto("/contact");await page.getByRole("button",{name:"Preview inquiry"}).click();await expect(page.getByText("Enter a name with at least 2 characters.")).toBeVisible();await expect(page.getByLabel("Your name",{exact:true})).toBeFocused();await page.getByLabel("Your name",{exact:true}).fill("Alex Example");await page.getByLabel("Email address",{exact:true}).fill("alex@example.test");await page.getByLabel("Your message",{exact:true}).fill("I would like to share feedback about the public preview.");await page.getByRole("checkbox").check();const sent:string[]=[];page.on("request",r=>{if(r.method()==="POST")sent.push(r.url())});await page.getByRole("button",{name:"Preview inquiry"}).click();await expect(page.getByRole("button",{name:"Preparing preview…"})).toBeDisabled();await expect(page.getByRole("status").filter({hasText:"INQUIRY PREVIEW READY"})).toBeVisible();await expect(page.getByText("Your inquiry has not been sent or saved.",{exact:false})).toBeVisible();expect(sent).toEqual([]);await page.getByRole("button",{name:"Edit inquiry"}).click();await expect(page.getByLabel("Your message")).toHaveValue("I would like to share feedback about the public preview.");

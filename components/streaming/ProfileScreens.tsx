@@ -1,35 +1,28 @@
 
 "use client";
 import Link from "next/link";
-import {useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
+import {useCallback,useEffect,useRef,useState,type FormEvent} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {useSession} from "@/lib/state/SessionContext";
-import {canPreviewProfiles,avatarChoices,finishEntry,needsGenreSetup,rememberGenreSetup} from "@/lib/entry-flow";
+import {avatarChoices,finishEntry,needsGenreSetup,rememberGenreSetup} from "@/lib/entry-flow";
 import {toServiceError} from "@/lib/api/errors";
 import type {ViewerProfile,ProfilePreferences} from "@/types/streaming";
 import {Modal} from "@/components/ui/Modal";
 import {ViewerFrame,EntryLoading,Feedback,ProfileAvatar,LockIcon,Field,PasswordField,Submit} from "./EntryUI";
 import {SignOutButton} from "./OnboardingScreens";
 
-function ProfileSetupGate({children}:{children:ReactNode}){
- const {auth,subscriptionService}=useSession();const router=useRouter();const [ready,setReady]=useState(false);const [error,setError]=useState("");const [attempt,setAttempt]=useState(0);
- useEffect(()=>{
-  let current=true;
-  Promise.all([subscriptionService.getSubscription(),subscriptionService.getEntitlement()]).then(([subscription,entitlement])=>{if(!current)return;if(canPreviewProfiles(auth.isMock,subscription,entitlement))setReady(true);else router.replace("/subscribe");}).catch(e=>{if(current)setError(toServiceError(e).message);});
-  return()=>{current=false;};
- },[auth.isMock,subscriptionService,router,attempt]);
- if(error)return <div className="entry-gate"><Feedback error>{error}</Feedback><button className="entry-button" onClick={()=>{setError("");setAttempt(a=>a+1);}}>Try again</button></div>;
- return ready?<>{children}</>:<EntryLoading message="Checking your account setup…"/>;
-}
 function useProfiles(){
- const {profileService,subscriptionService}=useSession();
- const [items,setItems]=useState<ViewerProfile[]>([]);const [limit,setLimit]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [revision,setRevision]=useState(0);
+ const {auth,profileService,subscriptionService}=useSession();
+ const [items,setItems]=useState<ViewerProfile[]>([]);const [limit,setLimit]=useState<number>();const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [revision,setRevision]=useState(0);
  const reload=useCallback(()=>{setLoading(true);setError("");setRevision(n=>n+1);},[]);
  useEffect(()=>{
   let current=true;
-  Promise.all([profileService.listProfiles(),subscriptionService.getEntitlement()]).then(([list,entitlement])=>{if(current){setItems(list);setLimit(entitlement.maxProfiles);setLoading(false);}}).catch(e=>{if(current){setError(toServiceError(e).message);setLoading(false);}});
+  profileService.listProfiles().then(list=>{if(current){setItems(list);setLoading(false);}}).catch(e=>{if(current){setError(toServiceError(e).message);setLoading(false);}});
+  subscriptionService.getEntitlement().then(entitlement=>{
+   if(current&&entitlement.accountId===auth.account?.id)setLimit(entitlement.maxProfiles);
+  }).catch(()=>{ /* The profile service enforces the limit when an entitlement is unavailable. */ });
   return()=>{current=false;};
- },[profileService,subscriptionService,revision]);
+ },[auth.account?.id,profileService,subscriptionService,revision]);
  return {items,limit,loading,error,reload};
 }
 export function ProfilesScreen({mode="choose"}:{mode?:"choose"|"new"|"manage"}){
@@ -40,7 +33,7 @@ export function ProfilesScreen({mode="choose"}:{mode?:"choose"|"new"|"manage"}){
  },[profile?.isKids,router]);
  return <ViewerFrame handover action={<SignOutButton/>}>{profile?.isKids
   ?<EntryLoading message="Opening the guardian controls…"/>
-  :<ProfileSetupGate><ProfileList manage={mode==="manage"} adding={mode==="new"} onJuniorSelection={()=>{openingJunior.current=true;}}/></ProfileSetupGate>}</ViewerFrame>;
+  :<ProfileList manage={mode==="manage"} adding={mode==="new"} onJuniorSelection={()=>{openingJunior.current=true;}}/>}</ViewerFrame>;
 }
 function ProfileList({manage,adding,onJuniorSelection}:{manage:boolean;adding:boolean;onJuniorSelection:()=>void}){
  const {profileService,setProfile,profile:currentProfile,auth}=useSession();const router=useRouter();const params=useSearchParams();
@@ -76,9 +69,9 @@ function ProfileList({manage,adding,onJuniorSelection}:{manage:boolean;adding:bo
  if(editId&&!editing)return <div className="entry-gate"><Feedback error>This profile is no longer available.</Feedback><Link className="entry-button" href="/profiles/manage">Back to profiles</Link></div>;
  return <section className="profile-picker"><div className="entry-section-heading"><h1>{manage?"Manage profiles":"Who’s watching?"}</h1><p>{manage?"Choose a profile to edit its name, avatar and viewing preferences.":"Choose a profile to continue."}</p></div>{message&&<Feedback>{message}</Feedback>}{error&&<Feedback error>{error}</Feedback>}
   <div className="profile-grid">{items.map(profile=><button type="button" className="profile-tile" key={profile.id} disabled={Boolean(busy)} onClick={()=>manage?router.push("/profiles/manage?id="+encodeURIComponent(profile.id)):void choose(profile)} aria-label={(manage?"Edit ":"Choose ")+profile.name} aria-busy={busy===profile.id}><span className="profile-art"><span className="profile-initial" data-avatar={profile.avatarKey} data-kids={profile.isKids} aria-hidden="true">{Array.from(profile.name.trim())[0]?.toUpperCase()||"?"}</span>{manage&&<span className="profile-edit-mark" aria-hidden="true">✎</span>}</span><strong>{profile.name}</strong><span className="profile-labels">{profile.isKids&&<span>Junior</span>}{profile.hasPin&&<span><LockIcon/>PIN</span>}{busy===profile.id&&<span>Opening…</span>}</span></button>)}
-  {items.length<limit&&<Link href="/profiles/new" className="profile-tile profile-add"><span className="profile-art"><span aria-hidden="true">+</span></span><strong>Add profile</strong></Link>}</div>
+  {(limit===undefined||items.length<limit)&&<Link href="/profiles/new" className="profile-tile profile-add"><span className="profile-art"><span aria-hidden="true">+</span></span><strong>Add profile</strong></Link>}</div>
   {!items.length&&<p className="entry-hint">Start with a profile for yourself. You can add others later.</p>}
-  <div className="profile-picker-actions"><Link href={manage?"/profiles":"/profiles/manage"} className="entry-button secondary">{manage?"Done":"Manage profiles"}</Link>{manage&&currentProfile&&<Link href="/onboarding" className="entry-text-button">Choose favourite genres</Link>}{items.length>=limit&&<p className="entry-hint">{process.env.NEXT_PUBLIC_USE_MOCKS==="1"&&auth.isMock?"Profile limit reached.":"Your account’s profile limit has been reached."}</p>}</div>
+  <div className="profile-picker-actions"><Link href={manage?"/profiles":"/profiles/manage"} className="entry-button secondary">{manage?"Done":"Manage profiles"}</Link>{manage&&currentProfile&&<Link href="/onboarding" className="entry-text-button">Choose favourite genres</Link>}{limit!==undefined&&items.length>=limit&&<p className="entry-hint">{process.env.NEXT_PUBLIC_USE_MOCKS==="1"&&auth.isMock?"Profile limit reached.":"Your account’s profile limit has been reached."}</p>}</div>
   {auth.isMock&&<p className="profile-demo-note">Development preview. Profiles and preferences last for this page session. PIN and kids settings demonstrate the interface; they do not enforce parental protection.</p>}
   {adding&&<AddProfileDialog profiles={items} limit={limit}/>}
   {pinProfile&&<Modal title={"Open "+pinProfile.name} onClose={closePin}><div className="entry-pin-dialog"><ProfileAvatar avatarKey={pinProfile.avatarKey}/><span className="entry-overline">PROFILE PIN</span><h2>Hi, {pinProfile.name}.</h2><p>Enter this profile’s PIN to continue.</p>{auth.isMock&&<p className="entry-hint">Demo PIN: 1234. This is not a secure parental control.</p>}<form className="entry-form" onSubmit={unlock} noValidate><PasswordField id="profile-unlock-pin" label="Profile PIN" autoComplete="off" inputMode="numeric" maxLength={4} value={pin} onChange={e=>setPin(e.target.value)} error={pinError} disabled={Boolean(busy)}/><Submit busy={Boolean(busy)}>Open profile</Submit><button className="entry-text-button" type="button" onClick={closePin} disabled={Boolean(busy)}>Choose another profile</button></form></div></Modal>}
@@ -121,7 +114,7 @@ function ProfileEditor({profile,onSaved,onDeleted}:{profile:ViewerProfile;onSave
  </section>;
 }
 
-function AddProfileDialog({profiles,limit}:{profiles:ViewerProfile[];limit:number}){
+function AddProfileDialog({profiles,limit}:{profiles:ViewerProfile[];limit?:number}){
  const {auth,profile,profileService,setProfile}=useSession();
  const router=useRouter();
  const [name,setName]=useState("");
@@ -133,7 +126,7 @@ function AddProfileDialog({profiles,limit}:{profiles:ViewerProfile[];limit:numbe
  const [nameError,setNameError]=useState("");
  const guardians=profiles.filter(candidate=>!candidate.isKids&&candidate.hasPin);
  const guardian=guardians.find(candidate=>candidate.id===guardianId)??guardians[0];
- const atLimit=profiles.length>=limit;
+ const atLimit=limit!==undefined&&profiles.length>=limit;
  function close(){if(!busy)router.replace("/profiles");}
 
  async function submit(event:FormEvent<HTMLFormElement>){

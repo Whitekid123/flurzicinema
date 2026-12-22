@@ -1,7 +1,7 @@
 import {toServiceError} from "./api/errors";
 
-import type { AuthResult, SubscriptionService } from "@/lib/api/services";
-import type { AuthState, Entitlement, Subscription } from "@/types/streaming";
+import type { AuthResult } from "@/lib/api/services";
+import type { AuthState } from "@/types/streaming";
 export function validEmail(value:string){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());}
 export function passwordIssue(value:string){return value.length<8?"Use at least 8 characters.":value.length>128?"Use no more than 128 characters.":"";}
 export function sessionState(result:AuthResult|null,isMock:boolean):AuthState{
@@ -10,14 +10,9 @@ export function sessionState(result:AuthResult|null,isMock:boolean):AuthState{
  if(result.session.isMock&&!isMock)return {status:"access-denied",isMock:false};
  return {status:result.user.emailVerified&&result.account.emailVerified?"authenticated":"email-verification-required",user:result.user,account:result.account,session:result.session,isMock:result.session.isMock};
 }
-export function canPreviewProfiles(isMock:boolean,subscription:Subscription|null,entitlement:Entitlement){
- return entitlement.canStream || Boolean(isMock&&subscription?.status==="none"&&subscription.planId);
-}
-export async function nextEntry(result:AuthResult,subscriptions:SubscriptionService,newAccount=false){
- if(!result.user.emailVerified||!result.account.emailVerified)return "/verify-email";
- if(newAccount)return "/welcome";
- const [subscription,entitlement]=await Promise.all([subscriptions.getSubscription(),subscriptions.getEntitlement()]);
- return canPreviewProfiles(result.session.isMock,subscription,entitlement)?"/profiles":"/subscribe";
+export function nextEntry(result: AuthResult, newAccount = false) {
+ if (!result.user.emailVerified || !result.account.emailVerified) return "/verify-email";
+ return newAccount ? "/welcome" : "/profiles";
 }
 export const avatarChoices=[
  {key:"orbit",label:"Orbit"},{key:"frame",label:"Frame"},{key:"echo",label:"Echo"},

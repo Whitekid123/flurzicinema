@@ -78,13 +78,8 @@ export function AccountBilling() {
                     </>
                   ) : <p>Plan details are unavailable.</p>;
                 }}</ResourceView> : <p>{status.description}</p>}
-                {auth.isMock && subscription?.planId && <ResourceView resource={plans}>{list => {
-                  const name = list.find(plan => plan.id === subscription.planId)?.name;
-                  return name && <AccountDetailRow label="Viewing preference" value={name.replace(/\s*\(mock\)/gi, "")} />;
-                }}</ResourceView>}
                 {!profile?.isKids && <div className="account-actions">
                   <Link className="account-button account-button-gold" href={isCurrent ? "/account/billing/change" : "/premium"}>{isCurrent ? "Change plan" : "Compare Premium plans"}</Link>
-                  {auth.isMock && <Link className="account-button" href="/subscribe">Change viewing preference</Link>}
                 </div>}
               </SettingsSection>
               <SettingsSection title="Billing details">

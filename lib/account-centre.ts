@@ -73,3 +73,9 @@ export async function savePlaybackPreferences(
   }
   return updated;
 }
+
+export function hasExistingMembership(subscription: Subscription | null) {
+  if (!subscription || subscription.status === "none") return false;
+  const periodEnd = Date.parse(subscription.currentPeriodEnd ?? "");
+  return subscription.status !== "cancelled" || periodEnd > Date.now();
+}

@@ -553,3 +553,19 @@
   .cinema-operations-layout { grid-template-columns: 1fr; }
   .cinema-operations-sidebar { display: none; }
 }
+
+.cinema-premium-invitation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 18px;
+  padding: 16px;
+  border: 1px solid var(--web-border);
+  border-radius: 12px;
+  background: var(--web-panel);
+}
+
+.cinema-premium-invitation div { flex: 1 1 180px; }
+.cinema-premium-invitation h2 { margin: 0; font-size: 18px; }
+.cinema-premium-invitation p { margin: 4px 0 0; color: var(--web-secondary); }

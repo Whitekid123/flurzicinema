@@ -1,6 +1,6 @@
 import { movies } from "./movies";
 import type { Movie } from "@/types/cinema";
-import type { PublicTitle, Season, CatalogQuery, PublicCatalogProvider, PlanPreview } from "@/types/public";
+import type { PublicTitle, Season, CatalogQuery, PublicCatalogProvider } from "@/types/public";
 
 const episodeStories = [
   ["An unopened letter", "An unexpected delivery pulls a stranger into a story that has waited years to be told."],
@@ -43,10 +43,6 @@ export const demoCatalogProvider: PublicCatalogProvider = {
   async list(query) { return filterCatalog(query); },
   async get(slug) { return catalog.find(title => title.slug === slug) ?? null; },
 };
-export const plans: PlanPreview[] = [
-  { id: "essential", name: "The individual seat", description: "A proposed starting point for a personal cinema ritual.", monthlyPrice: null, yearlyPrice: null, currency: "EUR", capabilities: { "Picture quality": "To be confirmed", "Supported devices": "To be confirmed", "Simultaneous streams": "To be confirmed", "Cinema Rooms": "Under consideration", "Offline viewing": "To be confirmed" } },
-  { id: "together", name: "The shared experience", description: "An exploration of membership for watching together.", monthlyPrice: null, yearlyPrice: null, currency: "EUR", capabilities: { "Picture quality": "To be confirmed", "Supported devices": "To be confirmed", "Simultaneous streams": "To be confirmed", "Cinema Rooms": "Under consideration", "Offline viewing": "To be confirmed" } },
-];
 export const premieres = [
   { slug: "quiet-beyond", title: "An opening into the unknown", description: "A cartographer, an unmarked light, and a world on the edge of silence. A fictional opening-night concept.", dateLabel: "Opening night · date to be announced" },
   { slug: "velvet-hours", title: "After the city sleeps", description: "An imagined after-hours showcase of the fictional Velvet Hours series.", dateLabel: "After-hours showcase · date to be announced" },

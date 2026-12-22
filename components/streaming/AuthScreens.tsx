@@ -13,22 +13,20 @@ import {finishEntry,needsGenreSetup,nextEntry,passwordIssue,rememberGenreSetup,v
 import {AuthFrame,Field,PasswordField,Submit,PreviewNotice,Feedback} from "./EntryUI";
 
 export function CredentialsScreen({signup=false}:{signup?:boolean}){
- const {auth,authService,subscriptionService,refresh,profile}=useSession();
+ const {auth,authService,refresh,profile}=useSession();
  const router=useRouter();
  const navigating=useRef(false);
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [accepted,setAccepted]=useState(false);const [rememberMe,setRememberMe]=useState(false);
  const [busy,setBusy]=useState(false);const [errors,setErrors]=useState<Record<string,string>>({});const [error,setError]=useState("");
  useEffect(()=>{
   if(busy||navigating.current)return;
-  let active=true;
   if(auth.status==="authenticated"&&auth.user&&auth.account&&auth.session){
-   void nextEntry({user:auth.user,account:auth.account,session:auth.session},subscriptionService).then(path=>{if(!active)return;
-    navigating.current=true;
-    if(path==="/profiles" && auth.user && auth.account && profile)router.replace(!profile.isKids&&needsGenreSetup(auth.account.id)?"/onboarding":finishEntry(profile.isKids));
-    else router.replace(path);}).catch(e=>{if(active)setError(authenticationError(e));});
+   const path = nextEntry({user:auth.user,account:auth.account,session:auth.session});
+   navigating.current=true;
+   if(path==="/profiles" && profile)router.replace(!profile.isKids&&needsGenreSetup(auth.account.id)?"/onboarding":finishEntry(profile.isKids));
+   else router.replace(path);
   }else if(auth.status==="email-verification-required"){navigating.current=true;router.replace("/verify-email");}
-  return()=>{active=false;};
- },[auth,subscriptionService,router,busy,profile]);
+ },[auth,router,busy,profile]);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(busy||navigating.current)return;
   const invalid:Record<string,string>={};
@@ -44,7 +42,7 @@ export function CredentialsScreen({signup=false}:{signup?:boolean}){
    if(signup)rememberGenreSetup(result.account.id);
    setPassword("");
    await refresh();
-   const next = await nextEntry(result,subscriptionService,signup);
+   const next = nextEntry(result,signup);
    navigating.current=true;
    if(next==="/profiles" && result.selectedProfile)router.replace(!result.selectedProfile.isKids&&needsGenreSetup(result.account.id)?"/onboarding":finishEntry(result.selectedProfile.isKids));
    else router.replace(next);
@@ -105,13 +103,13 @@ export function RecoveryScreen({reset=false}:{reset?:boolean}){
 }
 
 export function VerificationScreen(){
- const {auth,authService,subscriptionService,refresh,signOut}=useSession();const params=useSearchParams();const token=params.get("token")||"";
+ const {auth,authService,refresh,signOut}=useSession();const params=useSearchParams();const token=params.get("token")||"";
  const router=useRouter();const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [invalid,setInvalid]=useState(false);const [verified,setVerified]=useState(false);const [resent,setResent]=useState(false);
  const done=verified||(!token&&auth.status==="authenticated");
  async function returnToLogin(){if(busy)return;setBusy(true);setError("");try{if(auth.session)await signOut();router.replace("/login");}catch(e){setError(authenticationError(e));}finally{setBusy(false);}}
  async function verify(){if(busy)return;setBusy(true);setError("");try{await serviceDeadline(authService.verifyEmail(token));await refresh();setVerified(true);}catch(e){const issue=toServiceError(e);if(issue.code==="VALIDATION")setInvalid(true);setError(authenticationError(e));}finally{setBusy(false);}}
  async function resend(){if(busy)return;setBusy(true);setError("");try{await serviceDeadline(authService.resendVerificationEmail());setResent(true);}catch(e){setError(authenticationError(e));}finally{setBusy(false);}}
- async function proceed(){if(busy)return;setBusy(true);setError("");try{const result=await authService.getCurrentSession();if(!result){router.replace("/login");return;}if(verified)rememberGenreSetup(result.account.id);router.replace(await nextEntry(result,subscriptionService,verified));}catch(e){setError(authenticationError(e));}finally{setBusy(false);}}
+ async function proceed(){if(busy)return;setBusy(true);setError("");try{const result=await authService.getCurrentSession();if(!result){router.replace("/login");return;}if(verified)rememberGenreSetup(result.account.id);router.replace(nextEntry(result,verified));}catch(e){setError(authenticationError(e));}finally{setBusy(false);}}
  return <AuthFrame>
   <h1>{done?"Email verified":invalid?"This link has expired":"Verify your email"}</h1>
   <p className="entry-intro">{done?"Your next step is account setup and a profile that’s yours.":invalid?"The verification link is invalid or has expired. You can request a fresh one.":token?"Confirm your email address to continue setting up your Flurzi Cinema account.":"Check your email for your verification link to continue."}</p>

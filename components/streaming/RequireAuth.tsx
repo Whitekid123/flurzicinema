@@ -15,7 +15,6 @@ export function RequireAuth({children,requireProfile=false,adultOnly=false}:{chi
   let destination: string | undefined;
   if(auth.status==="unauthenticated"||auth.status==="session-expired")destination="/login";
   else if(auth.status==="email-verification-required")destination="/verify-email";
-  else if(auth.status==="subscription-required")destination="/subscribe";
   else if(auth.status==="onboarding-incomplete")destination="/welcome";
   else if(auth.status==="authenticated"&&requireProfile&&!profile)destination="/profiles";
   if(destination){
@@ -24,7 +23,7 @@ export function RequireAuth({children,requireProfile=false,adultOnly=false}:{chi
    router.replace(destination);
   }
  },[auth.status,profile,requireProfile,router,showJunior]);
- if(auth.status==="service-unavailable"||auth.status==="access-denied")return <ViewerFrame><div className="entry-gate"><span className="entry-overline">FLURZI CINEMA ACCOUNTS</span><h1>We can’t connect<br/>right now.</h1><p>We’re unable to access your account right now. Please try again.</p><button className="entry-button" onClick={()=>void refresh()}>Try again</button><Link className="entry-text-button" href="/login">Return to sign in</Link></div></ViewerFrame>;
+ if(auth.status==="service-unavailable"||auth.status==="access-denied"||auth.status==="subscription-required")return <ViewerFrame><div className="entry-gate"><span className="entry-overline">FLURZI CINEMA ACCOUNTS</span><h1>We can’t connect<br/>right now.</h1><p>We’re unable to access your account right now. Please try again.</p><button className="entry-button" onClick={()=>void refresh()}>Try again</button><Link className="entry-text-button" href="/login">Return to sign in</Link></div></ViewerFrame>;
  if(showJunior)return <ViewerFrame><EntryLoading message="Opening Cinema Junior…"/></ViewerFrame>;
  if(auth.status!=="authenticated"||(requireProfile&&!profile))return <ViewerFrame><EntryLoading message={auth.status==="authenticating"?"Checking your session…":"Opening your next step…"}/></ViewerFrame>;
  return <>{children}</>;

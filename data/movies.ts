@@ -87,7 +87,7 @@ export const faqs = [
   {
     question: "How do memberships work?",
     answer:
-      "Membership pricing and plan availability will be shown before purchase. Payments are currently unavailable.",
+      "Sign in and choose an adult profile to see Go Premium. You can browse before choosing a plan. Payments are currently unavailable.",
   },
   {
     question: "Can I watch on different devices?",

@@ -11,7 +11,6 @@ const links = [
   ["Movies", "/movies"],
   ["Series", "/series"],
   ["Features", "/features"],
-  ["Pricing", "/pricing"],
 ];
 export function Brand() {
   return (

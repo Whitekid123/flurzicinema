@@ -28,7 +28,7 @@ export function Footer() {
         </div>
         <div>
           <h3>Flurzi Cinema</h3>
-          <Link href="/about">About Flurzi Cinema</Link><Link href="/features">The experience</Link><Link href="/pricing">Membership</Link><Link href="/help">Help center</Link><Link href="/contact">Contact</Link>
+          <Link href="/about">About Flurzi Cinema</Link><Link href="/features">The experience</Link><Link href="/help">Help center</Link><Link href="/contact">Contact</Link>
         </div>
         <div>
           <h3>The details</h3>
