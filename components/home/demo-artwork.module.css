@@ -8,7 +8,7 @@
 .dashboard header { margin-bottom: 32px; }
 .dashboard h1 { margin: 24px 0 10px; font-size: clamp(36px, 6vw, 68px); line-height: 1; }
 .dashboard p { color: var(--brand-text-secondary); }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .card { overflow: hidden; border: 1px solid var(--brand-border); border-radius: 14px; background: var(--brand-surface); }
 .preview { position: relative; aspect-ratio: 16/10; background: var(--brand-bg-secondary); }
 .preview img { object-fit: cover; }
@@ -24,6 +24,8 @@
   background: var(--brand-bg);
   font: inherit;
 }
+.rotationField { display: grid; gap: 5px; }
+.rotationField label { font-size: .875rem; }
 .cardContent a { width: fit-content; color: var(--brand-champagne); text-decoration: underline; text-underline-offset: 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .reset {

@@ -94,3 +94,48 @@ test("the square footer door opens in view and closes when scrolling back", asyn
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(door).toHaveCSS("transform", "none");
 });
+
+test("sign-in artwork rotates in dashboard order without interrupting the form", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo/artwork");
+  await page.getByRole("combobox", { name: "Sign in", exact: true }).selectOption("last-train");
+  await page.getByRole("combobox", { name: "Second sign-in image" }).selectOption("afterlight");
+  await page.getByRole("combobox", { name: "Third sign-in image" }).selectOption("tides");
+  await page.getByRole("button", { name: "Save artwork" }).click();
+  await expect(page.getByRole("status")).toContainText("saved");
+
+  await page.clock.install();
+  await page.goto("/sign-in");
+  await expect(page).toHaveURL("/login");
+  const credit = page.locator(".auth-catalog-credit");
+  const email = page.getByLabel("Email address");
+  await expect(credit).toContainText("The Last Train North");
+  await email.fill("viewer@example.test");
+
+  await page.clock.runFor(7000);
+  await expect(credit).toContainText("Afterlight");
+  await page.clock.runFor(7000);
+  await expect(credit).toContainText("Where the Tides Go");
+  await expect(email).toHaveValue("viewer@example.test");
+  await expect(email).toBeFocused();
+
+  await page.getByRole("button", { name: "Pause artwork" }).click();
+  await page.clock.runFor(9000);
+  await expect(credit).toContainText("Where the Tides Go");
+  await page.getByRole("button", { name: "Play artwork" }).click();
+  await page.clock.runFor(7000);
+  await expect(credit).toContainText("The Last Train North");
+});
+
+test("reduced-motion sign-in keeps manual artwork controls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/login");
+  const credit = page.locator(".auth-catalog-credit");
+  await expect(credit).toContainText("The Quiet Beyond");
+  await page.clock.runFor(9000);
+  await expect(page.getByRole("button", { name: "Pause artwork" })).toHaveCount(0);
+  await expect(credit).toContainText("The Quiet Beyond");
+  await page.getByRole("button", { name: "Velvet Hours", exact: true }).click();
+  await expect(credit).toContainText("Velvet Hours");
+});

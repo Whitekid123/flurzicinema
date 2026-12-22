@@ -521,9 +521,30 @@
   background: var(--entry-gold);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .auth-catalog-frame { animation: web-entry-reveal 340ms ease-out; }
+.auth-catalog-picker .auth-catalog-rotation {
+  background: #0e1015c9;
+  color: var(--entry-gold);
 }
+.auth-catalog-picker .auth-catalog-rotation::before {
+  box-sizing: content-box;
+  width: 5px;
+  height: 12px;
+  border-inline: 2px solid currentColor;
+  border-radius: 0;
+  background: none;
+}
+.auth-catalog-picker .auth-catalog-rotation[data-paused="true"]::before {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-catalog-frame { animation: auth-artwork-fade 420ms ease-out; }
+}
+@keyframes auth-artwork-fade { from { opacity: .35; } }
 
 @media (max-width: 767px) {
   .auth-identity { padding-block: 10px; }
