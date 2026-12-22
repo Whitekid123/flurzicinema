@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
       { source: "/register", destination: "/signup" },
       { source: "/pricing", destination: "/premium" },
       { source: "/subscribe", destination: "/premium" },
+      { source: "/account/subscription", destination: "/account/billing" },
+      { source: "/account/subscription/change", destination: "/account/billing/change" },
       { source: "/home", destination: "/browse" },
       { source: "/discover", destination: "/browse/discover" },
       { source: "/discover/genre/:slug", destination: "/browse/discover/genre/:slug" },
