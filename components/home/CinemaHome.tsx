@@ -9,6 +9,8 @@ import { useSavedStories } from "@/lib/useSavedStories";
 import type { PublicTitle } from "@/types/public";
 import { EditorialFinale } from "./EditorialScenes";
 import type { TmdbMovie } from "@/lib/tmdb";
+import { MovieShelves } from "@/components/tmdb/MovieShelves";
+import type { MovieShelves as Shelves } from "@/lib/tmdb/types";
 import { MovieGallery } from "./MovieGallery";
 import { MovieRows } from "./MovieRows";
 import { PublicWelcome } from "./PublicWelcome";
@@ -21,7 +23,7 @@ const viewingTools = [
   { title: "Open Cinema Reel", copy: "Explore the interactive film gallery.", href: "/cinema-reel" },
 ];
 
-export function CinemaHome({ titles, demo, movies = [] }: { titles: PublicTitle[]; demo: boolean; movies?: TmdbMovie[] }) {
+export function CinemaHome({ titles, demo, shelves, movies = [] }: { titles: PublicTitle[]; demo: boolean; movies?: TmdbMovie[]; shelves?: Shelves | null }) {
   const { saved } = useSavedStories();
   const choices = useDemoArtwork();
   const artwork = titles
@@ -36,6 +38,7 @@ export function CinemaHome({ titles, demo, movies = [] }: { titles: PublicTitle[
       <DevelopmentNotice />
       <main id="main">
         <PublicWelcome titles={featured} />
+        {shelves && <MovieShelves movies={shelves} />}
         <MovieGallery movies={movies} compact />
         {titles.length > 0 && (
           <section id="catalogue" className={styles.catalog} aria-label="Browse the collection">

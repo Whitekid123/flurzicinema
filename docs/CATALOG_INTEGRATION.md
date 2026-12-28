@@ -1,18 +1,18 @@
 # Public catalog integration and source review
 
-Reviewed 24 November 2026. This is a technical integration record, not approval to use third-party content.
-
 ## Active content
 
-The running site uses the existing five fictional Flurzi concepts and the artwork created for each corresponding title. Provenance is recorded in [public/images/README.md](../public/images/README.md). It does not fetch TMDB, copy real promotional posters, invent real cast information or claim any title is licensed for playback. Additional drafted titles that reused another title's image were removed before delivery. Series episode outlines are explicitly fictional, and their images are labeled as series concept artwork rather than episode stills. No real audience rankings or ratings are manufactured.
+The demo collection uses five fictional Flurzi concepts. Artwork provenance is recorded in [public/images/README.md](../public/images/README.md). The separate [movie guide](/app/(public)/catalogue/page.tsx) uses curated TMDB records. The same server credential enables two live movie shelves on the public home, Movies, and standard profile Browse and Movies pages.
 
-No approved TMDB account access, commercial agreement or third-party artwork authorization was provided. Keeping the matched demo catalog is the requested fallback until those are secured. This project remains local; no public deployment was performed.
+- The weekly chart follows TMDB’s `/3/trending/movie/week` order. `/3/movie/now_playing` supplies current theatrical releases. Both use the first page of English-language results with hourly revalidation. Theatrical dates can vary by region.
+- `lib/tmdb/server.ts` requests the genre list and artwork configuration with daily revalidation. The server accepts only fixed TMDB endpoints and validated image paths. An unavailable feed leaves the other shelf and Flurzi catalog usable. Missing credentials hide both charts.
+- TMDB records open a details dialog with a source link. They do not create entries in the licensed playback, billing, download or account services. Junior profiles do not display these shelves. Confirm image and data rights before a commercial launch.
 
 ## Official TMDB research
 
 TMDB's [FAQ](https://developer.themoviedb.org/docs/faq) distinguishes noncommercial developer access from commercial projects. Commercial metadata/image usage requires the appropriate agreement; a free developer key is not commercial authorization. The FAQ also states that TMDB does not own the images/data it supplies. Its API cannot establish Flurzi's streaming rights.
 
-For an activated TMDB integration, use an approved, unmodified TMDB logo in a less prominent position than Flurzi's brand and include attribution in About/Credits. The required notice is: “This product uses the TMDB API but is not endorsed or certified by TMDB.” The current About page describes TMDB as an evaluated source, not an active integration. Add the official approved logo and required notice when the source is activated under approved terms. [Official attribution and logos](https://www.themoviedb.org/about/logos-attribution).
+The About page and movie discovery screens include the [official TMDB logo](https://www.themoviedb.org/about/logos-attribution) and the notice “This product uses the TMDB API but is not endorsed or certified by TMDB.”
 
 | Purpose | Official endpoint / documentation |
 | --- | --- |
@@ -67,7 +67,3 @@ The next service iteration should supply:
 6. Territory-aware availability and separate authenticated access/entitlement services outside this frontend phase.
 
 Authentication, billing, entitlement enforcement, streaming, contact delivery, notification scheduling and a production movie database are not implemented here. Contact inquiries are previewed in memory only; watchlists and reminders are browser-local.
-
-## Final homepage content decision
-
-The user confirmed during the final redesign that an API key could not be obtained and requested adding it later. The current homepage therefore uses the existing matched original fictional artwork and retains the server-only provider unchanged. No paid metadata provider is represented as active.

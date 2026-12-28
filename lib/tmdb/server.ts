@@ -1,0 +1,92 @@
+import "server-only";
+import { tmdbImageUrl } from "@/lib/catalog/adapters";
+import type { Movie, MovieShelves } from "./types";
+
+const hour = 3600;
+const day = 24 * hour;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+async function readTmdb(path: string, token: string, revalidate: number): Promise<Record<string, unknown>> {
+  try {
+    const response = await fetch(`https://api.themoviedb.org/3/${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+      cache: "force-cache",
+      next: { revalidate },
+    });
+    if (!response.ok) return {};
+    const data: unknown = await response.json();
+    return isRecord(data) ? data : {};
+  } catch {
+    // A timeout or invalid response should affect only the failed feed.
+    return {};
+  }
+}
+
+function artwork(images: unknown, path: unknown, size: "w500" | "w1280") {
+  if (!isRecord(images) || images.secure_base_url !== "https://image.tmdb.org/t/p/") return "";
+  if (typeof path !== "string" || !/^\/[\w-]+\.(?:jpg|jpeg|png|webp)$/i.test(path)) return "";
+  const sizes = size === "w500" ? images.poster_sizes : images.backdrop_sizes;
+  if (!Array.isArray(sizes)) return "";
+  return tmdbImageUrl(path, images.secure_base_url, size, sizes) ?? "";
+}
+
+function releaseDate(value: unknown): string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value) ? value : "";
+}
+
+function movies(results: unknown, images: unknown, genres: Map<number, string>): Movie[] {
+  if (!Array.isArray(results)) return [];
+  const items: Movie[] = [];
+  const seen = new Set<number>();
+  for (const row of results) {
+    if (!isRecord(row) || row.adult !== false || row.softcore || row.video) continue;
+    const { id, title, release_date, vote_average, vote_count, genre_ids } = row;
+    if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 || seen.has(id)) continue;
+    if (typeof title !== "string" || !title.trim()) continue;
+    seen.add(id);
+    const rated = typeof vote_count === "number" && vote_count > 0 &&
+      typeof vote_average === "number" && vote_average > 0 && vote_average <= 10;
+    items.push({
+      id,
+      title: title.trim(),
+      overview: typeof row.overview === "string" ? row.overview.trim() : "",
+      releaseDate: releaseDate(release_date),
+      rating: rated ? vote_average : 0,
+      poster: artwork(images, row.poster_path, "w500"),
+      backdrop: artwork(images, row.backdrop_path, "w1280"),
+      genres: Array.isArray(genre_ids) ? genre_ids.flatMap(id => genres.get(id) ?? []) : [],
+    });
+  }
+  return items;
+}
+
+export async function getMovieShelves(): Promise<MovieShelves | null> {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
+  if (!token) return null;
+
+  const [weekly, playing, config, genreList] = await Promise.all([
+    readTmdb("trending/movie/week?language=en-US", token, hour),
+    readTmdb("movie/now_playing?language=en-US", token, hour),
+    readTmdb("configuration", token, day),
+    readTmdb("genre/movie/list?language=en-US", token, day),
+  ]);
+  const genres = new Map<number, string>();
+  if (Array.isArray(genreList.genres)) {
+    for (const genre of genreList.genres) {
+      if (isRecord(genre) && typeof genre.id === "number" && typeof genre.name === "string") {
+        genres.set(genre.id, genre.name);
+      }
+    }
+  }
+
+  const trending = movies(weekly.results, config.images, genres);
+  const nowPlaying = movies(playing.results, config.images, genres);
+  return trending.length || nowPlaying.length ? { trending, nowPlaying } : null;
+}

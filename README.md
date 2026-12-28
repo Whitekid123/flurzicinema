@@ -71,6 +71,14 @@ Demo backdrops are stock photographs used under the [Pexels license](https://www
 
 The public homepage footer links to the demo artwork dashboard when no catalog API is configured. The dashboard chooses the opening catalog image for Home, Sign in and Create account. It also lets you set the second and third images in the sign-in rotation. It saves selections in the current browser and can restore the bundled defaults. A configured catalog feed supplies the artwork instead. Site-wide editing will need a staff-authenticated configuration service and shared storage.
 
+## Live movie discovery
+
+Set `TMDB_READ_ACCESS_TOKEN` in an ignored `.env.local` for development or as a sensitive server variable on the deployment target. Restart locally or redeploy after changing it. Use the API Read Access Token alone. Rotate it before launch.
+
+Open `/movies` to browse the featured films, Trending This Week and Now Playing in Theaters. The shelves also appear on Home and on standard profiles in Browse and Movies. They refresh hourly, independently of the curated guide and Android feed. If TMDB is offline, Flurzi’s existing catalog stays usable. These listings provide details and artwork only.
+
+With a configured server running on port 3000, run `TMDB_E2E=1 npm run test:e2e -- tests/tmdb.spec.ts` for browser coverage. Mocked provider tests run with `npm run test:unit`.
+
 ## Movie guide
 
 Open `/catalogue` for the searchable public guide. The home page previews the first ten films. The Android preview reads the same selection from `GET /api/catalogue`. These records support discovery only. They grant no playback, room or purchase rights.

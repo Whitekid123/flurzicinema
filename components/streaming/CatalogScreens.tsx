@@ -12,11 +12,11 @@ import {TitleQuickInfo} from "./FeaturedHero";
 import {CatalogSearch} from "./CatalogSearch";
 import {CatalogSkeleton,DiscoveryFooter,DiscoveryHeader,DiscoveryNotice,PageNavigation,TitleGrid,useProfileWatchlist,useResource,WatchlistFeedback} from "./DiscoveryUI";
 
-export function CatalogScreen({kind}:{kind:"movie"|"series"|"search"}){
+export function CatalogScreen({kind,children}:{children?:React.ReactNode;kind:"movie"|"series"|"search"}){
  const {profile}=useSession();
- return profile?<ProfileCatalog key={profile.id+"-"+kind} profileId={profile.id} kind={kind}/>:<CatalogSkeleton/>;
+ return profile?<ProfileCatalog key={profile.id+"-"+kind} profileId={profile.id} kind={kind}>{!profile.isKids && children}</ProfileCatalog>:<CatalogSkeleton/>;
 }
-function ProfileCatalog({profileId,kind}:{profileId:string;kind:"movie"|"series"|"search"}){
+function ProfileCatalog({profileId,kind,children}:{children?:React.ReactNode;profileId:string;kind:"movie"|"series"|"search"}){
  const params=useSearchParams();const query=params.toString();const state=useMemo(()=>readDiscoveryState(new URLSearchParams(query)),[query]);
  const path=usePathname();const watchlist=useProfileWatchlist(profileId);
  const loadGenres=useCallback(()=>streamingServices.catalog.listGenres(),[]);const genres=useResource(loadGenres);
@@ -25,6 +25,7 @@ function ProfileCatalog({profileId,kind}:{profileId:string;kind:"movie"|"series"
  const title=isSearch?"Search":kind==="movie"?"Movies.":"Series.";
  return <div className={"discovery-page discovery-"+kind}><DiscoveryHeader eyebrow={isSearch?"SEARCH THE CATALOG":kind==="movie"?"THE MOVIE COLLECTION":"TELEVISION, EPISODE BY EPISODE"} title={title} aside={!isSearch&&<Link className="discovery-header-link" href="/browse/search">Search the catalog ↗</Link>}>{isSearch?"A title, a genre, a different world. Start here.":kind==="movie"?"From first frames to final credits. Explore the movie collection.":"Find a series to settle into. Explore seasons and the episodes listed in the catalog."}</DiscoveryHeader>
  {profile?.isKids&&auth.isMock&&<DiscoveryNotice>Age restrictions are not enforced in this preview. Playback is unavailable.</DiscoveryNotice>}
+ {!hasSearch && children}
  {isSearch?<CatalogSearch key={"search:"+query} path={path} state={state} genres={genres.data||[]} loading={genres.loading}/>:<CatalogFilters key={"filters:"+query} path={path} state={state} genres={genres.data||[]} loading={genres.loading}/>}
  {genres.error&&<DiscoveryNotice action={genres.retry}>Genres could not load. You can still search or browse available titles.</DiscoveryNotice>}
  <ActiveFilters path={path} state={state} genres={genres.data||[]} search={isSearch}/>
