@@ -1,0 +1,498 @@
+{
+  "titles": [
+    {
+      "id": 693134,
+      "title": "Dune: Part Two",
+      "year": 2024,
+      "runtime": 167,
+      "genres": [
+        "Sci-Fi",
+        "Adventure"
+      ],
+      "rating": 8.1,
+      "logo": "https://image.tmdb.org/t/p/w500/hWLa38bScpzdocm0ZTyywDbwV45.png",
+      "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can foresee.",
+      "poster": "https://image.tmdb.org/t/p/w500/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg"
+    },
+    {
+      "id": 157336,
+      "title": "Interstellar",
+      "year": 2014,
+      "runtime": 169,
+      "genres": [
+        "Adventure",
+        "Drama",
+        "Sci-Fi"
+      ],
+      "rating": 8.5,
+      "logo": "https://image.tmdb.org/t/p/w500/4Hu4w5p0mwL2Wvyk3gqu2JRDGHl.png",
+      "overview": "The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.",
+      "poster": "https://image.tmdb.org/t/p/w500/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg"
+    },
+    {
+      "id": 27205,
+      "title": "Inception",
+      "year": 2010,
+      "runtime": 148,
+      "genres": [
+        "Action",
+        "Sci-Fi",
+        "Crime"
+      ],
+      "rating": 8.4,
+      "logo": "https://image.tmdb.org/t/p/w500/eS5TjZsO30LTfZISyBbPiXshAKd.png",
+      "overview": "Cobb, a skilled thief who commits corporate espionage by infiltrating the subconscious of his targets is offered a chance to regain his old life as payment for a task considered to be impossible: \"inception\", the implantation of another person's idea into a target's subconscious.",
+      "poster": "https://image.tmdb.org/t/p/w500/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg"
+    },
+    {
+      "id": 569094,
+      "title": "Spider-Man: Across the Spider-Verse",
+      "year": 2023,
+      "runtime": 140,
+      "genres": [
+        "Animation",
+        "Action",
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "rating": 8.3,
+      "logo": "https://image.tmdb.org/t/p/w500/cmE0j3mQQe6xrzLryxGF9rF2KC8.png",
+      "overview": "After reuniting with Gwen Stacy, Brooklyn’s full-time, friendly neighborhood Spider-Man is catapulted across the Multiverse, where he encounters the Spider Society, a team of Spider-People charged with protecting the Multiverse's very existence. But when the heroes clash on how to handle a new threat, Miles finds himself pitted against the other Spiders and must set out on his own to save those he loves most.",
+      "poster": "https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/kVd3a9YeLGkoeR50jGEXM6EqseS.jpg"
+    },
+    {
+      "id": 284054,
+      "title": "Black Panther",
+      "year": 2018,
+      "runtime": 135,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "rating": 7.4,
+      "logo": "https://image.tmdb.org/t/p/w500/2T3WO0ZgiICLRfirgA0L1fVEhwx.png",
+      "overview": "King T'Challa returns home to the reclusive, technologically advanced African nation of Wakanda to serve as his country's new leader. However, T'Challa soon finds that he is challenged for the throne by factions within his own country as well as without. Using powers reserved to Wakandan kings, T'Challa assumes the Black Panther mantle to join with ex-girlfriend Nakia, the queen-mother, his princess-kid sister, members of the Dora Milaje (the Wakandan 'special forces') and an American secret agent, to prevent Wakanda from being dragged into a world war.",
+      "poster": "https://image.tmdb.org/t/p/w500/uxzzxijgPIY7slzFvMotPv8wjKA.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/19Ed4XgjahPm4U8JT7SnntERIlt.jpg"
+    },
+    {
+      "id": 129,
+      "title": "Spirited Away",
+      "year": 2001,
+      "runtime": 125,
+      "genres": [
+        "Animation",
+        "Family",
+        "Fantasy",
+        "Adventure"
+      ],
+      "rating": 8.5,
+      "logo": "https://image.tmdb.org/t/p/w500/iXlYeSfA0ZZhqFoSsA8uSX4iaDW.png",
+      "overview": "A young girl, Chihiro, becomes trapped in a strange new world of spirits. When her parents undergo a mysterious transformation, she must call upon the courage she never knew she had to free her family.",
+      "poster": "https://image.tmdb.org/t/p/w500/jUo8cNmU400WtZiJss45HNXlQ2e.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/mSDsSDwaP3E7dEfUPWy4J0djt4O.jpg"
+    },
+    {
+      "id": 155,
+      "title": "The Dark Knight",
+      "year": 2008,
+      "runtime": 152,
+      "genres": [
+        "Action",
+        "Thriller",
+        "Crime"
+      ],
+      "rating": 8.5,
+      "logo": "https://image.tmdb.org/t/p/w500/nO5Uix3Qr4WjOyU1BMPv0okyNWm.png",
+      "overview": "Batman raises the stakes in his war on crime. With the help of Lt. Jim Gordon and District Attorney Harvey Dent, Batman sets out to dismantle the remaining criminal organizations that plague the streets. The partnership proves to be effective, but they soon find themselves prey to a reign of chaos unleashed by a rising criminal mastermind known to the terrified citizens of Gotham as the Joker.",
+      "poster": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/cfT29Im5VDvjE0RpyKOSdCKZal7.jpg"
+    },
+    {
+      "id": 671,
+      "title": "Harry Potter and the Philosopher's Stone",
+      "year": 2001,
+      "runtime": 152,
+      "genres": [
+        "Adventure",
+        "Fantasy"
+      ],
+      "rating": 7.9,
+      "logo": "https://image.tmdb.org/t/p/w500/n7Pj4doQ1yfElCiGTGFTvzoQkpf.png",
+      "overview": "Harry Potter has lived under the stairs at his aunt and uncle's house his whole life. But on his 11th birthday, he learns he's a powerful wizard—with a place waiting for him at the Hogwarts School of Witchcraft and Wizardry. As he learns to harness his newfound powers with the help of the school's kindly headmaster, Harry uncovers the truth about his parents' deaths—and about the villain who's to blame.",
+      "poster": "https://image.tmdb.org/t/p/w500/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/lvOLivVeX3DVVcwfVkxKf0R22D8.jpg"
+    },
+    {
+      "id": 438631,
+      "title": "Dune",
+      "year": 2021,
+      "runtime": 155,
+      "genres": [
+        "Sci-Fi",
+        "Adventure"
+      ],
+      "rating": 7.8,
+      "logo": "https://image.tmdb.org/t/p/w500/hlnyMaUxeFJTb3QL1hKpHwhWowC.png",
+      "overview": "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe to ensure the future of his family and his people. As malevolent forces explode into conflict over the planet's exclusive supply of the most precious resource in existence - a commodity capable of unlocking humanity's greatest potential - only those who can conquer their fear will survive.",
+      "poster": "https://image.tmdb.org/t/p/w500/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/fAccm71iLrz8MTZ5ite2hgWV7I4.jpg"
+    },
+    {
+      "id": 299536,
+      "title": "Avengers: Infinity War",
+      "year": 2018,
+      "runtime": 149,
+      "genres": [
+        "Adventure",
+        "Action",
+        "Sci-Fi"
+      ],
+      "rating": 8.2,
+      "logo": "https://image.tmdb.org/t/p/w500/iiFFPJduveJnb6D2TYKL4AFJIFn.png",
+      "overview": "As the Avengers and their allies have continued to protect the world from threats too large for any one hero to handle, a new danger has emerged from the cosmic shadows: Thanos. A despot of intergalactic infamy, his goal is to collect all six Infinity Stones, artifacts of unimaginable power, and use them to inflict his twisted will on all of reality. Everything the Avengers have fought for has led up to this moment - the fate of Earth and existence itself has never been more uncertain.",
+      "poster": "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/mDfJG3LC3Dqb67AZ52x3Z0jU0uB.jpg"
+    },
+    {
+      "id": 771,
+      "title": "Home Alone",
+      "year": 1990,
+      "runtime": 103,
+      "genres": [
+        "Comedy",
+        "Family"
+      ],
+      "rating": 7.5,
+      "logo": "https://image.tmdb.org/t/p/w500/iBtfiGQXX1p52i2jzsYixKxZEyF.png",
+      "overview": "Eight-year-old Kevin McCallister makes the most of the situation after his family unwittingly leaves him behind when they go on Christmas vacation. When thieves try to break into his home, he puts up a fight like no other.",
+      "poster": "https://image.tmdb.org/t/p/w500/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/ih2xVgeMS8R5WUetYE8Mr9hVTlB.jpg"
+    },
+    {
+      "id": 496243,
+      "title": "Parasite",
+      "year": 2019,
+      "runtime": 133,
+      "genres": [
+        "Comedy",
+        "Thriller",
+        "Drama"
+      ],
+      "rating": 8.5,
+      "logo": "https://image.tmdb.org/t/p/w500/eEGZWCv0OYbMLCaNsDl1cgrvnWR.png",
+      "overview": "All unemployed, Ki-taek's family takes peculiar interest in the wealthy and glamorous Parks for their livelihood until they get entangled in an unexpected incident.",
+      "poster": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg"
+    },
+    {
+      "id": 872585,
+      "title": "Oppenheimer",
+      "year": 2023,
+      "runtime": 181,
+      "genres": [
+        "Drama",
+        "History",
+        "War"
+      ],
+      "rating": 8.0,
+      "logo": "https://image.tmdb.org/t/p/w500/b07VisHvZb0WzUpA8VB77wfMXwg.png",
+      "overview": "The story of J. Robert Oppenheimer's role in the development of the atomic bomb during World War II.",
+      "poster": "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg"
+    },
+    {
+      "id": 346698,
+      "title": "Barbie",
+      "year": 2023,
+      "runtime": 114,
+      "genres": [
+        "Comedy",
+        "Adventure",
+        "Fantasy"
+      ],
+      "rating": 6.9,
+      "logo": "https://image.tmdb.org/t/p/w500/nsMnkuWIZCBxkBLPi0ZXuRloYL2.png",
+      "overview": "Barbie and Ken are having the time of their lives in the colorful and seemingly perfect world of Barbie Land. However, when they get a chance to go to the real world, they soon discover the joys and perils of living among humans.",
+      "poster": "https://image.tmdb.org/t/p/w500/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/1esAE8sLJRWWFsLLeh5r3g2WanI.jpg"
+    },
+    {
+      "id": 466420,
+      "title": "Killers of the Flower Moon",
+      "year": 2023,
+      "runtime": 206,
+      "genres": [
+        "Crime",
+        "History",
+        "Drama"
+      ],
+      "rating": 7.4,
+      "logo": "https://image.tmdb.org/t/p/w500/1byCcdBqQi9CI50xQTA4cjmVCxf.png",
+      "overview": "When oil is discovered in 1920s Oklahoma under Osage Nation land, the Osage people are murdered one by one—until the FBI steps in to unravel the mystery.",
+      "poster": "https://image.tmdb.org/t/p/w500/dB6Krk806zeqd0YNp2ngQ9zXteH.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/jwjCWMPWSQ7h3sqG4mqI7pMEZu0.jpg"
+    },
+    {
+      "id": 634649,
+      "title": "Spider-Man: No Way Home",
+      "year": 2021,
+      "runtime": 148,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "rating": 7.9,
+      "logo": "https://image.tmdb.org/t/p/w500/dEFxlY8tBr3MfcofIJKzqQKVe6B.png",
+      "overview": "Peter Parker is unmasked and no longer able to separate his normal life from the high-stakes of being a super-hero. When he asks for help from Doctor Strange the stakes become even more dangerous, forcing him to discover what it truly means to be Spider-Man.",
+      "poster": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg"
+    },
+    {
+      "id": 550,
+      "title": "Fight Club",
+      "year": 1999,
+      "runtime": 139,
+      "genres": [
+        "Drama",
+        "Thriller"
+      ],
+      "rating": 8.4,
+      "logo": "https://image.tmdb.org/t/p/w500/7Uqhv24pGJs4Ns31NoOPWFJGWNG.png",
+      "overview": "A ticking-time-bomb insomniac and a slippery soap salesman channel primal male aggression into a shocking new form of therapy. Their concept catches on, with underground \"fight clubs\" forming in every town, until an eccentric gets in the way and ignites an out-of-control spiral toward oblivion.",
+      "poster": "https://image.tmdb.org/t/p/w500/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/c6OLXfKAk5BKeR6broC8pYiCquX.jpg"
+    },
+    {
+      "id": 118340,
+      "title": "Guardians of the Galaxy",
+      "year": 2014,
+      "runtime": 121,
+      "genres": [
+        "Action",
+        "Sci-Fi",
+        "Adventure"
+      ],
+      "rating": 7.9,
+      "logo": "https://image.tmdb.org/t/p/w500/tikZxXefORICSFaRxEJ01YEfOu1.png",
+      "overview": "Light years from Earth, 26 years after being abducted, Peter Quill finds himself the prime target of a manhunt after discovering an orb wanted by Ronan the Accuser.",
+      "poster": "https://image.tmdb.org/t/p/w500/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/uLtVbjvS1O7gXL8lUOwsFOH4man.jpg"
+    },
+    {
+      "id": 354912,
+      "title": "Coco",
+      "year": 2017,
+      "runtime": 105,
+      "genres": [
+        "Family",
+        "Animation",
+        "Music",
+        "Adventure"
+      ],
+      "rating": 8.2,
+      "logo": "https://image.tmdb.org/t/p/w500/pLlaM6lXpKbwVCUdsqJ7axwb5UF.png",
+      "overview": "Despite his family’s baffling generations-old ban on music, Miguel dreams of becoming an accomplished musician like his idol, Ernesto de la Cruz. Desperate to prove his talent, Miguel finds himself in the stunning and colorful Land of the Dead following a mysterious chain of events. Along the way, he meets charming trickster Hector, and together, they set off on an extraordinary journey to unlock the real story behind Miguel's family history.",
+      "poster": "https://image.tmdb.org/t/p/w500/6Ryitt95xrO8KXuqRGm1fUuNwqF.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/g7CHF8gTLGooTbP4GznIGwaqAGL.jpg"
+    },
+    {
+      "id": 603,
+      "title": "The Matrix",
+      "year": 1999,
+      "runtime": 136,
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "rating": 8.3,
+      "logo": "https://image.tmdb.org/t/p/w500/iWxxHjuJ1vCLQcg3iiOMucvbrF1.png",
+      "overview": "The Matrix tells the story of a computer hacker who joins a group of underground insurgents fighting the vast and powerful computers who now rule the earth.",
+      "poster": "https://image.tmdb.org/t/p/w500/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/bFrAd2tAgmuS81EOSrNobqZ0eks.jpg"
+    },
+    {
+      "id": 278,
+      "title": "The Shawshank Redemption",
+      "year": 1994,
+      "runtime": 142,
+      "genres": [
+        "Drama",
+        "Crime"
+      ],
+      "rating": 8.7,
+      "logo": "https://image.tmdb.org/t/p/w500/1K53E8WXQW76Scg8upBObXSrbgN.png",
+      "overview": "Imprisoned in the 1940s for the double murder of his wife and her lover, upstanding banker Andy Dufresne begins a new life at the Shawshank prison, where he puts his accounting skills to work for an amoral warden. During his long stretch in prison, Dufresne comes to be admired by the other inmates -- including an older prisoner named Red -- for his integrity and unquenchable sense of hope.",
+      "poster": "https://image.tmdb.org/t/p/w500/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/kXfqcdQKsToO0OUXHcrrNCHDBzO.jpg"
+    },
+    {
+      "id": 862,
+      "title": "Toy Story",
+      "year": 1995,
+      "runtime": 81,
+      "genres": [
+        "Family",
+        "Comedy",
+        "Animation",
+        "Adventure"
+      ],
+      "rating": 8.0,
+      "logo": "https://image.tmdb.org/t/p/w500/eX8LcW1zdjxvWNB5ZsZuhPO7NtP.png",
+      "overview": "Led by Woody, Andy's toys live happily in his room until Andy's birthday brings Buzz Lightyear onto the scene. Afraid of losing his place in Andy's heart, Woody plots against Buzz. But when circumstances separate Buzz and Woody from their owner, the duo eventually learns to put aside their differences.",
+      "poster": "https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/8AqWECiUHnz1Crj69uB9vhiK9Le.jpg"
+    },
+    {
+      "id": 244786,
+      "title": "Whiplash",
+      "year": 2014,
+      "runtime": 107,
+      "genres": [
+        "Drama",
+        "Music",
+        "Thriller"
+      ],
+      "rating": 8.4,
+      "logo": "https://image.tmdb.org/t/p/w500/kTmh3W4iWQnNUcnYNgxgOVhpzCe.png",
+      "overview": "Under the direction of a ruthless instructor, a talented young drummer begins to pursue perfection at any cost, even his humanity.",
+      "poster": "https://image.tmdb.org/t/p/w500/7fn624j5lj3xTme2SgiLCeuedmO.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/fRGxZuo7jJUWQsVg9PREb98Aclp.jpg"
+    },
+    {
+      "id": 10193,
+      "title": "Toy Story 3",
+      "year": 2010,
+      "runtime": 103,
+      "genres": [
+        "Animation",
+        "Family",
+        "Comedy"
+      ],
+      "rating": 7.8,
+      "logo": "https://image.tmdb.org/t/p/w500/1rBoAA0H6gE978rIgdgaLCJ265l.png",
+      "overview": "Woody, Buzz, and the rest of Andy's toys haven't been played with in years. With Andy about to go to college, the gang find themselves accidentally left at a nefarious day care center. The toys must band together to escape and return home to Andy.",
+      "poster": "https://image.tmdb.org/t/p/w500/AbbXspMOwdvwWZgVN0nabZq03Ec.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/wE5JGzujfvDPMIfFjJyrhXFjZLc.jpg"
+    },
+    {
+      "id": 324857,
+      "title": "Spider-Man: Into the Spider-Verse",
+      "year": 2018,
+      "runtime": 117,
+      "genres": [
+        "Animation",
+        "Action",
+        "Adventure",
+        "Sci-Fi"
+      ],
+      "rating": 8.4,
+      "logo": "https://image.tmdb.org/t/p/w500/xrM5rEtoW0Hd0QXmy5b4WBGZuHd.png",
+      "overview": "Struggling to find his place in the world while juggling school and family, Brooklyn teenager Miles Morales is unexpectedly bitten by a radioactive spider and develops unfathomable powers just like the one and only Spider-Man. While wrestling with the implications of his new abilities, Miles discovers a super collider created by the madman Wilson \"Kingpin\" Fisk, causing others from across the Spider-Verse to be inadvertently transported to his dimension.",
+      "poster": "https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/1ntePsIqeklfmrQJqZPncCydsqY.jpg"
+    },
+    {
+      "id": 680,
+      "title": "Pulp Fiction",
+      "year": 1994,
+      "runtime": 154,
+      "genres": [
+        "Thriller",
+        "Crime",
+        "Comedy"
+      ],
+      "rating": 8.5,
+      "logo": "https://image.tmdb.org/t/p/w500/kpuNKsIzVbK3LDVo4iOJDAY0y7d.png",
+      "overview": "A burger-loving hit man, his philosophical partner, a drug-addled gangster's moll and a washed-up boxer converge in this sprawling, comedic crime caper. Their adventures unfurl in three stories that ingeniously trip back and forth in time.",
+      "poster": "https://image.tmdb.org/t/p/w500/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg"
+    },
+    {
+      "id": 11,
+      "title": "Star Wars",
+      "year": 1977,
+      "runtime": 121,
+      "genres": [
+        "Adventure",
+        "Action",
+        "Sci-Fi"
+      ],
+      "rating": 8.2,
+      "logo": "https://image.tmdb.org/t/p/w500/vswPivs3yuUsk5aW6DbnyeNQ4GX.png",
+      "overview": "Princess Leia is captured and held hostage by the evil Imperial forces in their effort to take over the galactic Empire. Venturesome Luke Skywalker and dashing captain Han Solo team together with the loveable robot duo R2-D2 and C-3PO to rescue the beautiful princess and restore peace and justice in the Empire.",
+      "poster": "https://image.tmdb.org/t/p/w500/fai0rspsNeJCS69wHNjOdWxcI7P.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/zqkmTXzjkAgXmEWLRsY4UpTWCeo.jpg"
+    },
+    {
+      "id": 105,
+      "title": "Back to the Future",
+      "year": 1985,
+      "runtime": 116,
+      "genres": [
+        "Adventure",
+        "Comedy",
+        "Sci-Fi"
+      ],
+      "rating": 8.3,
+      "logo": "https://image.tmdb.org/t/p/w500/jyhwiYJ05nhIkgx9UDVpUCrQ8Hm.png",
+      "overview": "Eighties teenager Marty McFly is accidentally sent back in time to 1955, inadvertently disrupting his parents' first meeting and attracting his mother's romantic interest. Marty must repair the damage to history by rekindling his parents' romance and - with the help of his eccentric inventor friend Doc Brown - return to 1985.",
+      "poster": "https://image.tmdb.org/t/p/w500/vN5B5WgYscRGcQpVhHl6p9DDTP0.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/qskzmLTbarKnXDbo2HRj4NJ3vcW.jpg"
+    },
+    {
+      "id": 585,
+      "title": "Monsters, Inc.",
+      "year": 2001,
+      "runtime": 92,
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Family",
+        "Fantasy"
+      ],
+      "rating": 7.9,
+      "logo": "https://image.tmdb.org/t/p/w500/grDBSGzGzDDvKezYNQWB65MkJXu.png",
+      "overview": "Lovable Sulley and his wisecracking sidekick Mike Wazowski are the top scare team at Monsters, Inc., the scream-processing factory in Monstropolis. When a little girl named Boo wanders into their world, it's the monsters who are scared silly, and it's up to Sulley and Mike to keep her out of sight and get her back home.",
+      "poster": "https://image.tmdb.org/t/p/w500/wFSpyMsp7H0ttERbxY7Trlv8xry.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/c7VbRPlev1bRfKvTxr98erw5T7B.jpg"
+    },
+    {
+      "id": 680493,
+      "title": "Return to Silent Hill",
+      "year": 2026,
+      "runtime": 106,
+      "genres": [
+        "Horror",
+        "Mystery"
+      ],
+      "rating": 5.3,
+      "logo": "https://image.tmdb.org/t/p/w500/z2qDjFRHEiOBejMLSj83iTL65Uc.png",
+      "overview": "When James receives a mysterious letter from his lost love Mary, he is drawn to Silent Hill—a once-familiar town now consumed by darkness. As he searches for her, James faces monstrous creatures and unravels a terrifying truth that will push him to the edge of his sanity.",
+      "poster": "https://image.tmdb.org/t/p/w500/4xf7KoifUAjMbhSRcjuZv4Eu0FQ.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/v0NEB75SZjxY8GS3ho8WeEvjIT3.jpg"
+    },
+    {
+      "id": 120,
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "year": 2001,
+      "runtime": 179,
+      "genres": [
+        "Adventure",
+        "Fantasy",
+        "Action"
+      ],
+      "rating": 8.5,
+      "logo": "https://image.tmdb.org/t/p/w500/87sl6r7n7Qx0fALtLZFxM3mU3KM.png",
+      "overview": "Young hobbit Frodo Baggins, after inheriting a mysterious ring from his uncle Bilbo, must leave his home in order to keep it from falling into the hands of its evil creator. Along the way, a fellowship is formed to protect the ringbearer and make sure that the ring arrives at its final destination: Mt. Doom, the only place where it can be destroyed.",
+      "poster": "https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/z51Wzj94hvAIsWfknifKTqKJRwp.jpg"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ if(process.env.NODE_ENV==='production'&&process.env.NEXT_PUBLIC_USE_MOCKS==='1'&
  throw new Error('Mock services require an explicit preview build. Clear NEXT_PUBLIC_USE_MOCKS for a release.');
 }
 const nextConfig: NextConfig = {
+  images: { remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org", port: "", pathname: "/t/p/**", search: "" }] },
   ...(process.env.CODEX_PREVIEW_HOST ? {allowedDevOrigins: [process.env.CODEX_PREVIEW_HOST, "127.0.0.1"]} : {}),
   headers() {
     return [

@@ -68,6 +68,7 @@ export function PublicWelcome({ titles }: { titles: PublicTitle[] }) {
               </button>
             </>
           ) : <Link href="/explore" className={styles.primary}>Explore the catalog</Link>}
+          <Link href="/catalogue" className={styles.secondary}>Movie guide <span aria-hidden="true">→</span></Link>
         </div>
         {storageError && <p className={styles.notice} role="status">Saved for this visit.</p>}
       </div>

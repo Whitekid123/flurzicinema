@@ -70,3 +70,13 @@ The Vercel review deployment remains `noindex` until content, policies and launc
 Demo backdrops are stock photographs used under the [Pexels license](https://www.pexels.com/license/). Sources: [The Quiet Beyond](https://www.pexels.com/photo/417074/), [Velvet Hours](https://www.pexels.com/photo/210182/) and [Where the Tides Go](https://www.pexels.com/photo/1732414/).
 
 The public homepage footer links to the demo artwork dashboard when no catalog API is configured. The dashboard chooses the opening catalog image for Home, Sign in and Create account. It also lets you set the second and third images in the sign-in rotation. It saves selections in the current browser and can restore the bundled defaults. A configured catalog feed supplies the artwork instead. Site-wide editing will need a staff-authenticated configuration service and shared storage.
+
+## Movie guide
+
+Open `/catalogue` for the searchable public guide. The home page previews the first ten films. The Android preview reads the same selection from `GET /api/catalogue`. These records support discovery only. They grant no playback, room or purchase rights.
+
+A bundled selection in `lib/tmdb-snapshot.json` works without configuration. To refresh ratings, descriptions, runtimes and artwork from TMDB, set the **server-only** Vercel production variable `TMDB_READ_ACCESS_TOKEN` to a TMDB API Read Access Token and redeploy. For local development use an untracked `.env.local`. Keep credentials out of public variables, Android and Git. The route accepts no upstream URL or IDs. TMDB responses are revalidated daily. Missing or invalid results fall back to the bundled film.
+
+Edit the curated list in the snapshot to add or remove films. Update the Android demo assets separately for first-launch offline changes. Preserve TMDB IDs. Confirm data and image licensing before commercial use.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
