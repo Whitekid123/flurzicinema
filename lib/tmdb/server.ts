@@ -67,15 +67,24 @@ function movies(results: unknown, images: unknown, genres: Map<number, string>):
   return items;
 }
 
-export async function getMovieShelves(): Promise<MovieShelves | null> {
-  const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
+async function loadShelves(expanded: boolean) {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim() ?? "";
   if (!token) return null;
 
-  const [weekly, playing, config, genreList] = await Promise.all([
+  // Only Android requests the larger collection. Keep paths and page counts server-controlled.
+  async function pages(category: "popular" | "top_rated") {
+    if (!expanded) return [];
+    const batches = await Promise.all(Array.from({ length: 5 }, (_, index) =>
+      readTmdb(`movie/${category}?language=en-US&page=${index + 1}`, token, hour)));
+    return batches.flatMap(batch => Array.isArray(batch.results) ? batch.results : []);
+  }
+
+  const [weekly, playing, config, genreList, popular, topRated] = await Promise.all([
     readTmdb("trending/movie/week?language=en-US", token, hour),
     readTmdb("movie/now_playing?language=en-US", token, hour),
     readTmdb("configuration", token, day),
     readTmdb("genre/movie/list?language=en-US", token, day),
+    pages("popular"), pages("top_rated"),
   ]);
   const genres = new Map<number, string>();
   if (Array.isArray(genreList.genres)) {
@@ -88,5 +97,36 @@ export async function getMovieShelves(): Promise<MovieShelves | null> {
 
   const trending = movies(weekly.results, config.images, genres);
   const nowPlaying = movies(playing.results, config.images, genres);
-  return trending.length || nowPlaying.length ? { trending, nowPlaying } : null;
+  return { trending, nowPlaying, popular: movies(popular, config.images, genres),
+    topRated: movies(topRated, config.images, genres) };
+}
+
+export async function getMovieShelves(): Promise<MovieShelves | null> {
+  const lists = await loadShelves(false);
+  if (!lists || !(lists.trending.length || lists.nowPlaying.length)) return null;
+  return { trending: lists.trending, nowPlaying: lists.nowPlaying };
+}
+
+export async function getAndroidDiscovery() {
+  const lists = await loadShelves(true);
+  if (!lists) return null;
+  const titles = new Map<number, Movie>();
+  const shelves: Record<string, number[]> = {};
+  for (const [key, rows] of Object.entries(lists)) {
+    shelves[key] = [];
+    for (const movie of rows) {
+      if (!movie.poster) continue;
+      shelves[key].push(movie.id);
+      if (!titles.has(movie.id)) titles.set(movie.id, movie);
+    }
+  }
+  if (!titles.size) return null;
+  return {
+    generatedAt: Date.now(),
+    shelves,
+    titles: Array.from(titles.values(), movie => ({
+      ...movie, year: Number(movie.releaseDate.slice(0, 4)), overview: movie.overview.slice(0, 800),
+      rating: Math.round(movie.rating * 10) / 10,
+    })),
+  };
 }

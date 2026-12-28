@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getMovieShelves } from "@/lib/tmdb/server";
+import { getAndroidDiscovery, getMovieShelves } from "@/lib/tmdb/server";
 
 vi.mock("server-only", () => ({}));
 
@@ -33,6 +33,19 @@ function stubFeeds(feeds: Record<string, unknown>) {
 }
 
 describe("TMDB movie discovery", () => {
+  it("combines Android pages while preserving independent rankings", async () => {
+    const request = stubFeeds({
+      "/3/configuration": { images },
+      "/3/trending/movie/week": { results: [movie, { ...movie, id: 2 }] },
+      "/3/movie/popular": { results: [{ ...movie, id: 2 }, movie] },
+      "/3/movie/top_rated": { results: [{ ...movie, adult: true }] },
+    });
+    const data = await getAndroidDiscovery();
+    expect(data?.titles.map(item => item.id)).toEqual([10, 2]);
+    expect(data?.titles[0].year).toBe(2026);
+    expect(data?.shelves).toEqual({ trending: [10, 2], popular: [2, 10], topRated: [], nowPlaying: [] });
+    expect(request.mock.calls.some(([url]) => url.endsWith("popular?language=en-US&page=5"))).toBe(true);
+  });
   beforeEach(() => {
     vi.stubEnv("TMDB_READ_ACCESS_TOKEN", "test-token");
   });
