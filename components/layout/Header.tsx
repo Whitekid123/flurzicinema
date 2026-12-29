@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandWordmark } from "@/components/ui/BrandWordmark";
+import { testLoginEnabled } from "@/lib/api/environment";
+import { useTestViewer } from "@/lib/test-viewer";
 import { Modal } from "@/components/ui/Modal";
 
 const links = [
@@ -18,7 +20,11 @@ export function Brand() {
   );
 }
 export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => void; showSkipLink?: boolean }) {
-  const accounts = Boolean(process.env.NEXT_PUBLIC_API_URL || onSignIn);
+  const viewer = useTestViewer();
+  const showLogin = testLoginEnabled || Boolean(process.env.NEXT_PUBLIC_API_URL || onSignIn) || process.env.NEXT_PUBLIC_USE_MOCKS === "1";
+  const signedIn = viewer === "watching" || viewer === "choosing";
+  const accountHref = signedIn ? "/profiles" : "/login";
+  const accountLabel = signedIn ? "My profile" : "Sign in";
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -49,11 +55,9 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
           ))}
         </nav>
         <div className="header-actions">
-          {accounts ? <>
-            {onSignIn ? <button className="signin" onClick={onSignIn}>Sign In</button>
-              : <Link className="signin" href="/sign-in">Sign In</Link>}
-            <Link className="button button-small" href="/get-started">Get Started</Link>
-          </> : <Link className="button button-small" href="/explore?saved=1#catalog">My watchlist</Link>}
+          <Link className={showLogin ? "header-watchlist" : "button button-small"} href="/explore?saved=1#catalog">My watchlist</Link>
+          {showLogin && (onSignIn ? <button className="button button-small" onClick={onSignIn}>Sign in</button>
+            : <Link className="button button-small" href={accountHref}>{accountLabel}</Link>)}
           <button
             className="menu-toggle"
             onClick={() => setMenu(true)}
@@ -76,11 +80,9 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
             <Link href="/catalogue" onClick={() => setMenu(false)}>Movie guide</Link>
             <Link href="/cinema-reel" onClick={() => setMenu(false)}>Cinema Reel</Link>
             <Link href="/explore?saved=1#catalog" onClick={() => setMenu(false)}>My watchlist</Link>
-            {accounts && <>
-              {onSignIn ? <button onClick={() => { setMenu(false); onSignIn(); }}>Sign In</button>
-                : <Link href="/sign-in" onClick={() => setMenu(false)}>Sign In</Link>}
-              <Link href="/get-started" onClick={() => setMenu(false)}>Get Started</Link>
-            </>}
+            {showLogin && (onSignIn ? <button onClick={() => { setMenu(false); onSignIn(); }}>Sign in</button>
+              : <Link href={accountHref} onClick={() => setMenu(false)}>{accountLabel}</Link>)}
+            {showLogin && !testLoginEnabled && <Link href="/signup" onClick={() => setMenu(false)}>Create account</Link>}
           </nav>
         </Modal>
       )}

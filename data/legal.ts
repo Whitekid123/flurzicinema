@@ -41,7 +41,7 @@ export const legalDocuments = {
     sections: [
       {
         title: "What the browser saves",
-        body: "When you save a title, Flurzi Cinema adds its identifier to the flurzi-watchlist entry in local storage. This list stays in the current browser profile and does not sync across devices.",
+        body: "Guest watchlists use local storage in this browser. Selecting a profile keeps its selection and separate watchlist in session storage for this tab. Neither list syncs across devices.",
       },
       {
         title: "Removing saved titles",

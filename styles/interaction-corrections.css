@@ -23,3 +23,10 @@ html{scroll-padding-bottom:96px}
 .modal{margin:auto;max-height:calc(100dvh - 32px)}
 
 @media(pointer:coarse){.entry-app :is(button,summary),.public-site :is(button,summary){min-height:44px;min-width:44px}}
+
+.header-actions .header-watchlist { font-size: 14px; white-space: nowrap; }
+.header-actions .header-watchlist:hover { color: var(--brand-accent); }
+.header-actions .button { white-space: nowrap; }
+@media (max-width: 900px) {
+  .header-actions .header-watchlist { display: none; }
+}

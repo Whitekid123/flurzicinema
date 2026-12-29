@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { usesDevelopmentServices } from "@/lib/api/environment";
+import { TestSignIn } from "./TestEntry";
+import { testLoginEnabled, usesDevelopmentServices } from "@/lib/api/environment";
 import { getMovieShelves } from "@/lib/tmdb/server";
 import { titles } from "@/lib/tmdb-snapshot.json";
 import { AuthFrame, EntryLoading } from "./EntryUI";
@@ -31,7 +32,7 @@ export function AccountEntry({ children, surface }: { children: ReactNode; surfa
 
   return (
     <AuthFrame catalogEnabled artwork={<Suspense fallback={null}><CatalogArt surface={surface} /></Suspense>}>
-      {accountsEnabled ? (
+      {testLoginEnabled && surface === "signIn" ? <TestSignIn /> : accountsEnabled ? (
         <Suspense fallback={<EntryLoading />}>{children}</Suspense>
       ) : (
         <>

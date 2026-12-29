@@ -8,7 +8,8 @@ async function checkPublicPage(page: Page, path: string) {
   expect(response?.status(), path).toBe(200);
   await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
   const copy = await page.locator("body").innerText();
-  expect(copy).not.toMatch(/\bdemo\b|development preview|Flurzi Cinema concept|fictional (?:titles|details|catalog)|catalog preview/i);
+  if (new URL(page.url()).pathname !== "/login") expect(copy).not.toMatch(/\bdemo\b/i);
+  expect(copy).not.toMatch(/development preview|Flurzi Cinema concept|fictional (?:titles|details|catalog)|catalog preview/i);
   expect(copy).not.toMatch(oldTitles);
   await expect(page.locator('a[href^="/demo/"]')).toHaveCount(0);
   const artwork = await page.evaluate(() => [

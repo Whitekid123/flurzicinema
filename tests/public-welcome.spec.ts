@@ -42,7 +42,7 @@ test("mobile guests can reach their watchlist and Cinema Reel with reduced motio
 });
 
 test("guest account links offer discovery without collecting credentials", async ({ page }) => {
-  test.skip(Boolean(process.env.NEXT_PUBLIC_API_URL) || process.env.NEXT_PUBLIC_USE_MOCKS === "1", "Guest release only");
+  test.skip(Boolean(process.env.NEXT_PUBLIC_API_URL) || process.env.NEXT_PUBLIC_USE_MOCKS === "1" || process.env.NEXT_PUBLIC_ENABLE_TEST_LOGIN === "1", "Guest release only");
   for (const [route, target] of [["/get-started", "/signup"], ["/sign-in", "/login"]]) {
     await page.goto(route);
     await expect(page).toHaveURL(target);

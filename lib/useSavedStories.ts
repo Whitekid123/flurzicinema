@@ -1,10 +1,12 @@
 "use client";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
-const key = "flurzi-watchlist";
+import { useTestViewer } from "./test-viewer";
+
+const guestKey = "flurzi-watchlist";
+const profileKey = "flurzi:profile-watchlist";
 const updateEvent = "flurzi:saved-stories";
-let memorySnapshot = "[]";
-let useMemory = false;
+const fallback = new Map<string, string>();
 function subscribe(listener: () => void) {
   window.addEventListener("storage", listener);
   window.addEventListener(updateEvent, listener);
@@ -13,12 +15,14 @@ function subscribe(listener: () => void) {
     window.removeEventListener(updateEvent, listener);
   };
 }
-function getSnapshot() {
-  if (useMemory) return memorySnapshot;
+function storage(key: string) {
+  return key === profileKey ? sessionStorage : localStorage;
+}
+function getSnapshot(key: string) {
   try {
-    return localStorage.getItem(key) || "[]";
+    return fallback.get(key) ?? storage(key).getItem(key) ?? "[]";
   } catch {
-    return memorySnapshot;
+    return fallback.get(key) ?? "[]";
   }
 }
 function parseSnapshot(snapshot: string): string[] {
@@ -35,24 +39,26 @@ function parseSnapshot(snapshot: string): string[] {
   }
 }
 export function useSavedStories() {
-  const snapshot = useSyncExternalStore(subscribe, getSnapshot, () => "[]");
+  const inProfile = useTestViewer() === "watching";
+  const key = inProfile ? profileKey : guestKey;
+  const snapshot = useSyncExternalStore(subscribe, () => getSnapshot(key), () => "[]");
   const saved = useMemo(() => parseSnapshot(snapshot), [snapshot]);
   const [storageError, setStorageError] = useState(false);
   function toggleSaved(id: string) {
-    const current = parseSnapshot(getSnapshot());
+    const current = parseSnapshot(getSnapshot(key));
     const next = current.includes(id)
       ? current.filter((value) => value !== id)
       : [...current, id];
-    memorySnapshot = JSON.stringify(next);
+    const encoded = JSON.stringify(next);
     try {
-      localStorage.setItem(key, memorySnapshot);
-      useMemory = false;
+      storage(key).setItem(key, encoded);
+      fallback.delete(key);
       setStorageError(false);
     } catch {
-      useMemory = true;
+      fallback.set(key, encoded);
       setStorageError(true);
     }
     window.dispatchEvent(new Event(updateEvent));
   }
-  return { saved, toggleSaved, storageError };
+  return { saved, toggleSaved, storageError, inProfile };
 }

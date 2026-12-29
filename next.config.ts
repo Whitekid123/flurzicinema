@@ -1,4 +1,4 @@
-import {usesDevelopmentServices} from "./lib/api/environment";
+import {testLoginEnabled, usesDevelopmentServices} from "./lib/api/environment";
 import type { NextConfig } from "next";
 if(process.env.NODE_ENV==='production'&&process.env.NEXT_PUBLIC_USE_MOCKS==='1'&&!usesDevelopmentServices("production",process.env.NEXT_PUBLIC_USE_MOCKS,process.env.NEXT_PUBLIC_FLURZI_CHANNEL)){
  throw new Error('Mock services require an explicit preview build. Clear NEXT_PUBLIC_USE_MOCKS for a release.');
@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
       { source: "/browse/:path*", destination: "/explore" },
     ];
     return [
+      ...(testLoginEnabled ? [
+        { source: "/signup", destination: "/login" },
+        { source: "/profiles/:action(new|manage)", destination: "/profiles" },
+      ] : []),
       ...(discoveryOnly ? guestRoutes : []),
       { source: "/register", destination: "/signup" },
       { source: "/pricing", destination: "/premium" },

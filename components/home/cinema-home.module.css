@@ -239,7 +239,6 @@
 @keyframes story-in { from { opacity: .55; transform: translateY(5px); } }
 
 @media (max-width: 700px) {
-  .home :global(.header .signin) { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
   .home :global(.header), .home :global(.header.is-scrolled) { height: 61px; padding-inline: 14px; }
   .welcome { align-items: start; min-height: 0; }
   .scene { inset: 0 0 auto; height: clamp(235px, 70vw, 425px); }
@@ -252,5 +251,5 @@
 }
 
 @media (max-width: 370px) {
-  .home :global(.header-actions .button) { display: none; }
+  .home :global(.header-actions) { gap: 6px; }
 }
