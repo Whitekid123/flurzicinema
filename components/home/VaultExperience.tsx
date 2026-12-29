@@ -221,7 +221,7 @@ export function Vault({ onMovie }: { onMovie: (movie: Movie) => void }) {
             <div className="selection-copy" aria-live="polite">
               <h3>{selected.title}</h3>
               <p className="selection-meta">
-                {selected.releaseYear} · {selected.genre} · {selected.runtime}
+                {[selected.releaseYear, selected.genre, selected.runtime].filter(Boolean).join(" · ")}
               </p>
               <p>{selected.synopsis}</p>
             </div>

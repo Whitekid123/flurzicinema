@@ -73,8 +73,7 @@ function CinemaReelContent({titles}: {titles: PublicTitle[]}) {
             <span className="label">{selected.availability}</span>
             <h2>{selected.title}</h2>
             <p className="movie-meta">
-              {selected.releaseYear} <span>·</span> {selected.genre}{" "}
-              <span>·</span> {selected.runtime} <span>·</span> {selected.format}
+              {[selected.releaseYear, selected.genre, selected.runtime, selected.format].filter(Boolean).join(" · ")}
             </p>
             <p>{selected.synopsis}</p>
             <button

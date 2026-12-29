@@ -31,6 +31,11 @@ export function Modal({
       className={`modal ${wide ? "modal-wide" : ""}`}
       aria-label={title}
       onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          onClose();
+          return;
+        }
         if (event.key !== "Tab") return;
         const controls = Array.from(
           event.currentTarget.querySelectorAll<HTMLElement>(

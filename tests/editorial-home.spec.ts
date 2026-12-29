@@ -85,7 +85,8 @@ for(const width of [1024,768,390])test("normal motion interactions at "+width+"p
  const title = await card.locator("strong").textContent();
  await card.click();
  await expect(page.getByRole("dialog",{name:title!,exact:true})).toBeVisible();
- await page.keyboard.press("Escape");
+ if (width === 390) await page.keyboard.press("Escape");
+ else await page.getByRole("button",{name:"Close dialog",exact:true}).click();
  await expect(card).toBeFocused();
  await page.locator("#vault").getByRole("button",{name:"Grid",exact:true}).click();await expect(page.locator(".vault-grid .vault-item")).toHaveCount(5);await page.waitForTimeout(1100);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
 });

@@ -27,9 +27,10 @@ for (const path of ["/", "/movies", "/series", "/explore", "/catalogue", "/about
   });
 }
 
-test("the old artwork dashboard is unavailable", async ({ request }) => {
-  const response = await request.get("/demo/artwork", { maxRedirects: 0 });
-  expect(response.status()).toBe(404);
+test("the old artwork dashboard is unavailable", async ({ page }) => {
+  const response = await page.goto("/demo/artwork");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveURL("/demo/artwork");
 });
 
 test("Explore search reaches title details and saves a real film in this browser", async ({ page }) => {
