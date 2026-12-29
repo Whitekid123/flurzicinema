@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     ];
   },
   redirects() {
-    const discoveryOnly = !process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_USE_MOCKS !== "1";
+    const discoveryOnly = !testLoginEnabled && !process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_USE_MOCKS !== "1";
     const guestRoutes = [
       { source: "/browse/movies", destination: "/movies" },
       { source: "/browse/series", destination: "/series" },
@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
     return [
       ...(testLoginEnabled ? [
         { source: "/signup", destination: "/login" },
-        { source: "/profiles/:action(new|manage)", destination: "/profiles" },
       ] : []),
       ...(discoveryOnly ? guestRoutes : []),
       { source: "/register", destination: "/signup" },

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useCallback,useEffect,useMemo,useState,useSyncExternalStore,type ReactNode} from "react";
 import type {CatalogTitle} from "@/types/streaming";
+import {testLoginEnabled} from "@/lib/api/environment";
 import {streamingServices} from "@/lib/api/client";
 import {createWatchlistController} from "@/lib/watchlist-controller";
 import {MovieCard,type WatchlistControl} from "./ContentUI";
@@ -17,6 +18,12 @@ export function useProfileWatchlist(profileId:string){
  const controller=useMemo(()=>createWatchlistController(streamingServices.watchlist,profileId),[profileId]);
  const state=useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot);
  useEffect(()=>controller.start(),[controller]);
+ useEffect(()=>{
+  if(!testLoginEnabled)return;
+  const sync=()=>{if(!controller.getSnapshot().pending.length)controller.retry();};
+  window.addEventListener("flurzi:saved-stories",sync);
+  return ()=>window.removeEventListener("flurzi:saved-stories",sync);
+ },[controller]);
  function control(title:CatalogTitle):WatchlistControl{
   return {saved:Boolean(state.items?.some(i=>i.titleId===title.id)),busy:state.pending.includes(title.id),disabled:state.loading||Boolean(state.error)||!state.items,toggle:()=>{void controller.toggle(title.id,title.title);}};
  }

@@ -23,8 +23,8 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
   const viewer = useTestViewer();
   const showLogin = testLoginEnabled || Boolean(process.env.NEXT_PUBLIC_API_URL || onSignIn) || process.env.NEXT_PUBLIC_USE_MOCKS === "1";
   const signedIn = viewer === "watching" || viewer === "choosing";
-  const accountHref = signedIn ? "/profiles" : "/login";
-  const accountLabel = signedIn ? "My profile" : "Sign in";
+  const accountHref = viewer === "watching" ? "/browse" : signedIn ? "/profiles" : "/login";
+  const accountLabel = viewer === "watching" ? "Open app" : signedIn ? "My profile" : "Sign in";
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -55,7 +55,7 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
           ))}
         </nav>
         <div className="header-actions">
-          <Link className={showLogin ? "header-watchlist" : "button button-small"} href="/explore?saved=1#catalog">My watchlist</Link>
+          <Link className={showLogin ? "header-watchlist" : "button button-small"} href={viewer === "watching" ? "/browse/my-cinema" : "/explore?saved=1#catalog"}>My watchlist</Link>
           {showLogin && (onSignIn ? <button className="button button-small" onClick={onSignIn}>Sign in</button>
             : <Link className="button button-small" href={accountHref}>{accountLabel}</Link>)}
           <button
@@ -79,7 +79,7 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
             ))}
             <Link href="/catalogue" onClick={() => setMenu(false)}>Movie guide</Link>
             <Link href="/cinema-reel" onClick={() => setMenu(false)}>Cinema Reel</Link>
-            <Link href="/explore?saved=1#catalog" onClick={() => setMenu(false)}>My watchlist</Link>
+            <Link href={viewer === "watching" ? "/browse/my-cinema" : "/explore?saved=1#catalog"} onClick={() => setMenu(false)}>My watchlist</Link>
             {showLogin && (onSignIn ? <button onClick={() => { setMenu(false); onSignIn(); }}>Sign in</button>
               : <Link href={accountHref} onClick={() => setMenu(false)}>{accountLabel}</Link>)}
             {showLogin && !testLoginEnabled && <Link href="/signup" onClick={() => setMenu(false)}>Create account</Link>}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { testLoginEnabled } from "@/lib/api/environment";
 import { useState } from "react";
 import { hasExistingMembership, ownedSubscription } from "@/lib/account-centre";
 import { premiumPlans, type PremiumPlan } from "@/lib/premium-plans";
@@ -100,8 +101,8 @@ function PremiumCheckout({ plan }: { plan: PremiumPlan }) {
         <div className="premium-checkout">
           <SettingsSection title="Payment details" description="Checkout for a UK monthly subscription.">
             <dl className="premium-payment-details">
-              <div><dt>Email address</dt><dd>{auth.account?.email || "Unavailable"}</dd></div>
-              <div><dt>Payment method</dt><dd>Card payment via secure checkout</dd></div>
+              {!testLoginEnabled && <div><dt>Email address</dt><dd>{auth.account?.email || "Unavailable"}</dd></div>}
+              <div><dt>Payment method</dt><dd>{testLoginEnabled ? "Unavailable" : "Card payment via secure checkout"}</dd></div>
               <div><dt>Supported billing country</dt><dd>United Kingdom</dd></div>
             </dl>
             <label className="premium-checkbox">

@@ -1,3 +1,4 @@
+import {testLoginEnabled} from "./environment";
 import type {ViewerProfile} from '@/types/streaming';
 import type {StoryLensService} from '@/lib/storylens';
 import {mockMode,streamingServices} from './client';
@@ -16,11 +17,11 @@ const match = process.env.NEXT_PUBLIC_FLURZI_MATCH_URL;
 const lens = process.env.NEXT_PUBLIC_FLURZI_LENS_URL;
 
 export function roomServiceForViewer(profile:ViewerProfile,sessionId:string,isDevelopmentSession:boolean){
- if(mockMode && isDevelopmentSession) return createRoomPreview(streamingServices.auth,streamingServices.profiles,streamingServices.catalog,profile,sessionId);
+ if(testLoginEnabled || (mockMode && isDevelopmentSession)) return createRoomPreview(streamingServices.auth,streamingServices.profiles,streamingServices.catalog,profile,sessionId);
  return enabled && !isDevelopmentSession && rooms && events ? createRoomService(rooms,events,profile.id) : unavailableRoomService;
 }
 export function storyMatchServiceForViewer(profile:ViewerProfile,sessionId:string,isDevelopmentSession:boolean){
- if(mockMode && isDevelopmentSession) return createStoryMatchPreview(streamingServices.auth,streamingServices.profiles,streamingServices.catalog,profile,sessionId);
+ if(testLoginEnabled || (mockMode && isDevelopmentSession)) return createStoryMatchPreview(streamingServices.auth,streamingServices.profiles,streamingServices.catalog,profile,sessionId);
  return enabled && !isDevelopmentSession && match ? createMatchService(match,profile.id) : unavailableStoryMatchService;
 }
 export const storyLensService: StoryLensService = enabled && lens ? {

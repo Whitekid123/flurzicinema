@@ -11,7 +11,9 @@
 | `/catalogue` | Search the curated movie guide |
 | `/cinema-reel` | Explore movies and series through an interactive gallery |
 
-For an isolated sign-in walkthrough, set `NEXT_PUBLIC_ENABLE_TEST_LOGIN=1` before building and leave `NEXT_PUBLIC_API_URL` unset. Choose **Sign in**, **Sign in with test credentials** and **Demo profile**. This only changes the viewer UI and uses a separate watchlist in tab storage. It grants no access to protected services. Set the flag to 0 before final launch.
+For an isolated sign-in walkthrough, set `NEXT_PUBLIC_ENABLE_TEST_LOGIN=1` before building and leave `NEXT_PUBLIC_API_URL` unset. Choose **Sign in**, **Sign in with test credentials** and **Demo profile**. The profile opens the original signed-in app at `/browse` or resumes a requested internal route. Open the sidebar or the mobile menu to reach Discover, Spotlight, Movies, Series, My Cinema, Cinema Junior, Rooms, StoryMatch, account settings, Coins and Premium. The profile menu supports switching profiles and signing out.
+
+The test viewer reads the public TMDB feed from `/api/catalogue/viewer`. Profiles, preferences and separate watchlists stay in the current tab. Rooms and StoryMatch work on one device until refresh. Personal credentials, cross-device accounts, remote invitations, secure parental controls, payments, rewards and licensed playback require live services. The test viewer grants no access to protected services. Set the flag to 0 before final launch.
 
 The browser stores guest title IDs in `flurzi-watchlist`. The watchlist shows saved titles in the current catalog. Accounts, purchases and playback require separate services. TMDB provides metadata and images. Confirm commercial rights before launch.
 

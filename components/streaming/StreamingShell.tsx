@@ -75,11 +75,24 @@ export function StreamingShell({children}: {children: React.ReactNode}) {
   const pathname = usePathname();
   const {auth, profile, signOut} = useSession();
   const router = useRouter();
+  const drawer = useRef<HTMLDetailsElement>(null);
   const childNeedsJunior = !!profile?.isKids && pathname !== juniorHref;
 
   useEffect(() => {
     if (childNeedsJunior) router.replace(juniorHref);
   }, [childNeedsJunior, router]);
+
+  useEffect(() => {
+    const closeOutside = (event: Event) => {
+      if (drawer.current?.open && !drawer.current.contains(event.target as Node)) drawer.current.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, []);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -104,13 +117,15 @@ export function StreamingShell({children}: {children: React.ReactNode}) {
         </nav>
       </aside>
       <header className="cinema-web-header">
-        <details key={"drawer-" + pathname} className="cinema-web-drawer" onKeyDown={event => {
+        <details ref={drawer} key={"drawer-" + pathname} className="cinema-web-drawer" onKeyDown={event => {
           if (event.key !== "Escape" || !event.currentTarget.open) return;
           event.currentTarget.open = false;
           event.currentTarget.querySelector("summary")?.focus();
         }}>
           <summary aria-label="Streaming menu"><NavIcon name="menu"/></summary>
-          <nav aria-label="Streaming navigation" className="cinema-web-links">
+          <nav aria-label="Streaming navigation" className="cinema-web-links" onClick={event => {
+            if ((event.target as Element).closest("a") && drawer.current) drawer.current.open = false;
+          }}>
             <ViewerLinks links={desktopLinks} pathname={pathname}/>
           </nav>
         </details>

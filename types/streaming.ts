@@ -103,6 +103,8 @@ export interface Session {
   // Opaque to the browser in production. The frontend never stores or
   // exposes access tokens; sessions are validated server-side.
   isMock: boolean;
+  /** Local viewer walkthrough only. Never grants server access. */
+  isTestViewer?: boolean;
 }
 
 export type AuthStatus =

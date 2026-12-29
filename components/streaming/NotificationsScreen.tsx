@@ -120,6 +120,7 @@ function NotificationPage({ page, accountId, onPage }: { page: number; accountId
               <section className="care-panel care-notification-empty">
                 <h2>No notifications here yet</h2>
                 <p>Account and viewing updates will appear here.</p>
+                <Link className="care-text-button" href="/account/privacy">Privacy and notification settings</Link>
               </section>
             )}
             {error && <p role="alert" className="care-error">{error}</p>}

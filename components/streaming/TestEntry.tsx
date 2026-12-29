@@ -2,13 +2,27 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { setViewer, useTestViewer } from "@/lib/test-viewer";
-import { EntryLoading, Field, PasswordField, ViewerFrame } from "./EntryUI";
+import { useState } from "react";
+import { useSession } from "@/lib/state/SessionContext";
+import { Feedback, Field, PasswordField } from "./EntryUI";
 
 export function TestSignIn() {
   const router = useRouter();
-  const viewer = useTestViewer();
+  const { authService, refresh, signOut } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  async function enter() {
+    setBusy(true);
+    setError(false);
+    try {
+      await authService.login({ email: "demo@flurzi.example", password: "preview-only" });
+      await refresh();
+      router.replace("/profiles");
+    } catch {
+      setError(true);
+      setBusy(false);
+    }
+  }
 
   return (
     <>
@@ -17,44 +31,15 @@ export function TestSignIn() {
       <div className="entry-form">
         <Field label="Email address" id="email" value="demo@flurzi.example" readOnly autoComplete="off" />
         <PasswordField value="preview-only" readOnly autoComplete="off" />
-        <button type="button" className="entry-button" onClick={() => {
-          if (viewer !== "watching") setViewer("choosing");
-          router.replace("/profiles");
-        }}>Sign in with test credentials</button>
+        {error && <Feedback error>Couldn’t open your profiles. Please try again.</Feedback>}
+        <button type="button" className="entry-button" disabled={busy} onClick={enter}>
+          {busy ? "Opening profiles…" : "Sign in with test credentials"}
+        </button>
       </div>
-      <p className="entry-switch"><Link href="/" onClick={() => setViewer("guest")}>Continue as a guest</Link></p>
+      <p className="entry-switch"><Link href="/" onClick={event => {
+        event.preventDefault();
+        void signOut().then(() => router.replace("/"));
+      }}>Continue as a guest</Link></p>
     </>
-  );
-}
-
-export function TestProfiles() {
-  const router = useRouter();
-  const viewer = useTestViewer();
-  useEffect(() => {
-    if (viewer === "guest") router.replace("/login");
-  }, [viewer, router]);
-  if (!viewer || viewer === "guest") return <div className="entry-app"><EntryLoading /></div>;
-
-  return (
-    <ViewerFrame handover action={
-      <button type="button" className="entry-text-button" onClick={() => setViewer("guest")}>Sign out</button>
-    }>
-      <section className="profile-picker">
-        <div className="entry-section-heading">
-          <h1>Who’s watching?</h1>
-          <p>Choose your profile to continue.</p>
-        </div>
-        <div className="profile-grid">
-          <button className="profile-tile" type="button" onClick={() => {
-            setViewer("watching");
-            router.replace("/");
-          }}>
-            <span className="profile-art"><span className="profile-initial" data-avatar="amber" aria-hidden="true">D</span></span>
-            <strong>Demo profile</strong>
-          </button>
-        </div>
-        <p className="entry-hint">This profile’s watchlist stays in this tab until you close it.</p>
-      </section>
-    </ViewerFrame>
   );
 }

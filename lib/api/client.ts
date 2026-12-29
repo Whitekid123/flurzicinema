@@ -1,3 +1,5 @@
+import { testLoginEnabled } from "./environment";
+import { viewerServices } from "./viewer-services";
 import {createHttpServices} from "./http-services";
 
 import {ServiceError,ErrorCodes} from "./errors";
@@ -11,6 +13,6 @@ export function unavailableServices():ServiceRegistry{
 }
 // This literal build-time branch prevents mock implementations entering release assets.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const selectedServices:ServiceRegistry=process.env.NEXT_PUBLIC_USE_MOCKS==="1"&&mockMode?require("./mocks/mockServices").mockServices:process.env.NEXT_PUBLIC_API_URL ? createHttpServices(process.env.NEXT_PUBLIC_API_URL) : unavailableServices();
+const selectedServices:ServiceRegistry=process.env.NEXT_PUBLIC_USE_MOCKS==="1"&&mockMode?require("./mocks/mockServices").mockServices:process.env.NEXT_PUBLIC_API_URL ? createHttpServices(process.env.NEXT_PUBLIC_API_URL) : testLoginEnabled ? viewerServices : unavailableServices();
 // Preserve optional operations and method binding while bounding all registry requests.
 export const streamingServices=Object.fromEntries(Object.entries(selectedServices).map(([name,service])=>[name,new Proxy(service,{get(target,key){const operation=Reflect.get(target,key);return typeof operation==='function'?(...args:unknown[])=>serviceDeadline(Promise.resolve().then(()=>operation.apply(target,args))):operation;}})])) as ServiceRegistry;

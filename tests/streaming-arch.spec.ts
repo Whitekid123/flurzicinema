@@ -13,7 +13,7 @@ test("auth screens render without credentials", async ({ page }) => {
   }
 });
 
-const accounts = Boolean(process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_USE_MOCKS === "1");
+const accounts = Boolean(process.env.NEXT_PUBLIC_ENABLE_TEST_LOGIN === "1" || process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_USE_MOCKS === "1");
 
 test("browse destinations respect account configuration", async ({ page }) => {
   for (const [route, guest] of [

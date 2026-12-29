@@ -214,7 +214,6 @@ function Spotlight({ profileId }: { profileId: string }) {
         <h2>{title.title}</h2>
         <MetadataBadges title={title}/>
         <p>{title.synopsis || title.tagline}</p>
-        <p className="collection-note">An approved video preview is unavailable for this title.</p>
         <div className="collection-actions">
           {playbackAllowed(title, entitlement) && !auth.isMock && <Link className="cinema-button is-primary" href={viewingOptionsHref(title.id)}>Watch now</Link>}
           <Link className="cinema-button" href={titleHref(title)}>More info</Link>

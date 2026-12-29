@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { premiumPlans } from "@/lib/premium-plans";
+import { testLoginEnabled } from "@/lib/api/environment";
 import { useSession } from "@/lib/state/SessionContext";
 import { RequireAuth } from "./RequireAuth";
 
@@ -19,7 +20,7 @@ const operationsAreas = ["Catalogue", "Pricing", "Subscriptions", "Coin ledger",
 
 export function CinemaOperations() {
   const { auth, profile } = useSession();
-  const canView = !profile?.isKids && !auth.isMock && auth.user?.roles.includes("admin");
+  const canView = !testLoginEnabled && !profile?.isKids && !auth.isMock && auth.user?.roles.includes("admin");
 
   return (
     <RequireAuth>
@@ -53,7 +54,7 @@ export function CinemaOperations() {
         <main className="cinema-operations wrap" id="main">
           <h1>Cinema Operations</h1>
           <p>This page is available to authorized staff.</p>
-          <Link href="/">Return to Flurzi Cinema</Link>
+          <Link href="/browse">Return to Flurzi Cinema</Link>
         </main>
       )}
     </RequireAuth>

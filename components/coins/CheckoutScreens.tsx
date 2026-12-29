@@ -46,7 +46,7 @@ export function CoinCheckoutScreen({ packId }: { packId?: string }) {
         </section>
       </> : <section className="coin-box">
         <h2>{preview ? "Choose a coin pack" : "Checkout unavailable"}</h2>
-        <ServiceNotice>{preview ? "Select an example pack to review a checkout quote." : "A connected provider and a verified price quote are required before checkout."}</ServiceNotice>
+        <ServiceNotice>{preview ? "Select an example pack to review a checkout quote." : "Coin purchases are currently unavailable."}</ServiceNotice>
         <CoinLink href="/coins/store">Back to Get Coins</CoinLink>
       </section>}
     </>
@@ -64,7 +64,7 @@ export function CoinResultScreen({ state, packId }: { state: CoinPaymentStatus; 
       <CoinHeading title="Payment status" description="Review the status of a coin pack purchase."/>
       {!preview || !pack ? (
         <StatusPanel title="No payment status available" icon="…" accent="pending" actions={back}>
-          <p>{preview ? "Select a pack from the store to review example states." : "A connected provider must verify payment status."}</p>
+          <p>{preview ? "Select a pack from the store to review example states." : "No payment has been confirmed."}</p>
         </StatusPanel>
       ) : state === "complete" ? (
         <StatusPanel title="Purchase complete · example" icon="✓" accent="success" actions={<><CoinLink href="/browse" primary>Continue to Flurzi Cinema</CoinLink><CoinLink href="/coins/activity">View coin activity</CoinLink></>}>

@@ -26,7 +26,7 @@ export function RewardAdsScreen({ example }: { example?: "player" | "complete" }
             </ol>
             <p>Up to 30 minutes from 15 eligible completed ads per day.</p>
             <CoinLink href="/rewards/ads/player" primary>View rewarded ad example</CoinLink>
-          </> : <ServiceNotice>No rewarded ads are available. Verified rewards will appear here when an eligible provider is connected.</ServiceNotice>}
+          </> : <ServiceNotice>No rewarded ads are available at the moment.</ServiceNotice>}
         </section>
         <section className="coin-box">
           <h2>How it works</h2>
@@ -73,11 +73,11 @@ export function StreakScreen() {
             {streakRewards.map((reward, index) => <li key={index} data-claimed={index < 3}><span>Day {index + 1}</span><strong aria-label={index < 3 ? "Claimed in the example" : "Unclaimed in the example"}>{index < 3 ? "✓" : "C"}</strong><small>{reward} coins</small></li>)}
           </ol>
           <p>Illustrative weekly total: 50 coins.</p>
-        </> : <ServiceNotice>Your streak and eligibility will appear when verified reward activity is connected.</ServiceNotice>}
+        </> : <ServiceNotice>Daily streaks are currently unavailable.</ServiceNotice>}
       </section>
       <section className="coin-box coin-spaced">
         <h2>Streak rules</h2>
-        <p>Proposed schedule: one reward per account per day based on eligible verified activity. A missed day resets the seven-day cycle. Streak coins are promotional.</p>
+        <p>When available, you can earn one reward per account each day through eligible activity. A missed day resets the seven-day cycle. Streak coins are promotional.</p>
         <div className="coin-actions"><CoinLink href="/rewards/ads">Watch &amp; Earn</CoinLink><CoinLink href="/coins">Back to My Coins</CoinLink></div>
       </section>
     </>

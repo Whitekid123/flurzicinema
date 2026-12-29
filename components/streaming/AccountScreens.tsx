@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { testLoginEnabled } from "@/lib/api/environment";
 import {DataBudgetCalculator} from "./DataSense";
 import {useState,useEffect,useRef,type FormEvent} from "react";
 import {useSession} from "@/lib/state/SessionContext";
@@ -13,8 +14,9 @@ const settingsLinks = [
   { title: "Devices", description: "Review signed-in sessions", href: "/account/devices", action: "View devices" },
   { title: "Playback preferences", description: "Audio, captions, quality and autoplay", href: "/account/preferences", action: "Manage" },
   { title: "Parental controls", description: "Manage age restrictions and PINs", href: "/account/parental", action: "Manage" },
-  { title: "Privacy and notifications", description: "Data, consent and communications", href: "/account/privacy", action: "Manage" },
-  { title: "Help & support", description: "Find answers or contact support", href: "/help", action: "Get help" },
+  { title: "Notifications", description: "Account and viewing updates", href: "/account/notifications", action: "View inbox" },
+  { title: "Privacy", description: "Data, consent and communications", href: "/account/privacy", action: "Manage" },
+  { title: "Help & support", description: "Find answers and troubleshooting tips", href: "/help", action: "Get help" },
 ];
 
 export function AccountOverview() {
@@ -29,7 +31,7 @@ export function AccountOverview() {
       <div className="account-settings-identity">
         <ResourceView resource={account}>{value => (
           <>
-            <div><h2>{value.displayName || profile?.name || "Your account"}</h2><p>{value.email}</p></div>
+            <div><h2>{value.displayName || profile?.name || "Your account"}</h2><p>{testLoginEnabled ? "Signed in on this tab" : value.email}</p></div>
             <Link className="account-button" href="/account/details">Edit account details</Link>
           </>
         )}</ResourceView>
@@ -50,11 +52,52 @@ export function AccountOverview() {
     </>
   );
 }
-export function AccountDetails(){
- const {auth,authService}=useSession();const account=useAccountResource(()=>authService.getAccount().then(a=>ownedAccount(a,auth.account!.id)),[authService,auth.account?.id]);
- return <><AccountHeading eyebrow="ACCOUNT DETAILS" title="Account details">Manage your display name, email address and account information.</AccountHeading><ResourceView resource={account}>{a=><><SettingsSection title="Account identity"><AccountDetailRow label="Display name" value={a.displayName||"Not supplied"}/><AccountDetailRow label="Email address" value={a.email}/><AccountDetailRow label="Email verification" value={a.emailVerified?"Verified"+(auth.isMock?"":""):"Not verified"}/>{a.locale&&<AccountDetailRow label="Account locale" value={a.locale}/>} {a.region&&<AccountDetailRow label="Account region" value={a.region}/>}</SettingsSection>
- {authService.updateAccount?<DisplayNameEditor initial={a.displayName||""} save={async displayName=>{const updated=ownedAccount(await deadline(authService.updateAccount!({displayName})),a.id);account.replace(updated);}}/>:<Unavailable title="Account editing is currently unavailable">Your details are available to view. Please try again later to make changes.</Unavailable>}
- <Unavailable title="Email changes need verification">Changing an account email requires a secure verification workflow. It is not available here yet.</Unavailable><p className="account-footnote">{auth.isMock?"These are development account details. No real account was created.":"Account changes must be confirmed before they appear here."}</p></>}</ResourceView></>;
+export function AccountDetails() {
+  const { auth, authService } = useSession();
+  const account = useAccountResource(
+    () => authService.getAccount().then(value => ownedAccount(value, auth.account!.id)),
+    [authService, auth.account?.id],
+  );
+  return (
+    <>
+      <AccountHeading eyebrow="ACCOUNT DETAILS" title="Account details">
+        {testLoginEnabled
+          ? "Change your display name for this tab. Your changes last until you close it."
+          : "Manage your display name, email address and account information."}
+      </AccountHeading>
+      <ResourceView resource={account}>{value => (
+        <>
+          <SettingsSection title="Account identity">
+            <AccountDetailRow label="Display name" value={value.displayName || "Not supplied"} />
+            {!testLoginEnabled && (
+              <>
+                <AccountDetailRow label="Email address" value={value.email} />
+                <AccountDetailRow label="Email verification" value={value.emailVerified ? "Verified" : "Not verified"} />
+              </>
+            )}
+            {value.locale && <AccountDetailRow label="Account locale" value={value.locale} />}
+            {value.region && <AccountDetailRow label="Account region" value={value.region} />}
+          </SettingsSection>
+          {authService.updateAccount ? (
+            <DisplayNameEditor initial={value.displayName || ""} save={async displayName => {
+              const updated = await deadline(authService.updateAccount!({ displayName }));
+              account.replace(ownedAccount(updated, value.id));
+            }} />
+          ) : (
+            <Unavailable title="Account editing is currently unavailable">
+              Your details are available to view. Please try again later to make changes.
+            </Unavailable>
+          )}
+          {!testLoginEnabled && (
+            <>
+              <Unavailable title="Email changes need verification">Changing your email address is currently unavailable.</Unavailable>
+              <p className="account-footnote">{auth.isMock ? "These are development account details. No real account was created." : "Account changes must be confirmed before they appear here."}</p>
+            </>
+          )}
+        </>
+      )}</ResourceView>
+    </>
+  );
 }
 function DisplayNameEditor({initial,save}:{initial:string;save:(value:string)=>Promise<void>}){
  const [value,setValue]=useState(initial),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
@@ -154,7 +197,7 @@ function PlaybackPreferences({ profile }: { profile: ViewerProfile }) {
       if (!mounted.current) return;
       setProfile(updated);
       reset(updated.preferences);
-      setMessage(auth.isMock ? "Preferences saved for this preview session." : "Preferences saved.");
+      setMessage(testLoginEnabled ? "Preferences saved for this tab." : auth.isMock ? "Preferences saved for this preview session." : "Preferences saved.");
     } catch (reason) {
       if (!mounted.current) return;
       reset(current);
@@ -190,7 +233,7 @@ function PlaybackPreferences({ profile }: { profile: ViewerProfile }) {
           <div className="account-playback-options">
             <label><input type="checkbox" checked={autoplay} onChange={event => setAutoplay(event.target.checked)} disabled={busy} /> Save autoplay preference</label>
             <label><input type="checkbox" checked={subtitles !== "off" && Boolean(subtitles)} onChange={event => toggleCaptions(event.target.checked)} disabled={busy} /> Enable preferred subtitles by default</label>
-            <label><input type="checkbox" disabled /> Play Spotlight previews muted <small>Unavailable</small></label>
+            <label><input type="checkbox" disabled /> Mute Spotlight clips <small>Unavailable</small></label>
           </div>
           <p className="account-footnote">The player uses preferred audio and subtitles when matching tracks are available. Set playback speed in the player. Video quality and autoplay are saved as profile preferences.</p>
           {error && <Feedback error>{error}</Feedback>}

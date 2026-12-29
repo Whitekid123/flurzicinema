@@ -8,7 +8,7 @@ const key = "flurzi:test-viewer";
 const event = "flurzi:viewer-changed";
 let inMemory: Viewer | undefined;
 
-function readViewer(): Viewer {
+export function readViewer(): Viewer {
   if (!testLoginEnabled) return "guest";
   if (inMemory) return inMemory;
   try {

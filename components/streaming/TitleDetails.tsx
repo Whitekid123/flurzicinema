@@ -88,7 +88,7 @@ function ProfileTitle({ id, profileId, isKids }: { id: string; profileId: string
           {title.mediaType === "series" && (seriesProgress || firstEpisode) && <Link className="cinema-button is-primary" href={watchHref(title.id, seriesProgress?.episodeId ?? firstEpisode?.id)}>
             {seriesProgress ? "Continue watching" : "Watch episode " + firstEpisode?.episodeNumber}
           </Link>}
-          {title.mediaType === "series" && <a className="cinema-button" href="#title-episodes">Explore episodes</a>}
+          {title.mediaType === "series" && title.seasons.length > 0 && <a className="cinema-button" href="#title-episodes">Explore episodes</a>}
           <WatchlistButton title={title} control={watchlist.control(title)} />
           <button className="cinema-button" type="button"
             onClick={() => setShare(new URL(titleHref(title), window.location.origin).href)}>
@@ -105,7 +105,7 @@ function ProfileTitle({ id, profileId, isKids }: { id: string; profileId: string
       {issues.length > 0 && <DiscoveryNotice action={resource.retry}>Could not load {issues.join(" and ")}.</DiscoveryNotice>}
       <StoryLensEntry title={title} />
       <DataSenseTitle title={title} />
-      {title.mediaType === "series" &&
+      {title.mediaType === "series" && title.seasons.length > 0 &&
         <SeriesEpisodes series={title} isMock={auth.isMock} isKids={isKids} entitlement={entitlement} progress={progress} />}
       <TitleAbout title={title} />
       {related.length > 0 &&

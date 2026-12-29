@@ -22,21 +22,32 @@ for (const width of [320, 390, 1440]) {
     await expect(page).toHaveURL("/profiles");
     await expect(page.locator("h1")).toHaveText("Who’s watching?");
     await page.getByRole("button", { name: "Demo profile" }).click();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/browse");
     await page.reload();
-    await expect(header.getByRole("link", { name: "My profile" })).toBeVisible();
+    const profile = page.getByRole("button", { name: /profile menu/i });
+    await expect(profile).toBeVisible();
+    await expect(page.locator(".cinema-web")).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/\bdemo\b|development preview|The Quiet Beyond/i);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (process.env.TMDB_E2E === "1") {
-      const hero = page.getByRole("region", { name: "Featured movies" });
-      await expect(hero.locator("h1")).toBeVisible();
-      await hero.getByRole("button", { name: "Movie details" }).click();
-      await page.getByRole("button", { name: "Add to watchlist" }).click();
-      await expect(page.getByRole("dialog")).toContainText("Saved to your watchlist in this tab.");
-      await page.goto("/explore?saved=1");
-      await expect(page.locator("#catalog article")).toHaveCount(1);
+      const hero = page.getByRole("region", { name: "Featured titles" });
+      await expect(hero.locator("h2")).toBeVisible({ timeout: 20000 });
+      const title = await hero.locator("h2").innerText();
+      const image = hero.locator("img").first();
+      await expect(image).toHaveAttribute("src", /^https:\/\/image\.tmdb\.org\//);
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth), {timeout:15000}).toBeGreaterThan(0);
+      await hero.getByRole("button", { name: /^Add .* to My List$/ }).click();
+      await expect(hero.getByRole("button", { name: /^Remove .* from My List$/ })).toBeVisible();
+      await hero.getByRole("link", { name: "More info" }).click();
+      await expect(page).toHaveURL(/\/browse\/title\/tmdb-movie-/);
+      await expect(page.locator("main h1")).toHaveText(title);
+      await page.getByRole("link", { name: "My Cinema", exact: true }).filter({ visible: true }).first().click();
+      await expect(page).toHaveURL("/browse/my-cinema");
+      await expect(page.locator("main")).toContainText(title);
+      await page.reload();
+      await expect(page.locator("main")).toContainText(title);
     }
-    await header.getByRole("link", { name: "My profile" }).click();
+    await profile.click();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL("/login");
     await page.goto("/profiles");
@@ -59,4 +70,18 @@ test("mobile menu and previous sign-in links reach the test login", async ({ pag
     await expect(page).toHaveURL("/login");
     await expect(page.getByRole("button", { name: "Sign in with test credentials" })).toBeVisible();
   }
+});
+
+test("deep links enter the requested internal screen and sign-out closes access", async ({ page }) => {
+  await page.goto("/browse/series");
+  await expect(page).toHaveURL("/login");
+  await page.getByRole("button", { name: "Sign in with test credentials" }).click();
+  await page.getByRole("button", { name: /Demo profile/ }).click();
+  await expect(page).toHaveURL("/browse/series");
+  await expect(page.locator("main h1")).toContainText("Series");
+  await page.getByRole("button", { name: /profile menu/i }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/browse");
+  await expect(page).toHaveURL("/login");
 });

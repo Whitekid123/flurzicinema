@@ -16,7 +16,7 @@ export function WalletScreen() {
           {preview ? <>
             <p className="coin-amount"><CoinMark/> 1,250</p>
             <p>About 12h 30m of standard viewing at the illustrative rate.</p>
-          </> : <ServiceNotice>Your viewing balance is unavailable until the coin service is connected.</ServiceNotice>}
+          </> : <ServiceNotice>Your coin balance is currently unavailable.</ServiceNotice>}
           <div className="coin-actions"><CoinLink href="/coins/store" primary>Get coins</CoinLink><CoinLink href="/coins/activity">Coin activity</CoinLink></div>
         </section>
         <section className="coin-box">
@@ -29,12 +29,12 @@ export function WalletScreen() {
       <div className="coin-grid">
         <section className="coin-box">
           <h3>Watch &amp; Earn</h3>
-          <p>{preview ? "7 of 15 example ads completed today · 14 minutes" : "See how rewarded viewing will work."}</p>
+          <p>{preview ? "7 of 15 example ads completed today · 14 minutes" : "Learn how rewarded viewing works."}</p>
           <CoinLink href="/rewards/ads" primary>Watch &amp; Earn</CoinLink>
         </section>
         <section className="coin-box">
           <h3>Cinema Streak</h3>
-          <p>{preview ? "3 days in a row in the example cycle" : "See the provisional daily reward schedule."}</p>
+          <p>{preview ? "3 days in a row in the example cycle" : "See how daily streaks work."}</p>
           <CoinLink href="/rewards/streak">View streak</CoinLink>
         </section>
       </div>
@@ -69,8 +69,8 @@ export function CoinStoreScreen() {
             </article>
           ))}
         </div>
-      </> : <section className="coin-box"><h2>Coin packs are unavailable</h2><ServiceNotice>Approved pricing and the payment provider are required before coin packs can be bought.</ServiceNotice></section>}
-      <p className="coin-footnote">The web handover specifies a £5 minimum top-up for the UK. Unused purchased credits can be eligible for a refund. Promotional coins have no cash redemption value.</p>
+      </> : <section className="coin-box"><h2>Coin packs are unavailable</h2><ServiceNotice>You can still review your coin activity and refund eligibility.</ServiceNotice></section>}
+      <p className="coin-footnote">Unused purchased credits may qualify for a refund. Promotional coins have no cash redemption value.</p>
       <div className="coin-actions"><CoinLink href="/coins">Back to My Coins</CoinLink><CoinLink href="/coins/refund">Refund eligibility</CoinLink></div>
     </>
   );
@@ -106,14 +106,13 @@ export function ActivityScreen() {
             </li>
           ))}
         </ul> : <ServiceNotice>No example entries for this filter.</ServiceNotice>
-        : <ServiceNotice>Account activity and receipts will appear when the coin service is connected.</ServiceNotice>}
+        : <ServiceNotice>Coin activity and receipts are currently unavailable.</ServiceNotice>}
         <div className="coin-actions">
           <CoinLink href="/coins/refund">Request a refund</CoinLink>
           {preview && <a className="cinema-button" href={exampleActivityDownload} download="flurzi-example-coin-activity.csv">Download example activity</a>}
           <CoinLink href="/coins">Back to My Coins</CoinLink>
         </div>
       </section>
-      <p className="coin-footnote">Downloadable account activity requires a connected ledger.</p>
     </>
   );
 }
@@ -143,7 +142,7 @@ export function RefundScreen() {
           <p>Illustrative estimate from the original £20.00 payment. The payment provider will verify unused principal and any adjustments to unused bonus credits.</p>
           <ServiceNotice>Submitting refund requests requires a connected provider.</ServiceNotice>
         </section>
-      </div> : <section className="coin-box"><h2>No purchase records available</h2><ServiceNotice>Refund eligibility, quotes and submission require a connected payment provider.</ServiceNotice></section>}
+      </div> : <section className="coin-box"><h2>No purchase records available</h2><ServiceNotice>Refunds require an eligible purchase. Refund requests are currently unavailable.</ServiceNotice></section>}
       <div className="coin-actions coin-spaced"><CoinLink href="/coins/activity">View coin activity</CoinLink><CoinLink href="/coins">Back to My Coins</CoinLink></div>
     </>
   );
