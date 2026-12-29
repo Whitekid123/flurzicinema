@@ -1,8 +1,29 @@
-import { Attribution } from "@/components/tmdb/Attribution";
-import {OfficialBrandArt} from "@/components/ui/OfficialBrandArt";
 import Link from "next/link";
+import { Attribution } from "@/components/tmdb/Attribution";
 import { Artwork } from "@/components/ui/Artwork";
-import { getPublicTitles } from "@/lib/catalog/provider";
-import { Breadcrumbs, PageIntro, PublicInvitation } from "@/components/public/Primitives";
-export const metadata={title:"About the concept · Flurzi Cinema"};
-export default async function Page(){const title=(await getPublicTitles())[1];return <><div className="wrap"><Breadcrumbs items={[{label:"About"}]}/><PageIntro eyebrow="FOR THE LOVE OF THE STORY" title="Cinema is a place" emphasis="you carry with you." description="Flurzi Cinema is a product concept built around a simple belief: discovering a story should feel as considered as watching it."/></div>{title&&<div className="public-about-art"><Artwork src={title.backdrop} alt={`Concept artwork for ${title.title}`} fill sizes="100vw"/><span className="public-card-shade"/></div>}<div className="wrap"><section className="public-split"><h2>Less noise.<br/><span className="muted-serif">More feeling.</span></h2><div className="public-prose"><p>We are exploring a more thoughtful way to encounter films: through a mood, a point of view, a shared moment. The vision brings cinematic presentation and useful discovery together.</p><p>This public website makes that direction tangible. It is a frontend concept, rather than an announcement of a launched streaming service, licensed catalog or confirmed partnerships.</p><Link className="text-link" href="/features">Explore the experience</Link></div></section><OfficialBrandArt/><section className="public-values" aria-label="Our creative direction">{[["Discovery with intention","Make space for unexpected perspectives, rather than an endless wall of noise."],["Connection through stories","Imagine a movie night that feels close, even when people are far apart."],["Care in every frame","Balance expressive visuals with clarity, accessibility and a calm viewing experience."]].map(([h,p])=><div data-public-reveal key={h}><h3>{h}</h3><p>{p}</p></div>)}</section><section className="public-section public-prose"><h2>What comes next.</h2><p>The next phase will connect approved content, account services and licensed playback. The public website shows the intended experience while those foundations are developed separately.</p><h3>Content & credits</h3><p>The demo catalog pairs fictional titles with concept artwork and stock photography. Weekly charts, theatrical releases, ratings and movie artwork come from TMDB when connected. A listing does not indicate streaming or download availability on Flurzi.</p><Attribution/></section></div><PublicInvitation/></>}
+import { getMovieShelves } from "@/lib/tmdb/server";
+import { getMovieCatalogue } from "@/lib/tmdb";
+
+export const metadata = { title: "About · Flurzi Cinema" };
+export const revalidate = 3600;
+
+export default async function Page() {
+  const shelves = await getMovieShelves();
+  const title = shelves?.trending.find(item => item.backdrop) ?? (await getMovieCatalogue()).titles[0];
+  return (
+    <div className="wrap">
+      <section className="public-section">
+        <h1>About Flurzi Cinema</h1>
+        <p className="public-lead">Discover films in theaters, follow the week’s trending series and save a shortlist for your next movie night.</p>
+      </section>
+      {title && <div className="public-about-art"><Artwork src={title.backdrop} alt={title.title} fill sizes="90vw" /></div>}
+      <section className="public-section public-prose">
+        <h2>How the charts work</h2>
+        <p>We show TMDB’s weekly rankings alongside films in theaters and series currently on the air. Ratings come from TMDB viewers and use a ten-point scale.</p>
+        <p>Browse the <Link className="text-link" href="/explore">collection</Link> to find a title and save it in this browser. Listings provide information and artwork. Streaming and downloads are unavailable.</p>
+        <h3>Credits</h3>
+        <Attribution />
+      </section>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getAndroidDiscovery, getMovieShelves } from "@/lib/tmdb/server";
+import { getAndroidDiscovery, getMovieShelves, getTmdbShelves } from "@/lib/tmdb/server";
+import { getSeriesShelves } from "@/lib/tmdb/tv";
 
 vi.mock("server-only", () => ({}));
 
@@ -32,7 +33,7 @@ function stubFeeds(feeds: Record<string, unknown>) {
   return request;
 }
 
-describe("TMDB movie discovery", () => {
+describe("TMDB discovery", () => {
   it("combines Android pages while preserving independent rankings", async () => {
     const request = stubFeeds({
       "/3/configuration": { images },
@@ -59,7 +60,49 @@ describe("TMDB movie discovery", () => {
     const request = stubFeeds({});
     vi.stubEnv("TMDB_READ_ACCESS_TOKEN", " ");
     expect(await getMovieShelves()).toBeNull();
+    expect(await getSeriesShelves()).toBeNull();
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it("uses the series feeds, first air date, TV genres and TV source links", async () => {
+    const series = {
+      id: 5, adult: false, name: "Test Series", first_air_date: "2023-05-01",
+      poster_path: "/poster.jpg", genre_ids: [10765],
+    };
+    stubFeeds({
+      "/3/trending/tv/week": { results: [{ ...series, media_type: "tv" }] },
+      "/3/tv/on_the_air": { results: [{ ...series, id: 9 }] },
+      "/3/configuration": { images },
+      "/3/genre/tv/list": { genres: [{ id: 10765, name: "Sci-Fi & Fantasy" }] },
+    });
+    const shelves = await getSeriesShelves();
+    expect(shelves?.trending).toMatchObject([{
+      id: 5, title: "Test Series", mediaType: "tv", releaseDate: "2023-05-01",
+      genres: ["Sci-Fi & Fantasy"], poster: "https://image.tmdb.org/t/p/w500/poster.jpg",
+    }]);
+    expect(shelves?.nowPlaying).toMatchObject([{ id: 9, mediaType: "tv" }]);
+  });
+
+  it("keeps available series when one feed fails and excludes adult or mismatched records", async () => {
+    const series = { id: 7, adult: false, name: "Test Series" };
+    stubFeeds({
+      "/3/trending/tv/week": new Error("Timeout"),
+      "/3/tv/on_the_air": { results: [
+        { ...series, id: 2, adult: true }, { ...series, id: 3, media_type: "movie" }, movie, series,
+      ] },
+    });
+    const shelves = await getSeriesShelves();
+    expect(shelves?.trending).toEqual([]);
+    expect(shelves?.nowPlaying).toMatchObject([{ id: 7, mediaType: "tv" }]);
+  });
+
+  it("keeps upcoming movies separate from those in theaters", async () => {
+    stubFeeds({
+      "/3/movie/now_playing": { results: [movie] },
+      "/3/movie/upcoming": { results: [{ ...movie, id: 4 }] },
+    });
+    const premieres = await getTmdbShelves("movie", "movie/upcoming");
+    expect(premieres?.nowPlaying).toMatchObject([{ id: 4 }]);
   });
 
   it("keeps credentials in the request header and returns only movie metadata in source order", async () => {

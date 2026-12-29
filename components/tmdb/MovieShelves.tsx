@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
+import { SaveStory } from "@/components/public/DetailControls";
 import { ContentRow } from "@/components/streaming/ContentUI";
 import { Artwork } from "@/components/ui/Artwork";
 import { Modal } from "@/components/ui/Modal";
@@ -41,7 +42,8 @@ export function MovieDialog({ movie, onClose }: { movie: Movie | null; onClose: 
           {movie.genres.length > 0 && <span>{movie.genres.join(" · ")}</span>}
         </div>
         {movie.overview && <p>{movie.overview}</p>}
-        <a href={`https://www.themoviedb.org/movie/${movie.id}`} target="_blank" rel="noopener noreferrer">
+        <SaveStory id={`tmdb-${movie.mediaType ?? "movie"}-${movie.id}`} />
+        <a href={`https://www.themoviedb.org/${movie.mediaType ?? "movie"}/${movie.id}`} target="_blank" rel="noopener noreferrer">
           View on TMDB
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <path d="M3 13 13 3M4 3h9v9" />
@@ -67,7 +69,8 @@ function moveFocus(event: KeyboardEvent<HTMLButtonElement>) {
   targets[event.key]?.querySelector("button")?.focus();
 }
 
-function Shelf({ title, items, ranked, onSelect }: {
+function Shelf({ id, title, items, ranked, onSelect }: {
+  id: string;
   title: string;
   items: Movie[];
   ranked?: boolean;
@@ -75,7 +78,7 @@ function Shelf({ title, items, ranked, onSelect }: {
 }) {
   if (!items.length) return null;
   return (
-    <div id={ranked ? "trending" : "now-playing"} className={styles.shelf}>
+    <div id={id} className={styles.shelf}>
       <ContentRow title={title}>
         {items.map((movie, index) => (
           <li key={movie.id}>
@@ -109,12 +112,22 @@ function Shelf({ title, items, ranked, onSelect }: {
   );
 }
 
-export function MovieShelves({ movies }: { movies: Shelves }) {
+export function MovieShelves({
+  movies,
+  trendingTitle = "Trending This Week",
+  nowPlayingTitle = "Now Playing in Theaters",
+  ranked = true,
+}: {
+  movies: Shelves;
+  trendingTitle?: string;
+  nowPlayingTitle?: string;
+  ranked?: boolean;
+}) {
   const [selected, setSelected] = useState<Movie | null>(null);
   return (
     <div className={styles.shelves}>
-      <Shelf title="Trending This Week" items={movies.trending} ranked onSelect={setSelected} />
-      <Shelf title="Now Playing in Theaters" items={movies.nowPlaying} onSelect={setSelected} />
+      <Shelf id="trending" title={trendingTitle} items={movies.trending} ranked={ranked} onSelect={setSelected} />
+      <Shelf id="now-playing" title={nowPlayingTitle} items={movies.nowPlaying} onSelect={setSelected} />
       <MovieDialog movie={selected} onClose={() => setSelected(null)} />
     </div>
   );

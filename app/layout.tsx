@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://flurzicinema.vercel.app" : "http://localhost:3000"),
   ),
-  title: "Flurzi Cinema — Movies & TV Streaming",
+  title: "Flurzi Cinema — Movies & TV Series",
   description:
-    "Discover movies and TV series with Flurzi Cinema. Find your next story and explore a viewing experience that starts with you.",
+    "Discover movies and TV series with Flurzi Cinema. Explore weekly charts, theatrical releases and viewer ratings.",
   applicationName: "Flurzi Cinema",
   robots: { index: false, follow: false },
   openGraph: {
-    title: "Flurzi Cinema — Movies & TV Streaming",
+    title: "Flurzi Cinema — Movies & TV Series",
     description:
       "Explore movies, TV series and your next shared movie night with Flurzi Cinema.",
     type: "website",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Flurzi Cinema — Movies & TV Streaming",
+    title: "Flurzi Cinema — Movies & TV Series",
     images: ["/brand/flurzi-cinema-official.jpg"],
   },
 };

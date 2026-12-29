@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { SaveStory } from "@/components/public/DetailControls";
 import { Artwork } from "@/components/ui/Artwork";
 import { Modal } from "@/components/ui/Modal";
 import type { TmdbMovie } from "@/lib/tmdb";
@@ -24,6 +25,7 @@ function MovieDetails({ movie, close }: { movie: TmdbMovie; close: () => void })
         </p>
         {movie.genres.length > 0 && <p>{movie.genres.join(" · ")}</p>}
         {movie.overview && <p>{movie.overview}</p>}
+        <SaveStory id={`tmdb-movie-${movie.id}`} />
         <a className={styles.link} href={`https://www.themoviedb.org/movie/${movie.id}`} target="_blank" rel="noopener noreferrer">
           More on TMDB <span aria-hidden="true">↗</span>
         </a>

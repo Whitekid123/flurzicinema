@@ -13,16 +13,29 @@ test("auth screens render without credentials", async ({ page }) => {
   }
 });
 
-test("protected routes redirect to login when unauthenticated", async ({ page }) => {
-  for (const viewerRoute of ["/browse", "/browse/spotlight", "/browse/my-cinema", "/coins", "/premium", "/rewards/ads"]) {
-    await page.goto(viewerRoute);
-    await expect(page).toHaveURL(/\/login/);
+const accounts = Boolean(process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_USE_MOCKS === "1");
+
+test("browse destinations respect account configuration", async ({ page }) => {
+  for (const [route, guest] of [
+    ["/browse", "/"],
+    ["/browse/spotlight", "/explore"],
+    ["/browse/my-cinema", "/explore?saved=1"],
+    ["/browse/movies", "/movies"],
+    ["/browse/series", "/series"],
+  ]) {
+    await page.goto(route);
+    await expect(page).toHaveURL(accounts ? /\/login/ : guest);
   }
 });
 
-test("public and browse catalogs are distinct routes", async ({ page }) => {
-  await page.goto("/movies");
-  await expect(page).not.toHaveURL(/\/browse/);
-  await page.goto("/browse/movies");
-  await expect(page).toHaveURL(/\/login/);
+test("protected actions stay unavailable to guests", async ({ page }) => {
+  for (const route of ["/coins", "/premium", "/rewards/ads"]) {
+    await page.goto(route);
+    if (accounts) {
+      await expect(page).toHaveURL(/\/login/);
+    } else {
+      await expect(page.getByRole("heading", { name: /can’t connect right now/ })).toBeVisible();
+      await expect(page.getByRole("button", { name: /buy|subscribe|earn|pay now/i })).toHaveCount(0);
+    }
+  }
 });

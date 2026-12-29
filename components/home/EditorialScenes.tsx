@@ -39,7 +39,7 @@ export function EditorialSpotlight({movie, onMovie}: {movie: Movie; onMovie: (mo
   );
 }
 
-export function EditorialFinale({movie,homeClassName}:{movie:Movie;homeClassName?:string}){
+export function EditorialFinale({movie,homeClassName}:{movie:Pick<Movie, "poster" | "backdrop">;homeClassName?:string}){
  const windowRef = useRef<HTMLSpanElement>(null);
  useEffect(() => {
   const window = windowRef.current;

@@ -1,7 +1,5 @@
-import { HelpCenter } from "@/components/public/HelpCenter";
-
-export const metadata = { title: "Contact support · Flurzi Cinema" };
+import { redirect } from "next/navigation";
 
 export default function ContactSupportPage() {
-  return <HelpCenter contact/>;
+  redirect("/contact");
 }

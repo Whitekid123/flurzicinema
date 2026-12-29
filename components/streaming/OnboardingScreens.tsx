@@ -1,5 +1,6 @@
 
 "use client";
+import { titles as films } from "@/lib/tmdb-snapshot.json";
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
@@ -20,7 +21,7 @@ export function SignOutButton(){
 
 export function WelcomeScreen(){
  const {auth}=useSession();
- return <RequireAuth><AdultEntryGate><ViewerFrame handover action={<SignOutButton/>}><section className="welcome-stage"><div className="welcome-copy"><span className="entry-overline">WELCOME TO FLURZI CINEMA</span><h1>Make yourself<br/>at home.</h1><p>Movies to discover. Series to get into.<br/>A viewing experience that starts with you.</p><div className="welcome-steps"><div><span>Create your profile</span><p>Make room for your preferences.</p></div><div><span>Choose your genres</span><p>Find stories you’ll enjoy.</p></div></div><Link className="entry-button" href="/profiles">Continue setup</Link><p className="entry-hint">{auth.isMock?"Development preview. No subscription or payment is created.":"Complete setup to see your next available step."}</p></div><div className="welcome-films" aria-label="Original fictional film artwork"><div className="welcome-film welcome-film-back"><Artwork src="/images/last-train.webp" alt="Original artwork for The Last Train North" fill sizes="(max-width: 767px) 45vw, 25vw"/></div><div className="welcome-film welcome-film-front"><Artwork src="/images/quiet-beyond.webp" alt="Original artwork for The Quiet Beyond" fill sizes="(max-width: 767px) 50vw, 28vw"/></div><span className="welcome-film-note">THE FLURZI CINEMA COLLECTION</span></div></section></ViewerFrame></AdultEntryGate></RequireAuth>;
+ return <RequireAuth><AdultEntryGate><ViewerFrame handover action={<SignOutButton/>}><section className="welcome-stage"><div className="welcome-copy"><span className="entry-overline">WELCOME TO FLURZI CINEMA</span><h1>Make yourself<br/>at home.</h1><p>Movies to discover. Series to get into.<br/>A viewing experience that starts with you.</p><div className="welcome-steps"><div><span>Create your profile</span><p>Make room for your preferences.</p></div><div><span>Choose your genres</span><p>Find stories you’ll enjoy.</p></div></div><Link className="entry-button" href="/profiles">Continue setup</Link><p className="entry-hint">{auth.isMock?"Development preview. No subscription or payment is created.":"Complete setup to see your next available step."}</p></div><div className="welcome-films" aria-label="Featured films"><div className="welcome-film welcome-film-back"><Artwork src={films[0].poster} alt={films[0].title} fill sizes="(max-width: 767px) 45vw, 25vw"/></div><div className="welcome-film welcome-film-front"><Artwork src={films[1].poster} alt={films[1].title} fill sizes="(max-width: 767px) 50vw, 28vw"/></div><span className="welcome-film-note">THE FLURZI CINEMA COLLECTION</span></div></section></ViewerFrame></AdultEntryGate></RequireAuth>;
 }
 
 function AdultEntryGate({children}:{children:React.ReactNode}){
@@ -97,9 +98,9 @@ function GenrePicker({profileId,accountId,isPreview}:{profileId:string;accountId
     <div className="entry-genre-grid">
      {genres.map(genre=>{
       const pressed=selected.includes(genre.slug);
-      const artwork=genreArtKey(genre.slug);
+      const artwork=films.find(film=>film.genres.some(name=>name.toLowerCase()===genreArtKey(genre.slug)))?.backdrop;
       return <button key={genre.slug} type="button" className="entry-genre" aria-pressed={pressed} onClick={()=>setSelected(previous=>previous.includes(genre.slug)?previous.filter(slug=>slug!==genre.slug):[...previous,genre.slug])}>
-       {artwork&&<Artwork src={"/images/web-entry/"+artwork+".webp"} alt="" fill sizes="(max-width: 767px) 46vw, 245px"/>}
+       {artwork&&<Artwork src={artwork} alt="" fill sizes="(max-width: 767px) 46vw, 245px"/>}
        {pressed&&<span className="entry-genre-check" aria-hidden="true">✓</span>}
        <span className="entry-genre-name">{genre.name}</span>
       </button>;

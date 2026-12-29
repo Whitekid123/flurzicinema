@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { Artwork } from "@/components/ui/Artwork";
+import { titles } from "@/lib/tmdb-snapshot.json";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -43,7 +45,7 @@ export function JuniorScreen() {
           <h1>Cinema Junior</h1>
           <p>Stories for curious minds and little imaginations.</p>
           <section className="junior-hero" aria-labelledby="junior-hero-title">
-            <Image src="/images/junior-handover.webp" alt="" fill priority sizes="(max-width: 780px) 100vw, calc(100vw - 190px)"/>
+            <Artwork src={titles.find(item => item.title === "Toy Story")?.backdrop ?? ""} alt="" fill priority sizes="(max-width: 780px) 100vw, calc(100vw - 190px)"/>
             <div className="junior-hero-copy">
               <span>Family collection</span>
               <h2 id="junior-hero-title">Cinema Junior</h2>

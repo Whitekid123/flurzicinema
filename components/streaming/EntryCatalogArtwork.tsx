@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { Artwork } from "@/components/ui/Artwork";
-import { leadArtwork, signInArtwork, useDemoArtwork, type ArtworkSurface } from "@/lib/demo-artwork";
 
-type Slide = { id: string; title: string; src: string; href: string };
+type Slide = { id: number; title: string; src: string };
 const rotationDelay = 7000;
 const reducedMotion = "(prefers-reduced-motion: reduce)";
 
@@ -15,17 +13,7 @@ function subscribeMotion(listener: () => void) {
   return () => preference.removeEventListener("change", listener);
 }
 
-export function EntryCatalogArtwork({ artwork, candidates, demo, surface }: { artwork: Slide[]; candidates: Slide[]; demo: boolean; surface?: ArtworkSurface }) {
-  const preferences = useDemoArtwork();
-  const rotates = surface === "signIn";
-  const slides = demo && rotates
-    ? signInArtwork(artwork, candidates, preferences)
-    : demo && surface ? leadArtwork(artwork, candidates, preferences[surface]) : artwork;
-
-  return <ArtworkCarousel key={slides.map(slide => slide.id).join(",")} slides={slides} demo={demo} rotates={rotates} />;
-}
-
-function ArtworkCarousel({ slides, demo, rotates }: { slides: Slide[]; demo: boolean; rotates: boolean }) {
+export function EntryCatalogArtwork({ slides, rotates }: { slides: Slide[]; rotates: boolean }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [creditFocused, setCreditFocused] = useState(false);
@@ -57,8 +45,8 @@ function ArtworkCarousel({ slides, demo, rotates }: { slides: Slide[]; demo: boo
       </div>
       <div className="auth-catalog-controls">
         <div aria-live={playing ? "off" : "polite"} className="auth-catalog-credit">
-          {demo && <span className="auth-catalog-label">Demo artwork</span>}
-          <Link href={slide.href} onFocus={() => setCreditFocused(true)} onBlur={() => setCreditFocused(false)}>{slide.title}</Link>
+          <span className="auth-catalog-label">TMDB</span>
+          <a href={`https://www.themoviedb.org/movie/${slide.id}`} target="_blank" rel="noopener noreferrer" onFocus={() => setCreditFocused(true)} onBlur={() => setCreditFocused(false)}>{slide.title}</a>
         </div>
         {slides.length > 1 && (
           <div className="auth-catalog-picker" aria-label="Choose featured artwork" role="group">

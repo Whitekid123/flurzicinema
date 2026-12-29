@@ -1,41 +1,48 @@
-import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { getPublicTitles } from "@/lib/catalog/provider";
-import { filterCatalog, titleHref } from "@/data/catalog";
-import { demoBackdrops } from "@/data/demo-backdrops";
+import { usesDevelopmentServices } from "@/lib/api/environment";
+import { getMovieShelves } from "@/lib/tmdb/server";
+import { titles } from "@/lib/tmdb-snapshot.json";
 import { AuthFrame, EntryLoading } from "./EntryUI";
-import type { ArtworkSurface } from "@/lib/demo-artwork";
 import { EntryCatalogArtwork } from "./EntryCatalogArtwork";
 
-async function CatalogArt({ surface }: { surface?: ArtworkSurface }) {
-  const demo = !process.env.FLURZI_CATALOG_API_URL;
-  if (!demo) await connection();
+type EntrySurface = "signIn" | "signUp";
 
-  const titles = demo
-    ? filterCatalog()
-    : await getPublicTitles({ timeoutMs: 2500, revalidate: 300 }).catch(() => []);
-  const artwork = titles
-    .filter(title => title.backdrop || title.poster)
-    .sort((a, b) => Number(b.featured) - Number(a.featured) ||
-      Number(Boolean(b.backdrop)) - Number(Boolean(a.backdrop)))
-    .map(title => ({
-      id: title.id,
-      title: title.title,
-      src: title.backdrop || title.poster,
-      href: titleHref(title),
+async function CatalogArt({ surface }: { surface?: EntrySurface }) {
+  const charts = await getMovieShelves();
+  const featured = charts?.trending.length ? charts.trending : charts?.nowPlaying;
+  const slides = (featured?.length ? featured : titles)
+    .filter(movie => movie.backdrop || movie.poster)
+    .slice(0, 4)
+    .map(movie => ({
+      id: movie.id,
+      title: movie.title,
+      src: movie.backdrop || movie.poster,
     }));
-
-  const defaults = (demo ? artwork.filter(item => Object.hasOwn(demoBackdrops, item.id)) : artwork).slice(0, 4);
-  return defaults.length ? <EntryCatalogArtwork artwork={defaults} candidates={demo && surface ? artwork : defaults} demo={demo} surface={surface} /> : null;
+  return slides.length ? (
+    <EntryCatalogArtwork key={slides.map(slide => slide.id).join(",")} slides={slides} rotates={surface === "signIn"} />
+  ) : null;
 }
 
-export function AccountEntry({ children, surface }: { children: ReactNode; surface?: ArtworkSurface }) {
+export function AccountEntry({ children, surface }: { children: ReactNode; surface?: EntrySurface }) {
+  const accountsEnabled = Boolean(process.env.NEXT_PUBLIC_API_URL) || usesDevelopmentServices(
+    process.env.NODE_ENV, process.env.NEXT_PUBLIC_USE_MOCKS, process.env.NEXT_PUBLIC_FLURZI_CHANNEL,
+  );
+
   return (
-    <AuthFrame
-      catalogEnabled={Boolean(process.env.FLURZI_CATALOG_API_URL)}
-      artwork={<Suspense fallback={null}><CatalogArt surface={surface} /></Suspense>}
-    >
-      <Suspense fallback={<EntryLoading />}>{children}</Suspense>
+    <AuthFrame catalogEnabled artwork={<Suspense fallback={null}><CatalogArt surface={surface} /></Suspense>}>
+      {accountsEnabled ? (
+        <Suspense fallback={<EntryLoading />}>{children}</Suspense>
+      ) : (
+        <>
+          <h1>{surface === "signUp" ? "Sign-up" : surface === "signIn" ? "Sign-in" : "Account access"} is unavailable</h1>
+          <p className="entry-intro">You can still browse new releases, weekly charts and series without an account.</p>
+          <div className="entry-form">
+            <Link className="entry-button" href="/movies">Browse movies</Link>
+            <Link className="entry-button secondary" href="/series">Browse series</Link>
+          </div>
+        </>
+      )}
     </AuthFrame>
   );
 }

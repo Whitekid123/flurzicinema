@@ -1,4 +1,4 @@
-import { movies } from "../../../data/movies";
+import { movies } from "./movies";
 // DEV MOCK DATA — NOT PRODUCTION. Fictional titles only, for Codex/UI work
 // and tests. Never describe this as production auth, catalog or licensing.
 import type { CatalogTitle, SubscriptionPlan, ViewerProfile } from "@/types/streaming";
@@ -55,7 +55,7 @@ const initialTitles: CatalogTitle[] = [
     genres: [{ id: "g-mystery", name: "Mystery", slug: "mystery" }],
     cast: [{ id: "c-1", name: "Demo Cast One", role: "cast" }],
     releaseYear: 2026,
-    artwork: { posterUrl: "/images/quiet-beyond.webp", backdropUrl: "/images/quiet-beyond.webp" },
+    artwork: { posterUrl: "", backdropUrl: "" },
     availability: baseAvailability,
     isLicensedForPlayback: false,
     featured: true,
@@ -70,7 +70,7 @@ const initialTitles: CatalogTitle[] = [
     genres: [{ id: "g-drama", name: "Drama", slug: "drama" }],
     cast: [],
     releaseYear: 2025,
-    artwork: { posterUrl: "/images/velvet-hours.webp", backdropUrl: "/images/velvet-hours.webp" },
+    artwork: { posterUrl: "", backdropUrl: "" },
     availability: baseAvailability,
     isLicensedForPlayback: false,
     seasons: [
@@ -86,7 +86,7 @@ const initialTitles: CatalogTitle[] = [
   },
 ];
 
-// Map only approved fictional artwork/content into streaming-domain fixtures.
+// Metadata-only records for service tests.
 export const mockTitles: CatalogTitle[] = movies.map(movie=>{
  const fixture=initialTitles.find(t=>t.id==="mock-"+movie.id);
  const base={id:"mock-"+movie.id,slug:fixture?.slug||movie.id,title:movie.title,synopsis:movie.synopsis,genres:movie.genre.split(" / ").map(name=>({id:"g-"+name.toLowerCase(),name,slug:name.toLowerCase()})),cast:[],releaseYear:movie.releaseYear,artwork:{posterUrl:movie.poster,backdropUrl:movie.backdrop},availability:baseAvailability,isLicensedForPlayback:false,featured:movie.featured};

@@ -5,12 +5,15 @@ test("projection controls and matching artwork remain visible with reduced motio
  await page.setViewportSize({width:1440,height:1000});
  await ready(page);
  const room=page.locator("[data-projection-room]");
- await expect(room.getByRole("heading",{name:"The Quiet Beyond",exact:true})).toBeVisible();
+ await expect(room.locator("#cinema-title")).toHaveText(/.+/);
  await page.emulateMedia({reducedMotion:"reduce"});
  await expect(room).toHaveAttribute("data-renderer","still");
  await expect(room.getByRole("button",{name:"Pause motion"})).toHaveCount(0);
- await room.getByRole("button",{name:"The Last Train North",exact:true}).click();
- await expect(room.getByRole("link",{name:"View film details: The Last Train North"})).toHaveAttribute("href","/movies/last-train");
+ const frame=room.locator("[data-motion-playing] button[aria-label][aria-pressed]").nth(2);
+ const title=await frame.getAttribute("aria-label");
+ await frame.click();
+ await expect(room.locator("#cinema-title")).toHaveText(title!);
+ await expect(room.getByRole("link",{name:"View film details: "+title})).toHaveAttribute("href",/^\/movies\/tmdb-movie-\d+$/);
 });
 test("film imagery crosses the whole hero and can be paused", async ({page}) => {
  await page.setViewportSize({width:1440,height:1000});
@@ -59,27 +62,30 @@ test("film cards animate inside their row and reverse without pinning the page",
   await scroll(page, start + length / 2);
   expect(await sample()).toEqual(middle);
   await page.emulateMedia({reducedMotion: "reduce"});
-  await page.getByRole("button", {name: "View title: The Last Train North"}).click();
-  await expect(page.getByRole("dialog", {name: "The Last Train North"})).toBeVisible();
+  const card=cards.nth(1);
+  const title=await card.locator("strong").textContent();
+  await card.click();
+  await expect(page.getByRole("dialog", {name: title!,exact:true})).toBeVisible();
 });
 
-test("feature tabs switch in place while wheel scroll keeps moving down the page", async ({page}) => {
+test("gallery controls remain in place and let the page scroll", async ({page}) => {
   await page.setViewportSize({width: 1440, height: 900});
   await ready(page);
-  const tabs = page.getByRole("tablist", {name: "Explore Flurzi features"});
-  await tabs.scrollIntoViewIfNeeded();
+  const gallery = page.getByRole("region", {name:"Scene gallery"});
+  const pause = gallery.getByRole("button", {name:"Pause gallery"});
+  await pause.scrollIntoViewIfNeeded();
+  await pause.click();
+  await expect(gallery.locator("[data-scene-wall]")).toHaveAttribute("data-running","false");
   const before = await page.evaluate(() => scrollY);
-  for (const label of ["StoryMatch", "StoryLens", "DataSense", "Cinema Rooms"]) {
-    const tab = tabs.getByRole("tab", {name: label, exact: true});
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel", {name: label, exact: true})).toBeVisible();
-    expect(await page.evaluate(() => scrollY)).toBe(before);
-  }
+  const scenes=gallery.locator("[data-scene-wall] strong");
+  const next=await scenes.nth(1).textContent();
+  await gallery.getByRole("button", {name:"Next scenes"}).click();
+  await expect(scenes.first()).toHaveText(next!);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
   await page.mouse.move(20, 350);
   await page.mouse.wheel(0, 360);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before + 360, 0);
-  await expect(tabs.getByRole("tab", {name: "Cinema Rooms", exact: true})).toHaveAttribute("aria-selected", "true");
+  await expect(gallery.getByRole("button", {name:"Resume gallery"})).toBeVisible();
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
 });
 
@@ -89,13 +95,8 @@ test("the enlarged image door opens on downward scroll and closes on reverse",as
  await scroll(page,top-900);const closed=await door.evaluate(e=>getComputedStyle(e).transform);await scroll(page,top-450);const open=await door.evaluate(e=>getComputedStyle(e).transform);expect(open).not.toBe(closed);expect(open).toContain("matrix3d");await scroll(page,top-900);await expect.poll(()=>door.evaluate(e=>getComputedStyle(e).transform)).toBe(closed);
 });
 test("phone and reduced-motion content stays readable with no pins",async({page})=>{
- await page.setViewportSize({width:390,height:844});await ready(page);await expect(page.locator(".pin-spacer")).toHaveCount(0);await expect(page.locator("[data-projection-room]").getByRole("heading",{name:"The Quiet Beyond",exact:true})).toBeVisible();await page.getByRole("tab",{name:"StoryMatch",exact:true}).click();
- if (await page.locator(".development-notice").count()) {
-   await expect(page.getByRole("button",{name:"Explore your match: The Quiet Beyond"})).toBeVisible();
- } else {
-   const match=page.getByRole("tabpanel",{name:"StoryMatch"}).getByRole("link",{name:"Find your next story"});
-   await expect(match).toBeVisible();
-   await expect(match).toHaveAttribute("href","/browse/storymatch");
- }
+ await page.setViewportSize({width:390,height:844});await ready(page);await expect(page.locator(".pin-spacer")).toHaveCount(0);
+ await expect(page.locator("#cinema-title")).toHaveText(/.+/);
+ await expect(page.locator(".fall-card")).toHaveCount(5);
  await page.emulateMedia({reducedMotion:"reduce"});await expect(page.locator(".finale-door")).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

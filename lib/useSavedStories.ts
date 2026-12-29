@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
-const key = "flurzi-saved-demo";
+const key = "flurzi-watchlist";
 const updateEvent = "flurzi:saved-stories";
 let memorySnapshot = "[]";
 let useMemory = false;

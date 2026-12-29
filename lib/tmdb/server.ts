@@ -41,13 +41,15 @@ function releaseDate(value: unknown): string {
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value) ? value : "";
 }
 
-function movies(results: unknown, images: unknown, genres: Map<number, string>): Movie[] {
+function titles(results: unknown, images: unknown, genres: Map<number, string>, mediaType: "movie" | "tv"): Movie[] {
   if (!Array.isArray(results)) return [];
   const items: Movie[] = [];
   const seen = new Set<number>();
   for (const row of results) {
     if (!isRecord(row) || row.adult !== false || row.softcore || row.video) continue;
-    const { id, title, release_date, vote_average, vote_count, genre_ids } = row;
+    if (row.media_type && row.media_type !== mediaType) continue;
+    const { id, vote_average, vote_count, genre_ids } = row;
+    const title = mediaType === "tv" ? row.name : row.title;
     if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 || seen.has(id)) continue;
     if (typeof title !== "string" || !title.trim()) continue;
     seen.add(id);
@@ -55,9 +57,10 @@ function movies(results: unknown, images: unknown, genres: Map<number, string>):
       typeof vote_average === "number" && vote_average > 0 && vote_average <= 10;
     items.push({
       id,
+      ...(mediaType === "tv" ? { mediaType } : {}),
       title: title.trim(),
       overview: typeof row.overview === "string" ? row.overview.trim() : "",
-      releaseDate: releaseDate(release_date),
+      releaseDate: releaseDate(mediaType === "tv" ? row.first_air_date : row.release_date),
       rating: rated ? vote_average : 0,
       poster: artwork(images, row.poster_path, "w500"),
       backdrop: artwork(images, row.backdrop_path, "w1280"),
@@ -67,7 +70,7 @@ function movies(results: unknown, images: unknown, genres: Map<number, string>):
   return items;
 }
 
-async function loadShelves(expanded: boolean) {
+async function loadShelves(expanded: boolean, mediaType: "movie" | "tv" = "movie", secondary = "movie/now_playing") {
   const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim() ?? "";
   if (!token) return null;
 
@@ -80,10 +83,10 @@ async function loadShelves(expanded: boolean) {
   }
 
   const [weekly, playing, config, genreList, popular, topRated] = await Promise.all([
-    readTmdb("trending/movie/week?language=en-US", token, hour),
-    readTmdb("movie/now_playing?language=en-US", token, hour),
+    readTmdb(`trending/${mediaType}/week?language=en-US`, token, hour),
+    readTmdb(`${secondary}?language=en-US`, token, hour),
     readTmdb("configuration", token, day),
-    readTmdb("genre/movie/list?language=en-US", token, day),
+    readTmdb(`genre/${mediaType}/list?language=en-US`, token, day),
     pages("popular"), pages("top_rated"),
   ]);
   const genres = new Map<number, string>();
@@ -95,14 +98,20 @@ async function loadShelves(expanded: boolean) {
     }
   }
 
-  const trending = movies(weekly.results, config.images, genres);
-  const nowPlaying = movies(playing.results, config.images, genres);
-  return { trending, nowPlaying, popular: movies(popular, config.images, genres),
-    topRated: movies(topRated, config.images, genres) };
+  const trending = titles(weekly.results, config.images, genres, mediaType);
+  const nowPlaying = titles(playing.results, config.images, genres, mediaType);
+  return { trending, nowPlaying, popular: titles(popular, config.images, genres, mediaType),
+    topRated: titles(topRated, config.images, genres, mediaType) };
 }
 
-export async function getMovieShelves(): Promise<MovieShelves | null> {
-  const lists = await loadShelves(false);
+export function getMovieShelves() {
+  return getTmdbShelves("movie", "movie/now_playing");
+}
+
+export async function getTmdbShelves(
+  ...[mediaType, secondary]: ["movie", "movie/now_playing" | "movie/upcoming"] | ["tv", "tv/on_the_air"]
+): Promise<MovieShelves | null> {
+  const lists = await loadShelves(false, mediaType, secondary);
   if (!lists || !(lists.trending.length || lists.nowPlaying.length)) return null;
   return { trending: lists.trending, nowPlaying: lists.nowPlaying };
 }

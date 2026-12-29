@@ -1,23 +1,77 @@
-export const helpArticles=[
- {"id":"preview","category":"Getting started","title":"What can I do on Flurzi Cinema?","body":"Explore movies and series, read title details and save stories in this browser. Check each title for playback availability."},
- {id:"fictional",category:"Getting started",title:"Are these real movies?",body:"The current editorial collection uses original fictional titles and artwork. Check each title for availability; a listing does not grant playback access."},
- {"id":"accounts","category":"Accounts & profiles","title":"How do I sign in or create an account?","body":"Open Sign in or Create an account. If account services are temporarily unavailable, please try again later."},
- {"id":"saved","category":"Accounts & profiles","title":"Where is my watchlist saved?","body":"Public saved stories stay in this browser. My List in your account belongs to the selected viewing profile. Browser-only saves do not sync between devices."},
- {id:"prices",category:"Memberships",title:"Where are the confirmed prices?",body:"Membership prices are currently unavailable. Prices, billing periods and benefits will be shown before purchase. No payment can be made here."},
- {"id":"billing","category":"Memberships","title":"Where can I manage my membership?","body":"Open Account, then Membership & billing. Available membership status, invoices and cancellation options appear there. Purchases and payment changes are currently unavailable."},
- {"id":"playback","category":"Watching content","title":"Why can’t I watch a title?","body":"Playback depends on availability in your region, your membership and your profile’s viewing restrictions. A listed title may be unavailable to watch."},
- {"id":"trailers","category":"Watching content","title":"Where can I find a trailer?","body":"A trailer link appears on the title page when an approved trailer is available."},
- {id:"devices",category:"Devices & playback",title:"Which devices will support streaming?",body:"The public website adapts to desktop, tablet and mobile browsers. Streaming device support, offline viewing and picture quality are not confirmed; responsive website support is not a playback capability promise."},
- {"id":"data","category":"Devices & playback","title":"What does the DataSense estimate mean?","body":"Illustrative data estimates do not measure your connection or change playback quality. Supported quality depends on the title and device."},
- {"id":"rooms","category":"Cinema Rooms","title":"How do Cinema Rooms work?","body":"Open Cinema Rooms in your account to create or join a private room. Each viewer needs their own playback access. Availability may vary."},
- {"id":"invite","category":"Cinema Rooms","title":"How do I join a room?","body":"Open Cinema Rooms and enter a valid invitation code. You will be asked to confirm before joining. Same-device exercises do not invite remote viewers."},
- {id:"images",category:"Troubleshooting",title:"An image did not load. What should I do?",body:"Check your connection and reload the page. When artwork is missing, the interface retains the title and displays a neutral artwork-unavailable state instead of an unrelated image."},
- {id:"motion",category:"Troubleshooting",title:"How do I reduce animation?",body:"Enable your operating system or browser's reduced-motion preference. The site removes pinned desktop sequences and provides still alternatives. Phones use lighter, normal-flow layouts."},
- {id:"reminders",category:"Troubleshooting",title:"Why did my premiere reminder not send an email?",body:"Reminders save a local marker in this browser only, using flurzi-local-reminders. They do not schedule browser notifications, send emails or reserve a place at a premiere."},
- {"id":"contact","category":"Contact support","title":"How can I contact support?","body":"Visit the Contact page for available contact options. Contact is currently unavailable; please try again later."},
+export const helpTopics = [
+  { name: "Movies & series", description: "Explore titles, weekly charts and release dates." },
+  { name: "Watchlist", description: "Save titles and find them again in this browser." },
+  { name: "Troubleshooting", description: "Missing posters, search results and keyboard controls." },
+] as const;
 
- {id:"coin-balance",category:"Coins & refunds",title:"Where can I check my Cinema Coins?",body:"Open My Coins to see the balance, expiry and activity available for your account."},
- {id:"coin-refund",category:"Coins & refunds",title:"Which reference should I use for a payment question?",body:"Use the receipt or payment reference from your provider. Keep your card details, passwords and one-time codes private."},
- {id:"watch-earn",category:"Watch & Earn",title:"Where can I see eligible rewards?",body:"Open Watch & Earn to check the offers and limits available for your account. Cinema Coins are only credited when an eligible reward is confirmed."},
- {id:"junior-controls",category:"Accounts & profiles",title:"Where can I find Junior and parental controls?",body:"Choose a Junior profile to open Cinema Junior. Open Account settings, then Parental controls for the options available to your account."},
+type HelpArticle = {
+  id: string;
+  category: typeof helpTopics[number]["name"];
+  title: string;
+  body: string;
+  href: string;
+  link: string;
+};
+
+export const helpArticles: HelpArticle[] = [
+  {
+    id: "discover", category: "Movies & series",
+    title: "How do I find a movie or series?",
+    body: "Open Explore to search the current selection. Narrow the results by genre, release year or format. Choose a title to read its synopsis.",
+    href: "/explore", link: "Explore titles",
+  },
+  {
+    id: "trending", category: "Movies & series",
+    title: "Where do the weekly rankings and ratings come from?",
+    body: "Trending This Week follows The Movie Database (TMDB) charts. Movies and series have separate rankings. The star score is the average TMDB user rating out of ten.",
+    href: "/movies", link: "See trending movies",
+  },
+  {
+    id: "release", category: "Movies & series",
+    title: "Is a new release playing near me?",
+    body: "TMDB supplies release dates and theater listings. Dates vary by country. Check your local cinema for its schedule and ticket availability.",
+    href: "/premieres", link: "Browse upcoming releases",
+  },
+  {
+    id: "playback", category: "Movies & series",
+    title: "Can I watch or download a title?",
+    body: "Flurzi Cinema lets you browse movies and series without an account or payment. Full-length streaming, video downloads and subscriptions are unavailable here.",
+    href: "/series", link: "Browse series",
+  },
+  {
+    id: "save", category: "Watchlist",
+    title: "How do I save or remove a title?",
+    body: "Open a title in Explore and choose Add to watchlist. To undo a save, open the title again and choose Remove from watchlist.",
+    href: "/explore", link: "Explore titles",
+  },
+  {
+    id: "saved", category: "Watchlist",
+    title: "Where can I find my watchlist?",
+    body: "Open Explore and choose Saved stories to see your saved titles in the current collection. Reset any other filters if a title is missing.",
+    href: "/explore?saved=1", link: "Open my watchlist",
+  },
+  {
+    id: "storage", category: "Watchlist",
+    title: "Why is my watchlist empty on another device?",
+    body: "Your saves stay in the browser where you made them. Switch back to the same browser and profile. Clearing site data removes the list. If storage is blocked, saves may disappear when you refresh.",
+    href: "/legal/cookies", link: "How browser storage works",
+  },
+  {
+    id: "images", category: "Troubleshooting",
+    title: "Why is a poster missing?",
+    body: "You can still open a title when its artwork is unavailable. Check your connection and reload the page. Some titles have no poster on TMDB.",
+    href: "/legal/copyright", link: "About artwork and credits",
+  },
+  {
+    id: "search", category: "Troubleshooting",
+    title: "Why does my search show no results?",
+    body: "Choose Reset filters and try a shorter title. Explore searches the current collection, so a movie or series outside that selection may be missing.",
+    href: "/explore", link: "Start a new search",
+  },
+  {
+    id: "keyboard", category: "Troubleshooting",
+    title: "How do I browse with a keyboard?",
+    body: "On Movies or Series, press Tab to reach a poster. Use the left and right arrow keys to move along its row. Press Enter to see details and Escape to close them.",
+    href: "/movies", link: "Browse movies",
+  },
 ];

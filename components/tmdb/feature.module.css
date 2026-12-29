@@ -13,8 +13,19 @@
   position: absolute;
   inset: 0 0 0 16%;
   z-index: -1;
-  animation: reveal .5s ease-out;
+  overflow: hidden;
 }
+.frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at 60% 30%, #473225, #0b0c0f 80%);
+  transition: opacity .9s ease;
+}
+.frame[data-current="true"] { opacity: 1; }
+.frame img { animation: pushIn 12s ease-in-out infinite alternate paused; }
+.feature[data-rotating="true"] .frame[data-current="true"] img { animation-play-state: running; }
+@keyframes pushIn { to { transform: scale(1.075); } }
 .scene img, .picker img { object-fit: cover; object-position: center 40%; }
 .scene::after {
   content: "";
@@ -24,8 +35,13 @@
     linear-gradient(90deg, #0b0c0f, #0b0c0fbd 24%, transparent 77%),
     linear-gradient(0deg, #0b0c0f, #0b0c0f40 35%, #0b0c0f0a 78%, #0b0c0f50);
 }
-@keyframes reveal { from { opacity: .45; } }
 .copy { width: min(53vw, 740px); min-width: 0; }
+/* Overlay the copy so longer titles don't move the controls or the next row. */
+.slides { display: grid; }
+.slide { grid-area: 1 / 1; min-width: 0; align-self: end; }
+.slide[aria-hidden="true"] { visibility: hidden; }
+.slide[aria-hidden="false"] { animation: reveal .55s var(--ease); }
+@keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
 .kicker, .meta, .actions, .actions > *, .credits { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .kicker {
   color: #f0c278;
@@ -34,7 +50,8 @@
   text-transform: uppercase;
   letter-spacing: .115em;
 }
-.feature h1.title {
+.feature .slide .title {
+  --heading-face: "Flurzi Playfair", Georgia, serif;
   margin: 14px 0 20px;
   font: 500 clamp(3rem, 5.6vw, 5.9rem)/1.01 "Flurzi Playfair", Georgia, serif;
   letter-spacing: -.045em;
@@ -42,7 +59,7 @@
   overflow-wrap: anywhere;
   color: inherit;
 }
-.feature h1.title[data-long="true"] { font-size: clamp(2.2rem, 4vw, 4.5rem); }
+.feature .slide .title[data-long="true"] { font-size: clamp(2.2rem, 4vw, 4.5rem); }
 .meta { font-size: .89rem; font-weight: 650; gap: 16px; white-space: pre-wrap; }
 .meta strong { color: #f0c278; }
 .summary {
@@ -71,13 +88,26 @@
 }
 .actions button { background: #f0c278; color: #131313; border-color: transparent; }
 .actions > *:hover { filter: brightness(1.18); }
-.picker {
+.controls {
   position: absolute;
   display: flex;
-  gap: 8px;
+  gap: 14px;
+  align-items: center;
   bottom: 38px;
   right: var(--gutter);
 }
+.playback {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0b0c0f99;
+  border: 1px solid #ffffff66;
+}
+.playback:hover, .playback:focus-visible { color: #f0c278; border-color: currentColor; }
+.picker { display: flex; gap: 8px; }
 .picker button {
   position: relative;
   width: clamp(56px, 6.7vw, 112px);
@@ -105,18 +135,19 @@
   .scene { inset: 0 0 auto; height: clamp(300px, 80vw, 540px); }
   .scene::after { background: linear-gradient(0deg, #0b0c0f 0%, #0b0c0fb5 38%, transparent 85%); }
   .copy { width: 100%; }
-  .feature h1.title { margin-block: 10px 15px; font-size: clamp(2.35rem, 9.7vw, 4rem); }
+  .feature .slide .title { margin-block: 10px 15px; font-size: clamp(2.35rem, 9.7vw, 4rem); }
   .kicker { font-size: .7rem; }
   .meta { font-size: .8rem; gap: 8px 12px; }
   .summary { -webkit-line-clamp: 2; margin-top: 10px; }
   .actions { margin-top: 18px; }
   .actions > * { padding: 0 12px; font-size: .83rem; min-height: 44px; gap: 6px; }
-  .picker { position: static; margin-top: 24px; gap: 6px; }
-  .picker button { flex: 1; max-width: 96px; aspect-ratio: 1.36; min-height: 44px; }
+  .controls { position: static; margin-top: 24px; gap: 10px; }
+  .picker { flex: 1; gap: 6px; min-width: 0; }
+  .picker button { flex: 1; min-width: 0; max-width: 96px; aspect-ratio: 1.36; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scene { animation: none; }
-  .picker button, .actions > * { transition: none; }
+  .frame img, .slide[aria-hidden="false"] { animation: none; }
+  .frame, .picker button, .actions > * { transition: none; }
 }
 :global(.cinema-web) .discovery {
   --movie-gutter: 6px;

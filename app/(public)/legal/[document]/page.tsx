@@ -1,8 +1,51 @@
-import {mockMode} from "@/lib/api/client";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { legalDocuments } from "@/data/legal";
-import { Breadcrumbs,PageIntro } from "@/components/public/Primitives";
-export function generateStaticParams(){return Object.keys(legalDocuments).map(document=>({document}))}
-export async function generateMetadata({params}:{params:Promise<{document:string}>}){const{document}=await params;const content=legalDocuments[document as keyof typeof legalDocuments];return{title:`${content?.title||"Document not found"} · Flurzi Cinema`}}
-export default async function Page({params}:{params:Promise<{document:string}>}){const{document}=await params;if(!Object.hasOwn(legalDocuments,document))notFound();const content=legalDocuments[document as keyof typeof legalDocuments];if(!mockMode)return <div className="wrap"><Breadcrumbs items={[{label:content.title}]}/><PageIntro eyebrow="FLURZI CINEMA" title={content.title} description="This document is currently unavailable. Please check back later."/><Link className="button" href="/help">Visit the help center</Link></div>;return <div className="wrap"><Breadcrumbs items={[{label:"Legal drafts",href:"/legal/privacy"},{label:content.title}]}/><PageIntro eyebrow="LEGAL CONTENT · DRAFT FOR REVIEW" title={content.title} description={content.intro}/><div className="public-draft-banner">DRAFT · NOT APPROVED FOR PRODUCTION. Prepared for legal and business review. No effective date has been set.</div><div className="public-legal-layout"><nav className="public-legal-nav" aria-label="Legal documents">{Object.entries(legalDocuments).map(([slug,d])=><Link href={`/legal/${slug}`} aria-current={slug===document?"page":undefined} key={slug}>{d.title}</Link>)}</nav><article className="public-prose">{content.sections.map(s=><section key={s.title}><h2>{s.title}</h2><p>{s.body}</p></section>)}<p>For questions about the preview, <Link className="text-link" href="/contact">visit Contact</Link>. The demo form does not send messages.</p></article></div></div>}
+import { Breadcrumbs, PageIntro } from "@/components/public/Primitives";
+import { Attribution } from "@/components/tmdb/Attribution";
+
+type DocumentProps = { params: Promise<{ document: string }> };
+
+function getDocument(slug: string) {
+  if (!Object.hasOwn(legalDocuments, slug)) notFound();
+  return legalDocuments[slug as keyof typeof legalDocuments];
+}
+
+export function generateStaticParams() {
+  return Object.keys(legalDocuments).map(document => ({ document }));
+}
+
+export async function generateMetadata({ params }: DocumentProps) {
+  const content = getDocument((await params).document);
+  return { title: `${content.title} · Flurzi Cinema` };
+}
+
+export default async function Page({ params }: DocumentProps) {
+  const { document } = await params;
+  const content = getDocument(document);
+  return (
+    <div className="wrap">
+      <Breadcrumbs items={[{ label: content.title }]} />
+      <PageIntro eyebrow="FLURZI CINEMA" title={content.title} description={content.intro} />
+      <div className="public-legal-layout">
+        <nav className="public-legal-nav" aria-label="Site information">
+          {Object.entries(legalDocuments).map(([slug, entry]) => (
+            <Link href={`/legal/${slug}`} aria-current={slug === document ? "page" : undefined} key={slug}>
+              {entry.title}
+            </Link>
+          ))}
+        </nav>
+        <article className="public-prose">
+          {content.sections.map(section => (
+            <section key={section.title}>
+              <h2>{section.title}</h2>
+              <p>{section.body}</p>
+            </section>
+          ))}
+          {document === "copyright" && <Attribution />}
+          <p><Link className="text-link" href="/help">Visit the help centre</Link></p>
+        </article>
+      </div>
+    </div>
+  );
+}

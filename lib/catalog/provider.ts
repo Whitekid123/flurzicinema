@@ -1,5 +1,5 @@
 import "server-only";
-import { catalog, filterCatalog } from "@/data/catalog";
+import { discoveryTitles } from "./discovery";
 import { toPublicTitle } from "./adapters";
 import type { CatalogTitle, PublicTitle } from "@/types/public";
 function validTitle(value: unknown): value is CatalogTitle {
@@ -12,7 +12,7 @@ function validTitle(value: unknown): value is CatalogTitle {
 /** Server-side only: credentials and catalog origin never enter the browser bundle. */
 export async function getPublicTitles({ timeoutMs = 10000, revalidate }: { timeoutMs?: number; revalidate?: number } = {}): Promise<PublicTitle[]> {
   const origin = process.env.FLURZI_CATALOG_API_URL;
-  if (!origin) return filterCatalog();
+  if (!origin) return discoveryTitles();
   const url = new URL("titles", origin.endsWith("/") ? origin : `${origin}/`);
   if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) throw new Error("Catalog endpoint must use HTTPS.");
   const response = await fetch(url, { headers: process.env.FLURZI_CATALOG_API_TOKEN ? { Authorization: `Bearer ${process.env.FLURZI_CATALOG_API_TOKEN}` } : {}, signal: AbortSignal.timeout(timeoutMs), ...(revalidate ? { next: { revalidate } } : { cache: "no-store" }) });
@@ -23,4 +23,3 @@ export async function getPublicTitles({ timeoutMs = 10000, revalidate }: { timeo
   return data.titles.map(toPublicTitle);
 }
 export async function getPublicTitle(slug: string) { return (await getPublicTitles()).find(t => t.slug === slug); }
-export function staticTitleParams(format: "Film" | "Series") { return process.env.FLURZI_CATALOG_API_URL ? [] : catalog.filter(t => t.format === format).map(t => ({ slug: t.slug })); }

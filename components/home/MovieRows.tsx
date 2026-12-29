@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Artwork } from "@/components/ui/Artwork";
 import { titleHref } from "@/data/catalog";
-import { heroArtwork } from "@/lib/heroArtwork";
+
 import type { PublicTitle } from "@/types/public";
 import styles from "./projection-room.module.css";
 
@@ -12,7 +12,7 @@ function Shelf({label,items,href,wide=false}:{label:string;items:PublicTitle[];h
     <ul className={styles.cards} data-wide={wide}>
       {items.slice(0,20).map(item => <li key={item.id}>
         <Link href={titleHref(item)} className={styles.tile}>
-          <Artwork src={(wide ? (item.contentSource === "fictional-demo" ? heroArtwork(item).at(-1) : item.backdrop || item.poster) : item.poster) || item.backdrop} alt="" fill sizes={wide ? "(max-width:650px) 72vw, 32vw" : "(max-width:650px) 42vw, 20vw"} />
+          <Artwork src={(wide ? (item.backdrop || item.poster) : item.poster) || item.backdrop} alt="" fill sizes={wide ? "(max-width:650px) 72vw, 32vw" : "(max-width:650px) 42vw, 20vw"} />
           <span><strong>{item.title}</strong><small>{[item.format,item.releaseYear || "", item.genres[0]].filter(Boolean).join(" · ")}</small></span>
         </Link>
       </li>)}

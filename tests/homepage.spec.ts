@@ -6,13 +6,12 @@ test("movie details trap focus, save locally, persist and close with Escape", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
-  const poster = page
-    .getByRole("button", { name: "Explore The Quiet Beyond", exact: true })
-    .first();
+  const poster = page.locator(".fall-card").first();
+  const title = await poster.locator("strong").textContent();
   await poster.click();
-  const dialog = page.getByRole("dialog", { name: "The Quiet Beyond" });
+  const dialog = page.getByRole("dialog", { name: title!, exact: true });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Original editorial collection · Playback unavailable")).toBeVisible();
+  await expect(dialog.getByText("Listed on TMDB")).toBeVisible();
   await dialog
     .getByRole("button", { name: "+ Add to watchlist", exact: true })
     .click();
@@ -53,58 +52,37 @@ test("Vault switches layouts and filters movies and series", async ({
   await vault.getByRole("button", { name: "Grid", exact: true }).click();
   await expect(page.locator(".vault-grid .vault-item")).toHaveCount(5);
   await vault.getByRole("button", { name: "Series", exact: true }).click();
-  await expect(page.locator(".vault-item")).toHaveCount(1);
-  await expect(page.locator(".vault-caption h3")).toHaveText("Velvet Hours");
+  await expect(page.locator(".vault-caption span")).toHaveText([/Series$/, /Series$/]);
   await vault.getByRole("button", { name: "Movies", exact: true }).click();
-  await expect(page.locator(".vault-item")).toHaveCount(4);
+  await expect(page.locator(".vault-caption span")).toHaveText([/Film$/, /Film$/, /Film$/]);
   await vault.getByRole("button", { name: "All titles", exact: true }).click();
   await vault.getByRole("button", { name: "Timeline", exact: true }).click();
   await expect(page.locator(".vault-timeline .vault-item")).toHaveCount(5);
 });
 
-test("feature previews respond to keyboard and preserve their public entry points", async ({
-  page,
-}) => {
+test("vault keyboard selection opens the matching title", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/cinema-reel");
   await page.waitForSelector(".editorial-home[data-motion-ready=true]");
-  await page.getByRole("button", { name: "Take a seat", exact: true }).click();
-  await expect(page.getByText("Your local seat is selected")).toBeVisible();
-  await page.getByRole("button", { name: "Leave room", exact: true }).click();
-  await page.getByRole("tab", { name: "Cinema Rooms" }).focus();
+  const vault = page.locator("#vault");
+  await vault.getByRole("button", { name: "Grid", exact: true }).click();
+  const posters = vault.locator(".poster");
+  await posters.first().click();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "StoryMatch" })).toBeFocused();
-  await page.getByRole("button", { name: "Intrigue", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Explore your match: Velvet Hours" }),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "StoryLens" }).click();
-  await expect(page.getByRole("link", { name: "Explore StoryLens" })).toHaveAttribute("href", "/browse/movies");
-  await page.getByRole("tab", { name: "DataSense" }).click();
-  const dataSense = page.getByRole("link", { name: "Open DataSense calculator" });
-  await expect(dataSense).toHaveAttribute("href", "/features#datasense");
-  await dataSense.click();
-  await expect(page).toHaveURL("/features#datasense");
-  await expect(page.getByRole("region", { name: "Independent data calculator" })).toBeVisible();
+  await expect(posters.nth(1)).toBeFocused();
+  await expect(posters.nth(1)).toHaveAttribute("aria-pressed", "true");
+  const title = await posters.nth(1).locator(".poster-title").textContent();
+  await expect(vault.locator(".selection-copy h3")).toHaveText(title!);
+  await vault.getByRole("button", { name: "Series details" }).click();
+  await expect(page.getByRole("dialog", { name: title!, exact: true })).toBeVisible();
 });
 
-test("FAQ explains membership availability and provides sign-in", async ({
-  page,
-}) => {
+test("the reel finale opens the searchable catalogue", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/cinema-reel");
-  await page.waitForSelector(".editorial-home[data-motion-ready=true]");
-  const question = page.getByRole("button", {
-    name: "How do memberships work?",
-  });
-  await question.click();
-  await expect(question).toHaveAttribute("aria-expanded", "true");
-  await expect(
-    page.getByText("Payments are currently unavailable.", { exact: false }),
-  ).toBeVisible();
-  await question.click();
-  await expect(question).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("banner").getByRole("link", { name: /^Sign in$/i })).toHaveAttribute("href", "/sign-in");
+  await page.getByRole("link", { name: "Browse all titles", exact: true }).click();
+  await expect(page).toHaveURL(/\/explore$/);
+  await expect(page.getByRole("searchbox", { name: "Search titles" })).toBeVisible();
 });
 
 for (const width of [1920, 1440, 1024, 768, 390, 320])
@@ -116,7 +94,7 @@ for (const width of [1920, 1440, 1024, 768, 390, 320])
     await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/cinema-reel");
-  await page.waitForSelector(".editorial-home[data-motion-ready=true]");
+    await page.waitForSelector(".editorial-home[data-motion-ready=true]");
     await expect(page.locator("h1")).toBeVisible();
     await page.evaluate(async () => {
       for (const image of Array.from(document.images)) {
@@ -141,17 +119,23 @@ for (const width of [1920, 1440, 1024, 768, 390, 320])
           .map((image) => image.src),
       ),
     ).toEqual([]);
-    if (width < 901) {
+    await expect(page.locator('.fall-card img[src^="https://image.tmdb.org/t/p/"]')).toHaveCount(5);
+    if (width < 1024) {
       await page.getByRole("button", { name: "Open navigation" }).click();
       await page
         .getByRole("navigation", { name: "Mobile navigation" })
-        .getByRole("link", { name: "Features", exact: true })
+        .getByRole("link", { name: "Coming soon", exact: true })
         .click();
       await expect(
         page.getByRole("dialog", { name: "Navigation" }),
       ).not.toBeVisible();
-      await expect(page).toHaveURL(/\/features$/);
+    } else {
+      await page
+        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("link", { name: "Coming soon", exact: true })
+        .click();
     }
+    await expect(page).toHaveURL(/\/premieres$/);
     expect(errors).toEqual([]);
   });
 

@@ -100,7 +100,7 @@ export function Vault({ onMovie }: { onMovie: (movie: Movie) => void }) {
               <br />
               Select a title. See the details.
             </p>
-            <span className="label">{movies.every(movie=>movie.availability.startsWith("Fictional")) ? "A FICTIONAL FILM COLLECTION" : "THE PUBLIC FILM COLLECTION"}</span>
+            <span className="label">THE FLURZI COLLECTION</span>
           </div>
         </div>
         <div className="vault-toolbar">

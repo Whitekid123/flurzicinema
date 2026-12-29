@@ -1,6 +1,7 @@
 /** Discovery metadata only. A TMDB id never authorizes Flurzi playback. */
 export interface Movie {
   id: number;
+  mediaType?: "movie" | "tv";
   title: string;
   overview: string;
   releaseDate: string;

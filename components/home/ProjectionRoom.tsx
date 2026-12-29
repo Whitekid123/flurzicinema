@@ -114,8 +114,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
   }, [playing, selected, reel, movies.length]);
 
   const isSaved = saved.includes(movie.id);
-  const art = movie.contentSource === "fictional-demo" && movie.id !== "quiet-beyond"
-    ? heroArtwork(movie).at(-1) : movie.backdrop;
+  const art = movie.backdrop;
   function choose(index: number) {
     setSelected(index);
     setPaused(true);
@@ -141,7 +140,7 @@ export function ProjectionRoom({titles}: {titles: PublicTitle[]}) {
         <div className={styles.content}>
           <div className={styles.current} key={movie.id}>
             <p className={styles.kicker}>Featured {movie.format.toLowerCase()}</p>
-            <h2 id="cinema-title" data-title={movie.contentSource === "fictional-demo" ? movie.id : undefined}>{movie.title}</h2>
+            <h2 id="cinema-title">{movie.title}</h2>
             <p className={styles.meta}>{[movie.releaseYear || "", movie.runtime, ...movie.genres].filter(Boolean).join("   •   ")}</p>
             <p className={styles.synopsis}>{movie.synopsis}</p>
           </div>

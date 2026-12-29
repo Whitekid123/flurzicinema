@@ -27,15 +27,11 @@ export function Poster({
         src={movie.poster}
         alt=""
         fill
-        sizes={
-          movie.id === "quiet-beyond"
-            ? "(max-width: 600px) 800px, 900px"
-            : "(max-width: 600px) 80vw, (max-width: 1000px) 40vw, 35vw"
-        }
+        sizes="(max-width: 600px) 80vw, (max-width: 1000px) 40vw, 35vw"
         priority={priority}
       />
       <span className="poster-shade" />
-      <span className="poster-top">A FLURZI CINEMA CONCEPT</span>
+      <span className="poster-top">{movie.format}</span>
       <span className="poster-title">{movie.title}</span>
       <span className="poster-bottom">
         {movie.genre.split(" / ")[0]}{" "}

@@ -18,7 +18,17 @@ const nextConfig: NextConfig = {
     ];
   },
   redirects() {
+    const discoveryOnly = !process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_USE_MOCKS !== "1";
+    const guestRoutes = [
+      { source: "/browse/movies", destination: "/movies" },
+      { source: "/browse/series", destination: "/series" },
+      { source: "/browse/my-list", destination: "/explore?saved=1" },
+      { source: "/browse/my-cinema", destination: "/explore?saved=1" },
+      { source: "/browse", destination: "/" },
+      { source: "/browse/:path*", destination: "/explore" },
+    ];
     return [
+      ...(discoveryOnly ? guestRoutes : []),
       { source: "/register", destination: "/signup" },
       { source: "/pricing", destination: "/premium" },
       { source: "/subscribe", destination: "/premium" },

@@ -8,7 +8,7 @@ import {useState,useRef,useLayoutEffect,type ReactNode,type InputHTMLAttributes}
 import {mockMode} from "@/lib/api/client";
 export function EntryBrand(){return <Link className="entry-brand" href="/" aria-label="Flurzi Cinema home"><BrandWordmark/></Link>;}
 export function EntrySeal(){
- return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src="/images/web-entry/profile-mark.webp" alt="" width={112} height={112} unoptimized/></Link>;
+ return <Link className="entry-seal" href="/" aria-label="Flurzi Cinema home"><Image src="/brand/flurzi-cinema-official.jpg" alt="" width={112} height={112} unoptimized/></Link>;
 }
 export function AuthFrame({children,artwork,catalogEnabled}:{children:ReactNode;artwork:ReactNode;catalogEnabled:boolean}){
  return <div className="entry-app auth-shell auth-handover">

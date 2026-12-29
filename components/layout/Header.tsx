@@ -10,7 +10,7 @@ const links = [
   ["Explore", "/explore"],
   ["Movies", "/movies"],
   ["Series", "/series"],
-  ["Features", "/features"],
+  ["Coming soon", "/premieres"],
 ];
 export function Brand() {
   return (
@@ -18,6 +18,7 @@ export function Brand() {
   );
 }
 export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => void; showSkipLink?: boolean }) {
+  const accounts = Boolean(process.env.NEXT_PUBLIC_API_URL || onSignIn);
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -48,12 +49,11 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
           ))}
         </nav>
         <div className="header-actions">
-          {onSignIn ? <button className="signin" onClick={onSignIn}>
-            Sign In
-          </button> : <Link className="signin" href="/sign-in">Sign In</Link>}
-          <Link className="button button-small" href="/get-started">
-            Get Started
-          </Link>
+          {accounts ? <>
+            {onSignIn ? <button className="signin" onClick={onSignIn}>Sign In</button>
+              : <Link className="signin" href="/sign-in">Sign In</Link>}
+            <Link className="button button-small" href="/get-started">Get Started</Link>
+          </> : <Link className="button button-small" href="/explore?saved=1#catalog">My watchlist</Link>}
           <button
             className="menu-toggle"
             onClick={() => setMenu(true)}
@@ -73,15 +73,14 @@ export function Header({ onSignIn, showSkipLink = true }: { onSignIn?: () => voi
                 {label}
               </Link>
             ))}
-            {onSignIn ? <button
-              onClick={() => {
-                setMenu(false);
-                onSignIn();
-              }}
-            >
-              Sign In
-            </button> : <Link href="/sign-in" onClick={() => setMenu(false)}>Sign In</Link>}
-            <Link href="/get-started" onClick={() => setMenu(false)}>Get Started</Link>
+            <Link href="/catalogue" onClick={() => setMenu(false)}>Movie guide</Link>
+            <Link href="/cinema-reel" onClick={() => setMenu(false)}>Cinema Reel</Link>
+            <Link href="/explore?saved=1#catalog" onClick={() => setMenu(false)}>My watchlist</Link>
+            {accounts && <>
+              {onSignIn ? <button onClick={() => { setMenu(false); onSignIn(); }}>Sign In</button>
+                : <Link href="/sign-in" onClick={() => setMenu(false)}>Sign In</Link>}
+              <Link href="/get-started" onClick={() => setMenu(false)}>Get Started</Link>
+            </>}
           </nav>
         </Modal>
       )}

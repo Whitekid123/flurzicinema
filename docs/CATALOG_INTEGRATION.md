@@ -2,7 +2,7 @@
 
 ## Active content
 
-The demo collection uses five fictional Flurzi concepts. Artwork provenance is recorded in [public/images/README.md](../public/images/README.md). The separate [movie guide](/app/(public)/catalogue/page.tsx) uses curated TMDB records. The same server credential enables two live movie shelves on the public home, Movies, and standard profile Browse and Movies pages.
+TMDB supplies the public movie and TV charts, release calendars and curated guide. Configure TMDB_READ_ACCESS_TOKEN on the server. The homepage rotates through the first five weekly movie results. Explore and Cinema Reel combine these feeds with the guide.
 
 - The weekly chart follows TMDB’s `/3/trending/movie/week` order. `/3/movie/now_playing` supplies current theatrical releases. Both use the first page of English-language results with hourly revalidation. Theatrical dates can vary by region.
 - `lib/tmdb/server.ts` requests the genre list and artwork configuration with daily revalidation. The server accepts only fixed TMDB endpoints and validated image paths. An unavailable feed leaves the other shelf and Flurzi catalog usable. Missing credentials hide both charts.
@@ -39,11 +39,11 @@ TMDB supports server-side Bearer read-token authentication. There is no need to 
 
 - `types/public.ts`: source-neutral `CatalogTitle`, per-title `ArtworkReference`, credits, season/episode records, ratings with identified sources, optional trailers, availability, and a separate view model `PublicTitle`.
 - `lib/catalog/adapters.ts`: pure TMDB-to-normalized and normalized-to-view adapters. Title IDs attach images and trailers to the same record. Missing/unapproved/mismatched media stays absent. Cast and genres come from the source record. Playback rights default to false for TMDB metadata.
-- `lib/catalog/provider.ts`: server-only, replaceable data-access boundary. Without configuration it uses the five matched fixtures. With configuration it requests the backend and validates the response; failures show the public error state rather than silently substituting fabricated content.
+- `lib/catalog/provider.ts` reads an approved external backend when configured. Otherwise it uses `lib/catalog/discovery.ts` to merge and deduplicate TMDB records by media type and ID.
 - `lib/catalog/collections.ts`: data-derived genres (including empty genre categories), release-year ordering, source-backed popularity, and supplied curated/trending collections. No fictional ranking is inferred from editorial order.
-- `lib/CinemaCatalog.tsx`: the existing homepage receives normalized records through one context, with a five-title cinematic selection. Its hero, poster collection, Vault and feature imagery all consume that context. The full catalog is not capped.
+- `lib/CinemaCatalog.tsx` provides Cinema Reel with normalized title records.
 - `components/ui/Artwork.tsx`: shared responsive image handling and a neutral missing-image state. Never substitutes another film's picture.
-- Existing `data/movies.ts` is the unchanged five-title demo fixture, not the future API contract. `data/catalog.ts` adds explicitly fictional frontend details and configurable provisional plans.
+- `data/catalog.ts` builds a detail URL for each film or series. The watchlist uses the same IDs as Explore.
 
 ## Backend contract
 
@@ -66,4 +66,4 @@ The next service iteration should supply:
 5. Approved trailer URLs and usage flags, keeping video metadata separate from authorization.
 6. Territory-aware availability and separate authenticated access/entitlement services outside this frontend phase.
 
-Authentication, billing, entitlement enforcement, streaming, contact delivery, notification scheduling and a production movie database are not implemented here. Contact inquiries are previewed in memory only; watchlists and reminders are browser-local.
+Playback, authentication, billing and direct messaging require separate services. Public watchlists are local to the current browser.
